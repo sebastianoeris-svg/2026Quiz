@@ -1,6 +1,6 @@
 /* Engine: state, actions, scoring, undo, storage, host-window link. */
 const IS_HOST = location.hash === '#host';
-const COLORS = ['#ff4a3d', '#2f7bff', '#ffc21a', '#19c37d', '#ff6fb5', '#a06bff', '#ff8a1f', '#21c7d9'];
+const COLORS = ['#ff7a66', '#7db1ff', '#f4cf6b', '#7fd8a8', '#c6a5ff', '#ff9fcb'];
 const KEY = 'games2026.v1';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Bilingual text: L(['English','Dansk']) gives "English (Dansk)". A plain string is a proper noun. */

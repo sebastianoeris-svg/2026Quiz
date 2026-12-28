@@ -1,24 +1,25 @@
 /* THE 2026 GAMES: all questions, answers and sources.
    Player-facing text is always a pair: [English, Danish]. Proper nouns are plain strings.
    Facts were checked against the listed sources on 28 December 2026. */
+/* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
 const CATS = {
-  ten:   { name: 'TENABLE 2026',      da: 'Top 10-quiz',                      desc: ['Ten hidden answers. How many can you find?', 'Ti skjulte svar. Hvor mange kan I finde?'],
+  ten:   { name: 'TENABLE 2026',      da: 'Top 10-quiz',                      how: ['Give one answer at a time. Three mistakes and you are out.', 'Giv ét svar ad gangen. Tre fejl, og I er ude.'],
     rules: [['Pick a list. Give one answer at a time.', 'Vælg en liste. Giv ét svar ad gangen.'],
             ['Correct: 100 points and you go again. Wrong: you lose a life and the next team takes over.', 'Rigtigt: 100 point, og I fortsætter. Forkert: I mister et liv, og næste hold tager over.'],
             ['Each team has 3 lives. Most answers found: 200 bonus points.', 'Hvert hold har 3 liv. Flest fundne svar: 200 bonuspoint.']] },
-  quiz:  { name: 'THE 2026 QUIZ',     da: 'Året der gik',                     desc: ['Twelve questions. Six ways to ask them.', 'Tolv spørgsmål. Seks måder at stille dem på.'],
+  quiz:  { name: 'THE 2026 QUIZ',     da: 'Året der gik',                     how: ['Take turns. A wrong answer can be stolen.', 'Skift tur. Et forkert svar kan stjæles.'],
     rules: [['The teams take turns. A correct answer gives 300 points.', 'Holdene skiftes. Et rigtigt svar giver 300 point.'],
             ['Wrong answer? The next team can steal for 150 points.', 'Forkert svar? Næste hold kan stjæle for 150 point.'],
             ['Who am I: the fewer clues you need, the more points you get.', 'Hvem er jeg: Jo færre ledetråde, jo flere point.']] },
-  price: { name: 'PRICE IS RIGHT',    da: 'Gæt prisen',                       desc: ['Strange things, really sold in 2026. For how much?', 'Mærkelige ting, der faktisk blev solgt i 2026. For hvor meget?'],
+  price: { name: 'PRICE IS RIGHT',    da: 'Gæt prisen',                       how: ['Get closest to the price without going over.', 'Kom tættest på prisen uden at gå over.'],
     rules: [['All teams guess the price in secret.', 'Alle hold gætter prisen i hemmelighed.'],
             ['Closest without going over: 500 points. Then 300 and 100.', 'Tættest på uden at gå over: 500 point. Derefter 300 og 100.'],
             ['Too high gives 0. If everyone is too high, the closest gets 200.', 'For højt giver 0. Hvis alle er for høje, får det tætteste hold 200.']] },
-  music: { name: 'MUSIC LAB',         da: 'Musikquiz med et twist',           desc: ['Backwards hits, mashups and songs about you.', 'Hits baglæns, mashups og sange om jer.'],
+  music: { name: 'MUSIC LAB',         da: 'Musikquiz med et twist',           how: ['Listen and write down the song and the artist.', 'Lyt, og skriv sangen og kunstneren ned.'],
     rules: [['Pick a sound. Listen. All teams write down their answer.', 'Vælg en lyd. Lyt. Alle hold skriver deres svar ned.'],
             ['You get points for every part you know: song and artist.', 'I får point for hver del, I kender: sang og kunstner.'],
             ['All teams can score on every sound.', 'Alle hold kan få point på hver lyd.']] },
-  net:   { name: 'THE 2026 INTERNET', da: 'Årets internet og virale trends',  desc: ['Memes, viral animals and things nobody can explain.', 'Memes, virale dyr og ting, ingen kan forklare.'],
+  net:   { name: 'THE 2026 INTERNET', da: 'Årets internet og virale trends',  how: ['All teams answer at the same time.', 'Alle hold svarer samtidig.'],
     rules: [['All teams answer every question at the same time.', 'Alle hold svarer på alle spørgsmål samtidig.'],
             ['A, B or C? Hold up 1, 2 or 3 fingers when the host says "now".', 'A, B eller C? Ræk 1, 2 eller 3 fingre op, når værten siger "nu".'],
             ['The rare answer: write what the other teams do not write.', 'Det sjældne svar: Skriv det, de andre hold ikke skriver.']] },
