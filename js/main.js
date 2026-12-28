@@ -1,0 +1,51 @@
+/* Drawing, clicks, typing, keys, timer, confetti. */
+let lastScreen = '';
+const app = document.getElementById('app'), over = document.getElementById('over');
+const screenId = () => [S.phase, S.cat, S.finalStep, S.ten.board, S.quiz.i, S.price.lot, S.music.cur, S.net.i].join();
+function render() {
+  const a = document.activeElement, keep = a?.id && 'value' in a ? { id: a.id, v: a.value, s: a.type === 'text' ? a.selectionStart : null } : null, det = !!document.querySelector('.all[open]'), y = [app.scrollTop, document.querySelector('main')?.scrollTop, scrollY];
+  const id = screenId(), same = id === lastScreen; lastScreen = id;
+  if (IS_HOST) { document.body.className = 'hostb'; app.innerHTML = hostView(); if (linked && det) document.querySelector('.all').open = true; }
+  else {
+    document.body.className = `ph-${S.phase} ${S.cat ? 'c-' + S.cat : ''}`; app.className = same ? '' : 'enter'; app.innerHTML = topBar() + (V[S.phase] || V.menu)() + scoreBar(); over.innerHTML = overlay(); over.className = over.innerHTML ? 'on' : '';
+    if (fx.confetti) confetti(); if (fx.price) countUp();
+  }
+  if (keep) { const e = document.getElementById(keep.id); if (e && !e.disabled) { if (keep.id !== 'tenIn' || !fx.clear) e.value = keep.v; e.focus({ preventScroll: true }); if (keep.s !== null) try { e.setSelectionRange(keep.s, keep.s); } catch { } } }
+  else if (!IS_HOST && !over.innerHTML) document.getElementById('tenIn')?.focus({ preventScroll: true });
+  if (same) { const m = document.querySelector('main'); if (m) m.scrollTop = y[1] || 0; scrollTo(0, y[2]); }
+  fx = {};
+}
+const UI = {
+  host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
+  team(i) { ui.team = i; }, setTurn(i) { ui.team = null; act('turn', i); }, close() { ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
+  ask(a, v, en, da) { ui.more = false; ui.ask = { a, v, t: [en, da] }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?', 'Ikke alle kategorier er spillet. Vil I se det endelige resultat nu?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
+  full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },
+  copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, v = JSON.parse(b.dataset.v || '[]'); if (!IS_HOST) try { ac(); } catch { } if (a.startsWith('ui:')) { UI[a.slice(3)](...v); if (a !== 'ui:copy') render(); } else act(a, ...v); });
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, i = f.querySelector('input'), s = f.dataset.s;
+  if (s === 'tenSay') { const v = i.value; i.value = ''; act('tenSay', v); }
+  if (s === 'lock') act('lock', +f.dataset.k, i.value);
+  if (s === 'adjustBy') { const n = parseInt(i.value.replace(/\s/g, ''), 10); if (n) { i.value = ''; act('adjust', +f.dataset.k, n); } }
+});
+document.addEventListener('input', e => { const t = e.target, d = t.dataset; if (d.vol !== undefined) { P.gain = +t.value; if (P.g) P.g.gain.value = P.gain; } if (d.i) d.p !== undefined ? act(d.i, d.i === 'nWrite' ? +d.k : d.k, d.i === 'nWrite' ? +d.p : d.p, t.value) : act(d.i, +d.k, t.value); });
+document.addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.f && t.files[0]) putFile(d.f, { name: t.files[0].name, blob: t.files[0] }); if (d.u !== undefined) { const v = t.value.trim(); if (/^https?:/.test(v)) putFile(d.u, { name: v.split('/').pop().slice(0, 40), url: v }); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !IS_HOST) { UI.close(); render(); return; }
+  if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
+  if (k === 'f' && !IS_HOST) UI.full(); if (k === 'p' && S.phase !== 'setup') act('pause'); if (k === 'u') act('undo'); if (k === 't' && S.phase === 'play') act('timer', 30);
+});
+setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp() { const e = document.getElementById('price'); if (!e || calm) return; const n = +e.dataset.n, c = e.dataset.c, t0 = performance.now(), g = document.querySelector('.guesses'); g?.classList.add('wait'); (function f(t) { const k = Math.min(1, (t - t0) / 2600), v = n * (1 - (1 - k) ** 4); if (!e.isConnected) return; e.textContent = money(k < 1 ? Math.round(v) : n, c); if (k < 1) requestAnimationFrame(f); else g?.classList.remove('wait'); })(t0); }
+function confetti() {
+  if (calm) return; const c = document.getElementById('confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; const big = S.phase === 'final', cols = [...teams().map(t => t.color), '#fff', '#ffd23f'], n = big ? 260 : 90;
+  const p = Array.from({ length: n }, (_, i) => { const l = i % 2, a = (l ? -2.2 : -.94) + (Math.random() - .5) * .7, v = 11 + Math.random() * 17; return { x: l ? c.width : 0, y: c.height * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, w: 7 + Math.random() * 11, c: cols[i % cols.length], d: big ? Math.random() * 160 : 0 }; });
+  let f = 0; const run = ++confetti.run, ph = S.phase; (function go() { if (run !== confetti.run) return; if (S.phase !== ph) { c.style.display = 'none'; return; } x.clearRect(0, 0, c.width, c.height); let live = false; for (const o of p) { if (f < o.d) { live = true; continue; } o.vy += .32; o.vx *= .99; o.x += o.vx; o.y += o.vy; o.r += .13; if (o.y < c.height + 30) live = true; x.save(); x.translate(o.x, o.y); x.rotate(o.r); x.scale(1, Math.cos(o.r * 2)); x.fillStyle = o.c; x.fillRect(-o.w / 2, -o.w / 4, o.w, o.w / 2); x.restore(); } f++; live && f < 700 ? requestAnimationFrame(go) : c.style.display = 'none'; })();
+}
+confetti.run = 0;
+if (IS_HOST) { document.title = 'Host screen'; render(); hostOut({ g: 1, k: 'hello' }); }
+else { load(); render(); openDb().then(render); }
+addEventListener('hashchange', () => location.reload());

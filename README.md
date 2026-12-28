@@ -1,1 +1,55 @@
-# 2026Quiz
+# THE 2026 GAMES
+
+A bilingual (English + Danish) New Year's Eve gameshow for 2 or 3 teams, run by one host from a laptop. No installation, no accounts, works offline.
+
+## Start
+
+1. Download the repository and open `index.html` in Chrome or Edge.
+2. Choose the number of teams, names, colours and who starts.
+3. Click **Open host screen**. Drag that window to the laptop screen and keep the game on the TV. Set the TV to *extend* the desktop, not mirror it.
+4. Press `F` for full screen in the game window.
+
+The host screen shows every answer and source and can control the whole game. If you only have one mirrored screen, use the buttons in the game itself: answers are never shown before the reveal. You can open `index.html#host` on another device to read the answer key, but it is not connected to the game there.
+
+## Before the party: Music Lab
+
+Two warm-up sounds are built in. All other sounds are yours to add, because songs are copyrighted and the AI songs are about your own guests.
+
+Click **Add music and pictures**:
+
+- **Backwards music:** add the normal song file. The game reverses it and can play it forwards after the reveal. Set the start second and length.
+- **Mashup:** add one finished mashup, or two songs that the game plays together.
+- **AI songs:** make them in a music tool of your choice (a text to paste is included) with facts you know about each guest, then add the files and the person's name.
+
+Files are stored in that browser on that computer. Add them on the laptop you will use, in the same browser, and open the game from the same place. Direct links to sound files only work if the other site allows it; a file is safer.
+
+Pictures: every question has a drawing or photo. You can replace any of them with your own photo or short video on the same page.
+
+## Suggested running order (about 50 minutes)
+
+| Category | Play | Time |
+|---|---|---|
+| TENABLE 2026 | 2 of 5 lists | 10 min |
+| THE 2026 QUIZ | 12 questions | 12 min |
+| PRICE IS RIGHT | 5 of 9 objects | 10 min |
+| MUSIC LAB | 5 or 6 sounds | 10 min |
+| THE 2026 INTERNET | 11 questions | 10 min |
+
+In PRICE IS RIGHT, play an expensive object just before the Taylor Swift trash.
+
+## Host controls
+
+- Click a team in the scoreboard to change points or give it the turn.
+- `F` full screen, `P` pause, `T` 30-second timer, `U` undo. Undo takes back scores and reveals.
+- Scores are saved automatically. Reloading the page continues the game.
+- Reset is under **More** and asks first.
+
+## Facts
+
+Checked on 28 December 2026. Sources stand beside every question in `js/data.js` and on the host screen. Film totals can still move slightly.
+
+## Files
+
+`js/data.js` questions, answers, sources · `js/art.js` drawings · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
+
+Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`).
