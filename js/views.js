@@ -12,7 +12,7 @@ const srcs = d => d.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel
 function pic(id, art) {
   const f = files.get('img:' + id), p = typeof PHOTOS !== 'undefined' && PHOTOS[id];
   if (f) return f.blob?.type.startsWith('video') ? `<div class="pic"><video src="${esc(f.src)}" controls autoplay loop muted playsinline></video></div>` : `<div class="pic"><img src="${esc(f.src)}" alt=""></div>`;
-  if (p) return `<div class="pic"><img src="${esc(p.file)}" alt=""><small>${esc(p.credit)}</small></div>`;
+  if (p) return `<div class="pic"><img src="${esc(p.file)}" alt="" ${p.fit ? 'class="whole"' : ''}><small>${esc(p.credit)}</small></div>`;
   return `<div class="pic">${ART[art] || ''}<small>${L('Illustration', 'Illustration')}</small></div>`;
 }
 const turnLine = (verb = ['Your turn!', 'Jeres tur!']) => `<p class="turn">${chip(S.turn)} ${L(verb)}</p>`;

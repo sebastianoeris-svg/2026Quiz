@@ -50,6 +50,8 @@ Checked on 28 December 2026. Sources stand beside every question in `js/data.js`
 
 ## Files
 
-`js/data.js` questions, answers, sources · `js/art.js` drawings · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
+`js/data.js` questions, answers, sources · `js/art.js` drawings · `js/photos.js` photos and credits · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
+
+Photos: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`.
 
 Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`).
