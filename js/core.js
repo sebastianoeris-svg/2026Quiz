@@ -3,7 +3,7 @@ const IS_HOST = location.hash === '#host';
 const COLORS = ['#ff7a66', '#7db1ff', '#f4cf6b', '#7fd8a8', '#c6a5ff', '#ff9fcb'];
 const KEY = 'games2026.v1';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/* Bilingual text: L(['English','Dansk']) gives "English (Dansk)". A plain string is a proper noun. */
+/* Bilingual text: L(['English','Dansk']) gives "English (Dansk)". A plain string stays as it is: names and all interface text. */
 const L = (x, da) => { if (da !== undefined) x = [x, da]; return Array.isArray(x) && x[0] !== x[1] ? `<span class="en">${esc(x[0])}</span> <span class="da">(${esc(x[1])})</span>` : `<span class="en">${esc(Array.isArray(x) ? x[0] : x)}</span>`; };
 const plain = x => Array.isArray(x) && x[0] !== x[1] ? `${x[0]} (${x[1]})` : Array.isArray(x) ? x[0] : x;
 
@@ -21,7 +21,7 @@ const Q = () => QUIZ[S.quiz.i], lot = () => LOTS.find(l => l.id === S.price.lot)
 const teams = () => S.teams.slice(0, S.n);
 const nextTeam = (from, ok = () => true) => { for (let k = 1; k <= S.n; k++) { const j = (from + k) % S.n; if (ok(j)) return j; } return null; };
 const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
-const newQ = () => ({ out: [], pick: null, clues: 1, order: [], done: false, won: null });
+const newQ = () => ({ out: [], pick: null, order: [], done: false, won: null });
 
 function pts(i, n) { S.teams[i].score += n; if (S.cat && n) { const g = S.gain[S.cat] ??= [0, 0, 0]; g[i] += n; } if (n) fx.score = i; }
 /* Points tied to one question: calling again corrects them instead of adding twice. */
@@ -79,9 +79,8 @@ const A = {
     if (q.pick === d.c) { pts(S.turn, q.out.length ? 150 : 300); q.done = true; q.won = S.turn; sfx('right'); }
     else { q.out.push(q.pick); q.pick = null; sfx('wrong'); if (q.out.length >= S.n) { q.done = true; } else S.turn = nextTeam(S.turn); }
   },
-  qRight() { const q = S.quiz.q, d = Q(); if (q.done) return; pts(S.turn, d.f === 'who' ? 500 - q.clues * 100 : q.out.length ? 150 : 300); q.done = true; q.won = S.turn; sfx('right'); },
-  qWrong() { const q = S.quiz.q, d = Q(); if (q.done) return; sfx('wrong'); if (d.f !== 'who') { q.out.push(-1 - S.turn); if (q.out.length >= S.n) { q.done = true; return; } } S.turn = nextTeam(S.turn); },
-  qClue() { const q = S.quiz.q; if (q.clues < Q().clues.length) { q.clues++; fx.clue = q.clues - 1; sfx('tick'); } },
+  qRight() { const q = S.quiz.q; if (q.done) return; pts(S.turn, q.out.length ? 150 : 300); q.done = true; q.won = S.turn; sfx('right'); },
+  qWrong() { const q = S.quiz.q; if (q.done) return; sfx('wrong'); q.out.push(-1 - S.turn); if (q.out.length >= S.n) { q.done = true; return; } S.turn = nextTeam(S.turn); },
   qOrder(k) { const o = S.quiz.q.order; if (S.quiz.q.done) return; o.includes(k) ? o.splice(o.indexOf(k), 1) : o.push(k); sfx('tick'); },
   qOrderCheck() { const q = S.quiz.q, n = q.order.filter((k, i) => k === i).length; pts(S.turn, n * 60); q.hits = n; q.done = true; q.won = S.turn; sfx(n >= 3 ? 'right' : 'wrong'); },
   qShow() { S.quiz.q.done = true; sfx('open'); },
@@ -105,7 +104,7 @@ const A = {
   slotSet(id, k, v) { const m = S.slots.find(m => m.id === id); if (m) m[k] = k === 'start' || k === 'len' ? Math.max(0, +v || 0) : v; },
   slotAdd(f) { S.slots.push({ id: 'u' + Date.now(), f, a: '', b: '', a2: '', b2: '', note: '', start: 0, len: f === 'back' ? 15 : f === 'mash' ? 25 : 0 }); }, slotDel(id) { S.slots = S.slots.filter(m => m.id !== id); delFile(id + ':1'); delFile(id + ':2'); },
 };
-const parts = m => m.f === 'ai' ? [{ k: 'p', t: ['Person', 'Person'], n: 300 }] : [{ k: 'a', t: ['Song', 'Sang'], n: 150 }, ...(m.b ? [{ k: 'b', t: ['Artist', 'Kunstner'], n: 150 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: ['Song 2', 'Sang 2'], n: 150 }, ...(m.b2 ? [{ k: 'd', t: ['Artist 2', 'Kunstner 2'], n: 150 }] : [])] : [])];
+const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 300 }] : [{ k: 'a', t: 'Song', n: 150 }, ...(m.b ? [{ k: 'b', t: 'Artist', n: 150 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: 'Song 2', n: 150 }, ...(m.b2 ? [{ k: 'd', t: 'Artist 2', n: 150 }] : [])] : [])];
 
 const SILENT = new Set(['name', 'guess', 'slotSet']);            // typing: no redraw
 const NOUNDO = new Set([...SILENT, 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'undo']);
@@ -134,7 +133,7 @@ if (bc) bc.onmessage = e => { if (!(IS_HOST && window.opener)) onMsg(e.data, nul
 
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 80); };
 addEventListener('pagehide', () => { if (!IS_HOST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } });
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } S.timer.on = false; } } catch { } }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length) S.quiz = fresh().quiz; S.timer.on = false; } } catch { } }
 
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;

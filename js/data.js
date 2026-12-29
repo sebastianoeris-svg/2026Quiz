@@ -1,24 +1,24 @@
 /* THE 2026 GAMES: all questions, answers and sources.
-   Player-facing text is always a pair: [English, Danish]. Proper nouns are plain strings.
+   Questions and answers are pairs: [English, Danish]. Names and all other text are plain English strings.
    Facts were checked against the listed sources on 28 and 29 December 2026. */
 /* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
 const CATS = {
-  ten:   { name: "2026's TOP 10's",   da: "Årets top 10'er",                  how: ['Give one answer at a time. Three mistakes and you are out.', 'Giv ét svar ad gangen. Tre fejl, og I er ude.'],
-    rules: [['Pick a list. Give one answer at a time.', 'Vælg en liste. Giv ét svar ad gangen.'],
-            ['Correct: 100 points and you go again. Wrong: you lose a life and the next team takes over.', 'Rigtigt: 100 point, og I fortsætter. Forkert: I mister et liv, og næste hold tager over.'],
-            ['Each team has 3 lives. Most answers found: 200 bonus points.', 'Hvert hold har 3 liv. Flest fundne svar: 200 bonuspoint.']] },
-  quiz:  { name: 'THE 2026 QUIZ',     da: 'Året der gik',                     how: ['Take turns. A wrong answer can be stolen.', 'Skift tur. Et forkert svar kan stjæles.'],
-    rules: [['The teams take turns. A correct answer gives 300 points.', 'Holdene skiftes. Et rigtigt svar giver 300 point.'],
-            ['Wrong answer? The next team can steal for 150 points.', 'Forkert svar? Næste hold kan stjæle for 150 point.'],
-            ['Who am I: the fewer clues you need, the more points you get.', 'Hvem er jeg: Jo færre ledetråde, jo flere point.']] },
-  price: { name: 'PRICE IS RIGHT',    da: 'Gæt prisen',                       how: ['Get closest to the price without going over.', 'Kom tættest på prisen uden at gå over.'],
-    rules: [['All teams guess the price in secret.', 'Alle hold gætter prisen i hemmelighed.'],
-            ['Closest without going over: 500 points. Then 300 and 100.', 'Tættest på uden at gå over: 500 point. Derefter 300 og 100.'],
-            ['Too high gives 0. If everyone is too high, the closest gets 200.', 'For højt giver 0. Hvis alle er for høje, får det tætteste hold 200.']] },
-  music: { name: 'MUSIC LAB',         da: 'Musikquiz med et twist',           how: ['Listen and write down the song and the artist.', 'Lyt, og skriv sangen og kunstneren ned.'],
-    rules: [['Pick a sound. Listen. All teams write down their answer.', 'Vælg en lyd. Lyt. Alle hold skriver deres svar ned.'],
-            ['You get points for every part you know: song and artist.', 'I får point for hver del, I kender: sang og kunstner.'],
-            ['All teams can score on every sound.', 'Alle hold kan få point på hver lyd.']] },
+  ten:   { name: "2026's TOP 10's", how: 'Give one answer at a time. Three mistakes and you are out.',
+    rules: ['Pick a list. Give one answer at a time.',
+            'Correct: 100 points and you go again. Wrong: you lose a life and the next team takes over.',
+            'Each team has 3 lives. Most answers found: 200 bonus points.'] },
+  quiz:  { name: 'THE 2026 QUIZ', how: 'Take turns. A wrong answer can be stolen.',
+    rules: ['The teams take turns. A correct answer gives 300 points.',
+            'Wrong answer? The next team can steal for 150 points.',
+            'Put it in order: 60 points for each event in the right place.'] },
+  price: { name: 'PRICE IS RIGHT', how: 'Get closest to the price without going over.',
+    rules: ['All teams guess the price in secret.',
+            'Closest without going over: 500 points. Then 300 and 100.',
+            'Too high gives 0. If everyone is too high, the closest gets 200.'] },
+  music: { name: 'MUSIC LAB', how: 'Listen and write down the song and the artist.',
+    rules: ['Pick a sound. Listen. All teams write down their answer.',
+            'You get points for every part you know: song and artist.',
+            'All teams can score on every sound.'] },
 };
 
 const SRC = {
@@ -31,14 +31,14 @@ const SRC = {
 /* a: accepted answer; x: other spellings that also count */
 const TENABLE = [
   { id: 'artists', q: ["Name Spotify's 10 most-streamed artists in the world in 2026", 'Nævn de 10 mest streamede kunstnere i verden på Spotify i 2026'],
-    note: ['Spotify Wrapped 2026, global list', 'Spotify Wrapped 2026, den globale liste'],
+    note: 'Spotify Wrapped 2026, global list',
     items: [
       { a: 'Bad Bunny' }, { a: 'Drake' }, { a: 'Taylor Swift', x: ['taylor'] }, { a: 'The Weeknd', x: ['weeknd', 'the weekend', 'weekend'] }, { a: 'BTS' },
       { a: 'Justin Bieber', x: ['bieber'] }, { a: 'Bruno Mars' }, { a: 'Ariana Grande', x: ['ariana'] }, { a: 'Arijit Singh', x: ['arijit'] }, { a: 'Michael Jackson' },
     ], src: [SRC.spotify, ['Variety', 'https://variety.com/2026/music/news/spotify-wrapped-2026-bad-bunny-global-top-artist-fifth-time-1236962808/']],
     host: 'Bad Bunny was number 1 for a record fifth time, with more than 19.5 billion streams.' },
   { id: 'songs', q: ["Name Spotify's 10 most-streamed songs in the world in 2026", 'Nævn de 10 mest streamede sange i verden på Spotify i 2026'],
-    note: ['Spotify Wrapped 2026, global list', 'Spotify Wrapped 2026, den globale liste'],
+    note: 'Spotify Wrapped 2026, global list',
     items: [
       { a: 'End of Beginning', x: ['djo'], d: 'Djo' }, { a: 'Babydoll', x: ['baby doll', 'dominic fike'], d: 'Dominic Fike' },
       { a: 'back to friends', x: ['sombr'], d: 'sombr' }, { a: 'Beauty And A Beat', x: ['beauty and the beat'], d: 'Justin Bieber, Nicki Minaj' },
@@ -48,7 +48,7 @@ const TENABLE = [
     ], src: [SRC.spotify, ['Good Morning America', 'https://www.goodmorningamerica.com/culture/story/spotify-wrapped-2026-top-artists-songs-138579516'], ['Consequence', 'https://consequence.net/2026/12/spotify-wrapped-2026-how-to-view/']],
     host: 'Several of these songs are old: Billie Jean is from 1982 and Iris is from 1998. End of Beginning, Billie Jean, Man I Need and Beauty And A Beat are also suggested in Music Lab, so play that category first or use other songs there.' },
   { id: 'smallest', q: ['Name the 10 smallest nations by population at the 2026 World Cup', 'Nævn de 10 mindste lande målt på indbyggertal ved VM i fodbold 2026'],
-    note: ['Number 1 is the smallest', 'Nummer 1 er det mindste'],
+    note: 'Number 1 is the smallest',
     items: [
       { a: 'Curaçao', x: ['curacao'], d: '158,000' }, { a: 'Cape Verde', x: ['kap verde', 'cabo verde'], d: '491,000' },
       { a: 'Qatar', d: '3.37M' }, { a: 'Bosnia & Herzegovina', x: ['bosnien', 'bosnia', 'bosnien hercegovina', 'bosnien og hercegovina', 'bosnia and herzegovina'], d: '3.40M' },
@@ -57,7 +57,7 @@ const TENABLE = [
     ], src: [['Wikipedia: population by country, latest national figures', 'https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population'], ['Scotland, mid-2025', 'https://www.nrscotland.gov.uk/publications/mid-2025-population-estimates/'], ['All 48 teams', 'https://blog.wego.com/full-fifa-world-cup-48-teams-list/']],
     host: 'Number 11 is Paraguay (6.1 million). Qatar and Bosnia are very close, and Yahoo Sports puts Bosnia just below Qatar. The ten countries are the same either way. Denmark did not qualify.' },
   { id: 'films', q: ['Name the 10 films of 2026 that made the most money worldwide', 'Nævn de 10 film fra 2026, der har tjent mest i hele verden'],
-    note: ['Worldwide box office, late December 2026', 'Billetindtægter i hele verden, slutningen af december 2026'],
+    note: 'Worldwide box office, late December 2026',
     items: [
       { a: 'Spider-Man: Brand New Day', x: ['spider man', 'spiderman', 'brand new day'], d: '$2.54B' },
       { a: 'The Odyssey', x: ['odyssey', 'odysseen', 'oddysey', 'oddyssey', 'odysey'], d: '$1.81B' },
@@ -73,11 +73,6 @@ const TENABLE = [
     host: 'Pegasus 3 is a Chinese film and very hard: feel free to give a hint. Totals still move a little, the order does not. Avengers and Dune 3 were still in cinemas; Dune 3 was at about $349M, so it is not on the list.' },
 ];
 
-const F = {
-  mc: ['Multiple choice', 'Flervalg'], won: ['Who won?', 'Hvem vandt?'],
-  order: ['Put it in order', 'Sæt i rækkefølge'], who: ['Who am I?', 'Hvem er jeg?'], pic: ['Picture round', 'Billedrunde'],
-};
-
 const QUIZ = [
   { id: 'q-word', f: 'mc', q: ['Which word was chosen as the Danish Word of the Year 2026?', 'Hvilket ord blev kåret til Årets Ord 2026 i Danmark?'], o: [['stable-blind', 'staldblind'], ['election aid', 'valghjælp'], ['wolf zone', 'ulvezone'], ['man-made', 'menneskeskabt']], c: 3,
     more: ['Man-made: something made by people, not by AI. The jury voted 5-0.', 'Menneskeskabt: noget, der er lavet af mennesker og ikke af AI. Juryen stemte 5-0.'],
@@ -88,17 +83,13 @@ const QUIZ = [
     src: [['Match Highlights', 'https://matchhighlights.live/blog/who-won-2026-world-cup-results-golden-boot/'], ['Sky Sports', 'https://www.skysports.com/football/news/13481245/world-cup-2026-fixture-schedule-and-uk-kick-off-times-day-by-day-breakdown-of-all-104-matches-including-england']] },
   { id: 'q-order', f: 'order', q: ['Put these 2026 events in order, first to last', 'Sæt disse begivenheder fra 2026 i rækkefølge, fra først til sidst'],
     ev: [ // in the correct order; "s" is the shuffled position on screen
-      { t: ["Denmark wins the men's European handball title", 'Danmark vinder EM i håndbold for herrer'], d: ['1 February', '1. februar'], s: 3 },
-      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: ['24 March', '24. marts'], s: 4 },
-      { t: ['Taylor Swift and Travis Kelce get married', 'Taylor Swift og Travis Kelce bliver gift'], d: ['3 July', '3. juli'], s: 0 },
-      { t: ['The World Cup final', 'VM-finalen i fodbold'], d: ['19 July', '19. juli'], s: 2 },
-      { t: ['GTA 6 comes out', 'GTA 6 udkommer'], d: ['19 November', '19. november'], s: 1 } ],
+      { t: ["Denmark wins the men's European handball title", 'Danmark vinder EM i håndbold for herrer'], d: '1 February', s: 3 },
+      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: '24 March', s: 4 },
+      { t: ['Taylor Swift and Travis Kelce get married', 'Taylor Swift og Travis Kelce bliver gift'], d: '3 July', s: 0 },
+      { t: ['The World Cup final', 'VM-finalen i fodbold'], d: '19 July', s: 2 },
+      { t: ['GTA 6 comes out', 'GTA 6 udkommer'], d: '19 November', s: 1 } ],
     more: ['60 points for each event in the right place.', '60 point for hver begivenhed på den rigtige plads.'],
     src: [['DR: EM-guld', 'https://www.dr.dk/nyheder/indland/danmarks-em-forbandelse-er-brudt'], ['House of Commons Library: Danish election', 'https://commonslibrary.parliament.uk/research-briefings/cbp-10847/'], ['CBS News: wedding', 'https://www.cbsnews.com/news/taylor-swift-travis-kelce-wedding-day-madison-square-garden-nyc/'], ['Take-Two: GTA 6', 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records']] },
-  { id: 'q-jonas', f: 'who', q: ['Who am I?', 'Hvem er jeg?'], ans: 'Jonas Vingegaard',
-    clues: [['On 31 May 2026 I celebrated in Rome.', 'Den 31. maj 2026 fejrede jeg det i Rom.'], ['In 2026 I became only the eighth man ever to win all three.', 'I 2026 blev jeg kun den ottende mand nogensinde, der har vundet alle tre.'], ['I won five stages in May, four of them in the mountains.', 'Jeg vandt fem etaper i maj, fire af dem i bjergene.'], ['I am the first Dane to win the Tour, the Vuelta and the Giro.', 'Jeg er den første dansker, der har vundet Touren, Vueltaen og Giroen.']],
-    more: ["He won the Giro d'Italia on his first try.", "Han vandt Giro d'Italia i første forsøg."],
-    src: [['Irish Times', 'https://www.irishtimes.com/sport/cycling/2026/05/31/jonas-vingegaard-wins-giro-ditalia-to-capture-fourth-grand-tour-title/'], ['Washington Times / AP', 'https://www.washingtontimes.com/news/2026/may/31/dane-jonas-vingegaard-wins-giro-ditalia-become-eighth-male-rider-win/']] },
   { id: 'q-heat', f: 'mc', q: ['27 June was the hottest day ever measured in Denmark. How hot was it?', 'Den 27. juni var den varmeste dag, der nogensinde er målt i Danmark. Hvor varmt blev det?'], o: ['35.1 °C', '36.0 °C', '37.0 °C', '39.2 °C'], c: 2,
     more: ['It was measured in Ødum and near Odense. The old record was 36.4 °C from 1975.', 'Det blev målt i Ødum og ved Odense. Den gamle rekord var 36,4 °C fra 1975.'],
     src: [['DMI', 'https://www.dmi.dk/nyheder/2026/varme-og-uvejr-ny-dansk-varmerekord-sat-i-baade-oedum-og-odense'], ['DR', 'https://www.dr.dk/nyheder/vejret/37-0-grader-gav-ny-dansk-varmerekord']] },
@@ -106,10 +97,11 @@ const QUIZ = [
     more: ['Venezuela, Syria, Iran, Ecuador, Iraq, Nigeria, Somalia and Cuba.', 'Venezuela, Syrien, Iran, Ecuador, Irak, Nigeria, Somalia og Cuba.'],
     host: 'Example of an attack on a single person: the capture of Maduro in Venezuela in January. Counted up to 28 December, when Cuba was hit. Some attacks were made together with the local government, for example in Nigeria and Ecuador. Yemen is not included: those attacks were in 2025. Check the news on 31 December in case the number has changed.',
     src: [['Military.com: 8 countries in 2026', 'https://www.military.com/trump-ordered-strikes-in-8-countries-in-2026-more-than-obamas-peak-of-7'], ['The Diplomatic Insight', 'https://thediplomaticinsight.com/us-military-strikes-span-eight-countries-in-2026/'], ['CNN: the promise', 'https://www.cnn.com/2026/06/08/politics/fact-check-trump-new-wars'], ['Snopes: the promise', 'https://www.snopes.com/fact-check/trump-no-new-wars/']] },
-  { id: 'q-gta', f: 'mc', q: ['How much did GTA 6 sell for on its first day?', 'Hvor meget solgte GTA 6 for på den første dag?'],
-    o: [['379 million dollars', '379 millioner dollars'], ['790 million dollars', '790 millioner dollars'], ['1.79 billion dollars', '1,79 milliarder dollars'], ['3.79 billion dollars', '3,79 milliarder dollars']], c: 3,
-    more: ['It is the biggest entertainment launch ever.', 'Det er den største udgivelse nogensinde i underholdningsbranchen.'],
-    src: [['Take-Two', 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records'], ['Variety', 'https://variety.com/2026/gaming/news/gta-6-sales-billions-first-day-1236954198/']] },
+  { id: 'q-gta', f: 'mc', q: ['Many workers wanted a day off to play GTA 6. What did some bosses ask for in return?', 'Mange medarbejdere ville have fri for at spille GTA 6. Hvad krævede nogle chefer til gengæld?'],
+    o: [['Homemade cake for the office', 'Hjemmebagt kage til kontoret'], ['Lots of likes on Instagram', 'Masser af likes på Instagram'], ['Work on Christmas Day', 'Arbejde 1. juledag'], ['A win over the boss in FIFA', 'En sejr over chefen i FIFA']], c: 1,
+    more: ['A boss in New York thought his staff would never get enough likes. They got more than 1.6 million.', 'En chef i New York troede aldrig, at hans ansatte ville få likes nok. De fik over 1,6 millioner.'],
+    host: 'The boss was Ryan Serhant from the Netflix show Owning Manhattan. Extra story: a US Army battalion offered soldiers four days off to play if they signed up again, and 43 said yes. The three wrong options are made up for this quiz.',
+    src: [['Inman', 'https://www.inman.com/2026/11/23/gta-6-trend-serhant-day-off/'], ['Yahoo', 'https://www.yahoo.com/entertainment/celebrity/articles/netflix-star-ryan-serhant-ll-193000722.html'], ['Wikipedia: Impact of GTA VI', 'https://en.wikipedia.org/wiki/Impact_of_Grand_Theft_Auto_VI']] },
   { id: 'q-oscar', f: 'won', q: ['Which film won the Oscar for Best Picture in March 2026?', 'Hvilken film vandt en Oscar for bedste film i marts 2026?'], o: ['Sinners', 'Hamnet', 'One Battle After Another', 'Weapons'], c: 2,
     more: ['Paul Thomas Anderson also won Best Director. Sinners had a record 16 nominations.', 'Paul Thomas Anderson vandt også for bedste instruktør. Sinners havde rekordmange nomineringer: 16.'],
     src: [['PBS', 'https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners'], ['ABC News', 'https://abcnews.com/culture/story/oscars-2026-full-winners-list/?id=130769299']] },
@@ -120,44 +112,43 @@ const QUIZ = [
     more: ['A total solar eclipse. In Denmark the Sun was only partly covered.', 'En total solformørkelse. I Danmark var Solen kun delvist dækket.'],
     host: 'Also accept Greenland (Kingdom of Denmark). The path only touched the far north-east corner of Portugal: accept it if someone says it.',
     src: [['CBS News', 'https://www.cbsnews.com/news/total-solar-eclipse-august-12-2026/'], ['timeanddate', 'https://www.timeanddate.com/eclipse/solar/2026-august-12']] },
-  { id: 'q-harry', f: 'who', q: ['Who am I?', 'Hvem er jeg?'], ans: 'Harry Styles',
-    clues: [['My tour started in May 2026 and only visits seven cities.', 'Min turné startede i maj 2026 og besøger kun syv byer.'], ['I played 12 nights at Wembley Stadium this summer. That is a record.', 'Jeg spillede 12 aftener på Wembley Stadium i sommer. Det er rekord.'], ['My new album is called "Kiss All the Time. Disco, Occasionally."', 'Mit nye album hedder "Kiss All the Time. Disco, Occasionally."'], ['I became famous in the band One Direction.', 'Jeg blev kendt i bandet One Direction.']],
-    more: ['The tour is called "Together, Together". It ends at Wembley in August 2027.', 'Turnéen hedder "Together, Together". Den slutter på Wembley i august 2027.'],
-    src: [['Wikipedia', 'https://en.wikipedia.org/wiki/Harry_Styles'], ['Time Out', 'https://www.timeout.com/london/news/harry-styles-together-together-tour-summer-2027-dates-presale-prices-091026'], ['Hello Rayo', 'https://www.hellorayo.co.uk/mfr/entertainment/music/harry-styles-together-together-tour']] },
 ];
 
 const LOTS = [
   { id: 'tuna', art: 'tuna', cur: '$', name: ['A bluefin tuna', 'En blåfinnet tun'], desc: ['One fish. 243 kilos. Sold at the first auction of the year at the fish market in Tokyo.', 'Én fisk. 243 kilo. Solgt på årets første auktion på fiskemarkedet i Tokyo.'],
-    price: 3200000, approx: true, date: ['5 January 2026', '5. januar 2026'], more: ['A record: 510 million yen. The buyer runs a chain of sushi restaurants.', 'Rekord: 510 millioner yen. Køberen driver en kæde af sushirestauranter.'],
+    price: 3200000, approx: true, date: '5 January 2026', more: ['A record: 510 million yen. The buyer runs a chain of sushi restaurants.', 'Rekord: 510 millioner yen. Køberen driver en kæde af sushirestauranter.'],
     src: [['CNN', 'https://edition.cnn.com/2026/01/05/travel/japan-bluefin-tuna-record-auction-intl-hnk'], ['CBS News', 'https://www.cbsnews.com/news/bluefin-tuna-record-3-2-million-tokyo-auction-massive/']], host: 'Paid in yen (¥510 million). $3.2 million is the rounded amount used by AP, CNN and CBS.' },
   { id: 'card', art: 'card', cur: '$', name: ["Logan Paul's Pokémon card", 'Logan Pauls Pokémon-kort'], desc: ['A Pikachu Illustrator card in perfect condition. The only one in the world with the top grade.', 'Et Pikachu Illustrator-kort i perfekt stand. Det eneste i verden med topkarakter.'],
-    price: 16492000, date: ['16 February 2026', '16. februar 2026'], more: ['A world record for a trading card. A diamond necklace was included.', 'Verdensrekord for et samlekort. En diamanthalskæde fulgte med.'],
+    price: 16492000, date: '16 February 2026', more: ['A world record for a trading card. A diamond necklace was included.', 'Verdensrekord for et samlekort. En diamanthalskæde fulgte med.'],
     src: [['Guinness World Records', 'https://www.guinnessworldrecords.com/news/2026/2/logan-pauls-rare-pokemon-card-becomes-most-expensive-ever-sold-in-record-setting-auction'], ['CNN', 'https://www.cnn.com/2026/02/16/americas/pokemon-card-logan-paul-record-auction-intl-hnk']], host: 'Sold by Goldin. The price includes the buyer\'s premium.' },
   { id: 'trash', art: 'trash', cur: '$', name: ["Trash from Taylor Swift's wedding", 'Affald fra Taylor Swifts bryllup'], desc: ['Real street trash from outside the wedding in New York, in a small clear cube. Price for one small cube?', 'Ægte affald fra gaden uden for brylluppet i New York i en lille gennemsigtig terning. Hvad kostede én lille terning?'],
-    price: 25, date: ['July 2026', 'Juli 2026'], more: ['The artist Justin Gignac collected it. The cubes sold out in less than a day.', 'Kunstneren Justin Gignac samlede det op. Terningerne blev udsolgt på under et døgn.'],
+    price: 25, date: 'July 2026', more: ['The artist Justin Gignac collected it. The cubes sold out in less than a day.', 'Kunstneren Justin Gignac samlede det op. Terningerne blev udsolgt på under et døgn.'],
     src: [['Yahoo Finance', 'https://finance.yahoo.com/media-advertising/articles/taylor-swift-fans-paid-25-211500859.html'], ['¡HOLA!', 'https://www.hola.com/us/celebrities/20260711912283/taylor-swift-wedding-trash-sold-out/']], host: 'A shop price, not an auction. Teams that have just seen million-dollar lots will go far too high. Larger cubes cost $100.' },
   { id: 'trex', art: 'trex', cur: '$', name: ['Gus, a Tyrannosaurus rex', 'Gus, en Tyrannosaurus rex'], desc: ['A real T. rex skeleton, found by a rancher in South Dakota. The auction house expected 20 to 30 million.', 'Et ægte T. rex-skelet, fundet af en kvægavler i South Dakota. Auktionshuset forventede 20 til 30 millioner.'],
-    price: 50100000, approx: true, date: ['14 July 2026', '14. juli 2026'], more: ['The most expensive dinosaur ever sold at auction. Nobody knows who bought it.', 'Den dyreste dinosaur, der nogensinde er solgt på auktion. Ingen ved, hvem der købte den.'],
+    price: 50100000, approx: true, date: '14 July 2026', more: ['The most expensive dinosaur ever sold at auction. Nobody knows who bought it.', 'Den dyreste dinosaur, der nogensinde er solgt på auktion. Ingen ved, hvem der købte den.'],
     src: [['ARTnews', 'https://www.artnews.com/art-news/market/sothebys-gus-t-rex-record-50-million-dinosaur-auction-1234792060/'], ['Luxurylaunches', 'https://luxurylaunches.com/auctions/the-most-expensive-item-on-2026-sothebys-list-12222026.php']], host: "Sotheby's New York. Includes fees; the hammer price was $43 million." },
   { id: 'eyes', art: 'eyes', cur: '$', name: ['171 glass eyes', '171 glasøjne'], desc: ['A wooden drawer full of brown glass eyes, about 100 years old. They are all looking at you.', 'En træskuffe fuld af brune glasøjne, cirka 100 år gamle. De kigger alle sammen på jer.'],
-    price: 2640, date: ['1 October 2026', '1. oktober 2026'], more: ['About 15 dollars for each eye.', 'Cirka 15 dollars per øje.'],
+    price: 2640, date: '1 October 2026', more: ['About 15 dollars for each eye.', 'Cirka 15 dollars per øje.'],
     src: [['Potter & Potter', 'https://auction.potterauctions.com/auctions/potter-potter/weird-tales-ufos-curiosities-and-tattoos-23647'], ['PYMNTS', 'https://www.pymnts.com/pymnts-features/the-weekender/2026/online-auctions-put-a-price-on-strange/']], host: 'Potter & Potter, "Weird Tales!" sale, Chicago. Includes the buyer\'s premium. Estimate $1,000 to $2,000.' },
+  { id: 'huang', art: 'huang', cur: '$', name: ["Jensen Huang's leather jacket", 'Jensen Huangs læderjakke'], desc: ['Worn and signed by the man behind Nvidia. The auction house expected 40,000 to 60,000 dollars.', 'Båret og signeret af manden bag Nvidia. Auktionshuset forventede 40.000 til 60.000 dollars.'],
+    price: 960000, date: 'July 2026', more: ['16 times more than expected. A new one costs just under 10,000 dollars. The money went to charity.', '16 gange mere end forventet. En ny koster knap 10.000 dollars. Pengene gik til velgørenhed.'],
+    src: [['CNBC', 'https://www.cnbc.com/2026/07/17/leather-jacket-worn-by-nvidia-ceo-goes-for-just-under-1-million-at-sothebys-auction-.html'], ['Fortune', 'https://fortune.com/2026/07/17/jensen-huang-black-leather-jacket-auction-sothebys-funds-going-to-philanthropy/'], ['Wikipedia', 'https://en.wikipedia.org/wiki/Jensen_Huang%27s_jackets']], host: "Sotheby's, 65 bids. A Tom Ford jacket he wore at an event in Taipei in 2023." },
   { id: 'teapot', art: 'teapot', cur: '£', name: ['A broken teapot', 'En ødelagt tepotte'], desc: ['The lid is damaged and the spout fell off before the auction. The auction house expected 60 to 100 pounds.', 'Låget er beskadiget, og tuden faldt af før auktionen. Auktionshuset forventede 60 til 100 pund.'],
-    price: 18200, date: ['4 December 2026', '4. december 2026'], more: ['It is from the 1760s and has a rare protest text: "No Stamp Act".', 'Den er fra 1760\'erne og har en sjælden protesttekst: "No Stamp Act".'],
+    price: 18200, date: '4 December 2026', more: ['It is from the 1760s and has a rare protest text: "No Stamp Act".', 'Den er fra 1760\'erne og har en sjælden protesttekst: "No Stamp Act".'],
     src: [['Just Collecting', 'https://news.justcollecting.com/top-10-auction-surprises-of-2026-lots-that-sold-for-more-than-ten-times-their-estimate/'], ['inkl', 'https://www.inkl.com/news/a-damaged-teapot-estimated-at-ps60-to-ps100-sold-for-ps18-200-after-its-rare-no-stamp-act-slogan']], host: "Ewbank's, England. The lot also included two small Derby porcelain figures." },
   { id: 'guitar', art: 'guitar', cur: '$', name: ['The Black Strat', 'The Black Strat'], desc: ["David Gilmour's electric guitar from Pink Floyd. Experts expected 2 to 4 million.", 'David Gilmours elguitar fra Pink Floyd. Eksperterne forventede 2 til 4 millioner.'],
-    price: 14550000, approx: true, date: ['12 March 2026', '12. marts 2026'], more: ['The most expensive guitar ever sold at auction. The bidding took 21 minutes.', 'Den dyreste guitar, der nogensinde er solgt på auktion. Budkrigen varede 21 minutter.'],
+    price: 14550000, approx: true, date: '12 March 2026', more: ['The most expensive guitar ever sold at auction. The bidding took 21 minutes.', 'Den dyreste guitar, der nogensinde er solgt på auktion. Budkrigen varede 21 minutter.'],
     src: [['Rolling Stone', 'https://www.rollingstone.com/music/music-news/david-gilmour-black-strat-sells-14-million-auction-1235529794/'], ['CBC', 'https://www.cbc.ca/news/entertainment/auction-christies-black-strat-9.7127706']], host: "Christie's New York, Jim Irsay collection." },
   { id: 'cushion', art: 'cushion', cur: '£', name: ['A seat cushion from a Titanic lifeboat', 'En siddehynde fra en redningsbåd på Titanic'], desc: ['Old, flat and not very comfortable. Bought by the owners of two Titanic museums.', 'Gammel, flad og ikke særlig behagelig. Købt af ejerne af to Titanic-museer.'],
-    price: 390000, date: ['18 April 2026', '18. april 2026'], more: ['A life jacket from the Titanic sold for 670,000 pounds on the same day.', 'En redningsvest fra Titanic blev solgt for 670.000 pund samme dag.'],
+    price: 390000, date: '18 April 2026', more: ['A life jacket from the Titanic sold for 670,000 pounds on the same day.', 'En redningsvest fra Titanic blev solgt for 670.000 pund samme dag.'],
     src: [['OPB / AP', 'https://www.opb.org/article/2026/04/19/life-jacket-worn-by-a-passenger-who-survived-the-titanic-auctioned-off-for-over-dollar900000/'], ['Boston.com / AP', 'https://www.boston.com/culture/entertainment/2026/04/19/life-jacket-worn-by-passenger-who-survived-titanic-auctioned-off-for-over-900000/']], host: 'Henry Aldridge & Son, Devizes, England. About $527,000.' },
   { id: 'jacket', art: 'jacket', cur: '$', name: ["Michael Jackson's Thriller jacket", 'Michael Jacksons Thriller-jakke'], desc: ['The red jacket from the 1983 music video. It cost 1.8 million the last time, in 2011.', 'Den røde jakke fra musikvideoen fra 1983. Den kostede 1,8 millioner sidste gang, i 2011.'],
-    price: 13300000, approx: true, date: ['7 December 2026', '7. december 2026'], more: ['More than seven times the 2011 price. It was sold in Abu Dhabi.', 'Mere end syv gange så meget som i 2011. Den blev solgt i Abu Dhabi.'],
+    price: 13300000, approx: true, date: '7 December 2026', more: ['More than seven times the 2011 price. It was sold in Abu Dhabi.', 'Mere end syv gange så meget som i 2011. Den blev solgt i Abu Dhabi.'],
     src: [['WISH-TV / CNN', 'https://www.wishtv.com/news/entertainment-news/michael-jacksons-thriller-jacket-sells-for-13-3-million-smashes-auction-record/'], ['Newser', 'https://www.newser.com/story/401271/sale-of-michael-jacksons-thriller-jacket-breaks-record.html']], host: "Julien's Auctions." },
 ];
 
 const MF = {
-  back: ['Backwards music', 'Musik baglæns'], ai: ['AI song challenge', 'AI-sangudfordringen'], mash: ['Mashup challenge', 'Mashup-udfordringen'],
+  back: 'Backwards music', ai: 'AI song challenge', mash: 'Mashup challenge',
 };
 /* Default Music Lab slots. The host adds the sound files. p: the parts that give points. */
 const MUSIC = [

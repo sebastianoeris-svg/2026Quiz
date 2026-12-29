@@ -18,7 +18,7 @@ function render() {
 const UI = {
   host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
   team(i) { ui.team = i; }, setTurn(i) { ui.team = null; act('turn', i); }, close() { ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
-  ask(a, v, en, da) { ui.more = false; ui.ask = { a, v, t: [en, da] }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?', 'Ikke alle kategorier er spillet. Vil I se det endelige resultat nu?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
+  ask(a, v, t) { ui.more = false; ui.ask = { a, v, t }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
   full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },
   copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },
 };

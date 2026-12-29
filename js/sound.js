@@ -50,7 +50,7 @@ function stopMusic() { if (IS_HOST) return; pauseMusic(); P.from = 0; P.id = nul
 function restartMusic() { if (!P.buf) return; pauseMusic(); P.from = 0; startNode(); }
 async function toggleMusic(m, orig = false) {
   if (!m) return; if (P.on && P.id === m.id && P.orig === orig) { pauseMusic(); return; }
-  ac(); const same = P.id === m.id && P.orig === orig && P.buf; if (!same) { stopMusic(); ui.busy = true; render(); try { P.buf = await clip(m, orig); ui.err = P.buf ? null : ['No sound file yet', 'Ingen lydfil endnu']; } catch { P.buf = null; ui.err = ['This sound file could not be opened. Try an MP3 or WAV file', 'Lydfilen kunne ikke åbnes. Prøv en MP3- eller WAV-fil']; } ui.busy = false; P.id = m.id; P.orig = orig; if (S.music.cur !== m.id) return stopMusic(); }
+  ac(); const same = P.id === m.id && P.orig === orig && P.buf; if (!same) { stopMusic(); ui.busy = true; render(); try { P.buf = await clip(m, orig); ui.err = P.buf ? null : 'No sound file yet'; } catch { P.buf = null; ui.err = 'This sound file could not be opened. Try an MP3 or WAV file'; } ui.busy = false; P.id = m.id; P.orig = orig; if (S.music.cur !== m.id) return stopMusic(); }
   if (P.buf) startNode(); render(); pushState();
 }
 function loop() { const d = new Uint8Array(32), tick = () => { const bars = document.querySelectorAll('.eq i'); analyser.getByteFrequencyData(d); bars.forEach((e, i) => e.style.transform = `scaleY(${.06 + (P.on ? d[Math.floor(i * .8)] / 255 : 0)})`); const e = document.getElementById('prog'), c = document.getElementById('clock'); if (e && P.buf) e.style.width = pos() / P.buf.duration * 100 + '%'; if (c && P.buf) c.textContent = `${Math.floor(pos())} / ${Math.round(P.buf.duration)} s`; if (P.on) requestAnimationFrame(tick); }; tick(); }
