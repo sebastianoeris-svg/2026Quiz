@@ -22,14 +22,14 @@ const turnLine = (verb = 'Your turn!') => `<p class="turn">${chip(S.turn)} ${L(v
 const V = {
   setup: () => `<main class="setup"><h1 class="logo">THE 2026 GAMES</h1>
     <div class="teams">${teams().map((t, i) => { const free = COLORS.filter(c => !teams().some(x => x.color === c)), next = free.find(c => COLORS.indexOf(c) > COLORS.indexOf(t.color)) || free[0]; return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="Team ${i + 1}" aria-label="Team name"></div>`; }).join('')}</div>
-    <div class="row">${B('Start', 'startShow', [], 'go big')}${S.n === 3 ? B('2 teams', 'setN', [2], 'quiet') : B('3 teams', 'setN', [3], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
+    <div class="row">${B('Start', 'startShow', [], 'go big')}${S.n === 3 ? B('2 teams', 'setN', [2], 'quiet') : B('3 teams', 'setN', [3], 'quiet')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
 
   menu: () => { const all = Object.keys(CATS).every(c => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">THE 2026 GAMES</h1>
     <nav class="doors">${Object.entries(CATS).map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
     <div class="row">${B('Final score', all ? 'final' : 'ui:askFinal', [], all ? 'go' : 'quiet')}</div></main>`; },
 
   intro: () => { const c = CATS[S.cat]; return `<main class="intro"><h1 class="logo">${esc(c.name)}</h1><p class="lead">${L(c.how)}</p>
-    <div class="row">${teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]" ${S.last === i ? 'disabled' : ''}>${tn(i)}</button>`).join('')}</div><div class="row">${B('Start', 'begin', [], 'go big')}</div></main>`; },
+    <div class="row">${S.cat === 'quiz' ? '' : teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]" ${S.last === i ? 'disabled' : ''}>${tn(i)}</button>`).join('')}</div><div class="row">${B('Start', 'begin', [], 'go big')}</div></main>`; },
 
   play: () => ({ ten: tenV, quiz: quizV, price: priceV, music: musicV })[S.cat](),
 
@@ -65,17 +65,21 @@ function tenV() {
   <p class="lives">${teams().map((_, i) => `<span style="${tc(i)}">${tn(i)} ${[0, 1, 2].map(k => `<i class="${k < X.lives[i] ? 'on' : ''}"></i>`).join('')}</span>`).join('')}</p></div></main>`;
 }
 
-const LET = 'ABCD';
+const LET = 'ABCDE';
+/* The controls the host uses for a team without a phone. Also on the host screen. */
+const ansTxt = (d, v) => v === null ? 'No answer' : d.o ? LET[v] : d.ev ? v.map(n => LET[n]).join(' ') : esc(v);
+const ansIn = (d, i, show) => { const q = S.quiz.q, v = q.ans[i];
+  if (d.o) return `<div class="abc">${d.o.map((_, k) => B(`<b>${LET[k]}</b>`, 'qAns', [i, k], show && v === k ? 'on' : '')).join('')}</div>`;
+  return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACE' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
+const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.o || d.ev ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +300' : 'Wrong'}</button>`; };
 function quizV() {
-  const d = Q(), q = S.quiz.q ??= newQ(), steal = q.out.length > 0 && !q.done; let body = '', ctl = '';
-  if (d.o) { body = `<div class="opts ${d.f}">${d.o.map((o, i) => `<button data-a="qPick" data-v="[${i}]" class="${q.done && i === d.c ? 'right' : q.out.includes(i) ? 'out' : q.pick === i ? 'pick' : ''}" ${q.done ? 'disabled' : ''}><b>${LET[i]}</b><span>${L(o)}</span></button>`).join('')}</div>`; ctl = B('Check', 'qCheck', [], 'go', q.pick === null); }
-  if (d.f === 'order') { const pos = d.ev.map((e, k) => ({ ...e, k })).sort((a, b) => a.s - b.s), show = q.done ? d.ev.map((e, k) => ({ ...e, k })) : pos;
-    body = `<div class="order">${show.map(e => { const n = q.order.indexOf(e.k); return `<button data-a="qOrder" data-v="[${e.k}]" class="${q.done ? (n === e.k ? 'right' : 'out2') : n >= 0 ? 'pick' : ''}" ${q.done ? 'disabled' : ''}><b>${q.done ? e.k + 1 : n >= 0 ? n + 1 : ''}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</button>`; }).join('')}</div>`; ctl = B('Check', 'qOrderCheck', [], 'go', q.order.length < d.ev.length); }
+  const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
+  if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span></div>`).join('')}</div>`;
+  if (d.ev) { const s = shuffled(d); body = `<div class="order">${(q.done ? d.ev : s).map((e, n) => `<div><b>${LET[q.done ? s.findIndex(x => x.k === n) : n]}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</div>`).join('')}</div>`; }
   if (d.f === 'pic') body = pic(d.id);
-  if (!d.o && d.f !== 'order') ctl = B(T.correct, 'qRight', [], 'go') + B(T.wrong, 'qWrong', [], 'bad') + ctl;
-  const res = q.done ? `${d.ans ? `<p class="fact">${L(d.ans)}</p>` : ''}` : '';
-  return `<main class="quizv f-${d.f} ${q.done ? 'done' : ''}"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>${L(d.q)}</h1><div class="body">${body}${res}</div>
-  <div class="ctl">${q.done ? `<p class="turn">${q.won !== null ? `${chip(q.won)} ${d.f === 'order' ? L(`${q.hits} of 5: +${q.hits * 60}`) : L('Correct!')}` : L('No points')}</p>` : turnLine(steal ? 'Steal! 150' : undefined)}<div class="row">${q.done ? B(S.quiz.i + 1 < QUIZ.length ? T.next : T.end, 'qNext', [], 'go') : ctl + B(T.reveal, 'qShow', [], 'quiet')}</div></div></main>`;
+  const cell = i => q.done ? `<span>${ansTxt(d, q.ans[i])}</span>${markBtn(d, i)}` : q.ans[i] !== null ? `<span class="ok">Answered</span>${phoneOn(i) ? '' : B('Change', 'qAns', [i, null], 'quiet')}` : phoneOn(i) ? '<span class="soft">Thinking...</span>' : ansIn(d, i);
+  return `<main class="quizv f-${d.f} ${q.done ? 'done' : ''}"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>${L(d.q)}</h1><div class="body">${body}${q.done && d.ans ? `<p class="fact">${L(d.ans)}</p>` : ''}</div>
+  <div class="tans">${teams().map((_, i) => `<div style="${tc(i)}"><span class="n">${tn(i)}</span><div>${cell(i)}</div></div>`).join('')}</div><div class="row">${q.done ? B(S.quiz.i + 1 < QUIZ.length ? T.next : T.end, 'qNext', [], 'go') : B(T.reveal, 'qShow', [], all ? 'go' : '')}</div></main>`;
 }
 
 function priceV() {
@@ -102,13 +106,14 @@ function musicV() {
 
 const topBar = () => S.phase === 'setup' || S.phase === 'media' ? '' : `<header class="top"><div>${S.cat ? `${esc(CATS[S.cat].name)}` : ''}</div>
   <div class="tools">${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
-const scoreBar = () => S.phase === 'setup' || S.phase === 'media' || (S.phase === 'final' && S.finalStep < S.n) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${S.turn === i && S.phase === 'play' ? 'turn' : ''} ${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
+const scoreBar = () => S.phase === 'setup' || S.phase === 'media' || (S.phase === 'final' && S.finalStep < S.n) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${S.turn === i && S.phase === 'play' && S.cat !== 'quiz' ? 'turn' : ''} ${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
 
 function overlay() {
+  if (ui.phones) return phonesDlg();
   if (ui.team != null) { const i = ui.team; return `<div class="dlg" style="${tc(i)}"><h2>${tn(i)}: ${S.teams[i].score}</h2><div class="row">${[-100, -50, 50, 100].map(n => B(`<b>${n > 0 ? '+' : ''}${n}</b>`, 'adjust', [i, n])).join('')}</div><form data-s="adjustBy" data-k="${i}"><input id="adj" inputmode="numeric" placeholder="+/- points" aria-label="Points"><button>${L('Add')}</button></form><div class="row">${B('Give the turn to this team', 'ui:setTurn', [i], 'go')}${B('Close', 'ui:close')}</div></div>`; }
   if (ui.ask) return `<div class="dlg"><h2>${L(ui.ask.t)}</h2><div class="row">${B('Yes', 'ui:yes', [], 'bad')}${B('No', 'ui:close', [], 'go')}</div></div>`;
   if (ui.link) return `<div class="dlg"><h2>${L('Host screen')}</h2><p>${L('Your browser did not open a new window. Open this link in a new window and keep it on the laptop screen.')}</p><p><a href="#host" target="_blank" rel="opener">${esc(location.href.split('#')[0].slice(0, 80))}#host</a></p><div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
-  if (ui.more) return `<div class="dlg"><h2>${L('More')}</h2><div class="stack">${B('Undo', 'ui:go', ['undo'], '', !history_.length)}${B('Pause', 'ui:go', ['pause'])}${B('Host screen', 'ui:host')}${B('Full screen', 'ui:full')}${B(S.mute ? 'Sounds on' : 'Sounds off', 'mute')}${B('Teams', 'ui:go', ['setup'])}${B('Photos and music', 'ui:go', ['media'])}${S.phase === 'play' ? B(T.end, 'ui:go', ['endRound']) : ''}${B('New game', 'ui:ask', ['reset', [true], 'Start again? All points will be lost.'])}${B('Reset everything', 'ui:ask', ['reset', [false], 'Reset everything? Teams and points will be lost.'])}${B('Close', 'ui:close')}</div></div>`;
+  if (ui.more) return `<div class="dlg"><h2>${L('More')}</h2><div class="stack">${B('Undo', 'ui:go', ['undo'], '', !history_.length)}${B('Pause', 'ui:go', ['pause'])}${B('Team phones', 'ui:phones')}${B('Host screen', 'ui:host')}${B('Full screen', 'ui:full')}${B(S.mute ? 'Sounds on' : 'Sounds off', 'mute')}${B('Teams', 'ui:go', ['setup'])}${B('Photos and music', 'ui:go', ['media'])}${S.phase === 'play' ? B(T.end, 'ui:go', ['endRound']) : ''}${B('New game', 'ui:ask', ['reset', [true], 'Start again? All points will be lost.'])}${B('Reset everything', 'ui:ask', ['reset', [false], 'Reset everything? Teams and points will be lost.'])}${B('Close', 'ui:close')}</div></div>`;
   if (S.paused) return `<div class="dlg pause"><h2>${L('Break')}</h2><div class="row mid">${B('Continue', 'pause', [], 'go big')}</div></div>`;
   return '';
 }

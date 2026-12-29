@@ -12,7 +12,7 @@ const fresh = () => ({
   teams: [0, 1, 2].map(i => ({ name: '', color: COLORS[i], score: 0 })),
   played: {}, gain: {}, given: {}, timer: { left: 30, on: false, shown: false }, finalStep: 0, mute: false,
   ten: { board: null, done: {}, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null },
-  quiz: { i: 0, team: 0, q: null }, price: { lot: null, done: {}, guess: ['', '', ''], locked: [false, false, false], shown: false },
+  quiz: { i: 0, q: null }, price: { lot: null, done: {}, guess: ['', '', ''], locked: [false, false, false], shown: false },
   music: { cur: null, done: {}, shown: false, aw: {} },
   slots: MUSIC.map(m => ({ start: 0, len: m.f === 'back' ? 15 : m.f === 'mash' ? 25 : 0, ...m })),
 });
@@ -21,7 +21,20 @@ const Q = () => QUIZ[S.quiz.i], lot = () => LOTS.find(l => l.id === S.price.lot)
 const teams = () => S.teams.slice(0, S.n);
 const nextTeam = (from, ok = () => true) => { for (let k = 1; k <= S.n; k++) { const j = (from + k) % S.n; if (ok(j)) return j; } return null; };
 const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
-const newQ = () => ({ out: [], pick: null, order: [], done: false, won: null });
+const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], done: false });
+const shuffled = d => d.ev.map((e, k) => ({ ...e, k })).sort((a, b) => a.s - b.s);      // the order on screen; k is the right place
+/* Returns a clean answer, or null. "Order" may be typed as letters: BDACE */
+function checkAns(d, v) {
+  if (d.o) return Number.isInteger(v) && v >= 0 && v < d.o.length ? v : null;
+  if (d.ev) { if (typeof v === 'string') v = [...v.toUpperCase().replace(/[^A-Z]/g, '')].map(c => c.charCodeAt(0) - 65); return Array.isArray(v) && v.length === d.ev.length && d.ev.every((_, k) => v.includes(k)) ? v.map(Number) : null; }
+  return typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null;
+}
+function scoreAns(d, v) {
+  if (v === null) return 0; if (d.o) return v === d.c ? 300 : 0;
+  if (d.ev) { const s = shuffled(d); return v.filter((n, place) => s[n].k === place).length * 60; }
+  const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 300 : 0;
+}
+const plainEn = x => Array.isArray(x) ? x[0] : x;
 
 function pts(i, n) { S.teams[i].score += n; if (S.cat && n) { const g = S.gain[S.cat] ??= [0, 0, 0]; g[i] += n; } if (n) fx.score = i; }
 /* Points tied to one question: calling again corrects them instead of adding twice. */
@@ -50,8 +63,8 @@ const A = {
   name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { if (S.phase !== 'intro' || i !== S.last) S.turn = i; },   // last: the team that started the previous category or list
   startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { S.phase = 'setup'; }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
   menu() { stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
-  open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null) S.turn = nextTeam(S.last); sfx('open'); },
-  begin() { S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; S.last = S.turn; S.ten.first = true; } if (S.cat === 'quiz' && !S.quiz.q) { S.quiz.team = S.turn; S.quiz.q = newQ(); } sfx('open'); },
+  open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open'); },
+  begin() { S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat !== 'quiz') S.last = S.turn; S.ten.first = true; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); sfx('open'); },
   endRound() { stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
   final() { S.phase = 'final'; S.cat = null; S.finalStep = 0; S.timer.shown = false; sfx('drum'); }, finalNext() { S.finalStep++; sfx(S.finalStep >= S.n ? 'win' : 'open'); if (S.finalStep >= S.n) fx.confetti = true; },
   adjust(i, n) { S.teams[i].score += n; if (S.cat) (S.gain[S.cat] ??= [0, 0, 0])[i] += n; fx.score = i; },
@@ -72,23 +85,17 @@ const A = {
   tenShow(all) { const T = S.ten, left = board().items.map((_, i) => i).filter(i => !T.shown.includes(i) && !T.found.some(f => f.i === i)); if (all) T.shown.push(...left); else if (left.length) { T.shown.push(left.at(-1)); fx.slot = left.at(-1); } sfx('open'); },
   tenBack() { S.ten.board = null; S.turn = nextTeam(S.last); },
 
-  /* Quiz */
-  qPick(i) { const q = S.quiz.q; if (q.done || q.out.includes(i)) return; q.pick = q.pick === i ? null : i; sfx('tick'); },
-  qCheck() {
-    const q = S.quiz.q, d = Q(); if (q.done || q.pick === null) return;
-    if (q.pick === d.c) { pts(S.turn, q.out.length ? 150 : 300); q.done = true; q.won = S.turn; sfx('right'); }
-    else { q.out.push(q.pick); q.pick = null; sfx('wrong'); if (q.out.length >= S.n) { q.done = true; } else S.turn = nextTeam(S.turn); }
-  },
-  qRight() { const q = S.quiz.q; if (q.done) return; pts(S.turn, q.out.length ? 150 : 300); q.done = true; q.won = S.turn; sfx('right'); },
-  qWrong() { const q = S.quiz.q; if (q.done) return; sfx('wrong'); q.out.push(-1 - S.turn); if (q.out.length >= S.n) { q.done = true; return; } S.turn = nextTeam(S.turn); },
-  qOrder(k) { const o = S.quiz.q.order; if (S.quiz.q.done) return; o.includes(k) ? o.splice(o.indexOf(k), 1) : o.push(k); sfx('tick'); },
-  qOrderCheck() { const q = S.quiz.q, n = q.order.filter((k, i) => k === i).length; pts(S.turn, n * 60); q.hits = n; q.done = true; q.won = S.turn; sfx(n >= 3 ? 'right' : 'wrong'); },
-  qShow() { S.quiz.q.done = true; sfx('open'); },
-  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.team = nextTeam(z.team); S.turn = z.team; z.q = newQ(); },
+  /* Quiz: every team answers, then the host reveals. ans: option number, text, or for "order" the event numbers as shown on screen */
+  qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
+  qDraft(i, v) { S.quiz.q.draft[i] = v; },
+  qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i])); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
+  qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 300 : 0); if (on) sfx('right'); },
+  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.q = newQ(); },
 
   /* Price */
   lot(id) { Object.assign(S.price, { lot: id, guess: ['', '', ''], locked: [false, false, false], shown: false }); sfx('open'); }, lotBack() { S.price.lot = null; },
   guess(i, v) { S.price.guess[i] = v; }, lock(i, v) { const P = S.price; if (v !== undefined) P.guess[i] = v; if (P.locked[i]) P.locked[i] = false; else if (amount(P.guess[i]) !== null) { P.locked[i] = true; sfx('tick'); } },
+  phoneGuess(i, v) { const P = S.price; if (P.shown) return; P.guess[i] = v ?? ''; P.locked[i] = v !== null && amount(v) !== null; if (P.locked[i]) sfx('tick'); },
   priceShow() {
     const P = S.price, l = lot(); if (P.shown || !teams().every((_, i) => P.locked[i])) return; P.shown = true; P.done[l.id] = true;
     const g = teams().map((_, i) => amount(P.guess[i])), ok = g.map((v, i) => ({ v, i, d: l.price - v })).filter(o => o.d >= 0).sort((a, b) => a.d - b.d);
@@ -106,8 +113,8 @@ const A = {
 };
 const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 300 }] : [{ k: 'a', t: 'Song', n: 150 }, ...(m.b ? [{ k: 'b', t: 'Artist', n: 150 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: 'Song 2', n: 150 }, ...(m.b2 ? [{ k: 'd', t: 'Artist 2', n: 150 }] : [])] : [])];
 
-const SILENT = new Set(['name', 'guess', 'slotSet']);            // typing: no redraw
-const NOUNDO = new Set([...SILENT, 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'undo']);
+const SILENT = new Set(['name', 'guess', 'slotSet', 'qDraft']);            // typing: no redraw
+const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'undo']);
 A.undo = () => { const h = history_.pop(); if (h) { stopMusic(); S = JSON.parse(h); } };
 
 /* ---- link between the TV window and the host window ---- */
@@ -115,7 +122,7 @@ let hostWin = null, bc = null, linked = false;
 try { bc = new BroadcastChannel('games2026'); } catch { }
 const hostOut = m => { try { window.opener ? window.opener.postMessage(m, '*') : bc?.postMessage(m); } catch { } };
 const mainOut = m => { try { hostWin && !hostWin.closed && hostWin.postMessage(m, '*'); } catch { } try { bc?.postMessage(m); } catch { } };
-const pushState = () => mainOut({ g: 1, k: 'state', s: S, files: [...files.keys()], playing: isPlaying() });
+const pushState = () => { mainOut({ g: 1, k: 'state', s: S, files: [...files.keys()], playing: isPlaying(), phones: teams().map((_, i) => phoneOn(i)) }); tellPhones(); };
 function act(name, ...args) {
   if (IS_HOST) { hostOut({ g: 1, k: 'act', a: name, args }); return; }
   if (!Object.hasOwn(A, name)) return;
@@ -124,7 +131,7 @@ function act(name, ...args) {
 }
 function onMsg(m, src) {
   if (!m || m.g !== 1) return;
-  if (IS_HOST) { if (m.k === 'state') { const j = JSON.stringify([m.s, m.files, m.playing]); if (j === ui.last) return; ui.last = j; S = m.s; ui.files = m.files; ui.playing = m.playing; linked = true; render(); } if (m.k === 'time') { S.timer.left = m.left; const e = document.getElementById('timer'); if (e) e.textContent = m.left; } return; }
+  if (IS_HOST) { if (m.k === 'state') { const j = JSON.stringify([m.s, m.files, m.playing, m.phones]); if (j === ui.last) return; ui.last = j; S = m.s; ui.files = m.files; ui.playing = m.playing; ui.phoneOn = m.phones; linked = true; render(); } if (m.k === 'time') { S.timer.left = m.left; const e = document.getElementById('timer'); if (e) e.textContent = m.left; } return; }
   if (m.k === 'hello') { if (src) hostWin = src; ui.hostSeen = Date.now(); pushState(); }
   if (m.k === 'act' && Array.isArray(m.args)) act(m.a, ...m.args);
 }
@@ -133,7 +140,7 @@ if (bc) bc.onmessage = e => { if (!(IS_HOST && window.opener)) onMsg(e.data, nul
 
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 80); };
 addEventListener('pagehide', () => { if (!IS_HOST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } });
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length) S.quiz = fresh().quiz; S.timer.on = false; } } catch { } }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } } catch { } }
 
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;

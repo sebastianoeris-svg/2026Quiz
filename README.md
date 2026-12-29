@@ -5,11 +5,21 @@ A New Year's Eve gameshow in English, with Danish translations of the questions 
 ## Start
 
 1. Download the repository and open `index.html` in Chrome or Edge.
-2. Type the team names. Click a dot to change a team's colour. You choose who starts before each round. The team that started the last category or top 10 list cannot start the next one.
+2. Type the team names. Click a dot to change a team's colour. You choose who starts before each round. The team that started the last category or top 10 list cannot start the next one. In the quiz all teams answer at once, so nobody starts.
 3. Click **Host screen**. Drag that window to the laptop screen and keep the game on the TV. Set the TV to *extend* the desktop, not mirror it.
 4. Press `F` for full screen in the game window.
 
 The host screen shows every answer and source and can control the whole game. If you only have one mirrored screen, use the buttons in the game itself: answers are never shown before the reveal. You can open `index.html#host` on another device to read the answer key, but it is not connected to the game there.
+
+## Team phones
+
+In THE 2026 QUIZ every team answers every question. In PRICE IS RIGHT every team guesses. Teams can do both on a phone: click **Team phones**, scan the QR code and choose a team. No app or account. One phone per team is enough.
+
+- The phone page (`team.html`) must be on the web, and the laptop and phones need internet. The game itself can run from the downloaded folder.
+- The free public PeerJS server introduces the devices to each other; answers then go directly to the laptop, or through a PeerJS relay if the network blocks that.
+- A phone that loses contact reconnects by itself.
+- No phone? Teams write on paper, and the host enters the answer on the host screen or the TV. For "Put it in order", type the letters, for example `BDACE`.
+- Spelling mistakes are accepted. Click **Correct** or **Wrong** after the reveal to change a decision.
 
 ## Before the party: Music Lab
 
@@ -30,7 +40,7 @@ Photos: add your own photo or short video on the same page, or click an empty **
 | Category | Play | Time |
 |---|---|---|
 | 2026's TOP 10's | 2 or 3 of 4 lists | 10 min |
-| THE 2026 QUIZ | 10 questions | 10 min |
+| THE 2026 QUIZ | 11 questions | 12 min |
 | PRICE IS RIGHT | 5 of 9 objects | 10 min |
 | MUSIC LAB | 5 or 6 sounds | 10 min |
 
@@ -50,8 +60,8 @@ Checked on 28 and 29 December 2026. Sources stand beside every question in `js/d
 
 ## Files
 
-`js/data.js` questions, answers, sources · `js/photos.js` photos and credits · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
+`js/data.js` questions, answers, sources · `js/photos.js` photos and credits · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/phones.js` connection to the phones · `team.html` and `js/team.js` the phone page · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
 
 Photos: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`.
 
-Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`).
+Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`). PeerJS and qrcode-generator, MIT License (`assets/lib/LICENSES.txt`).

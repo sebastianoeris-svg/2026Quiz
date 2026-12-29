@@ -17,7 +17,7 @@ function render() {
 }
 const UI = {
   host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
-  team(i) { ui.team = i; }, setTurn(i) { ui.team = null; act('turn', i); }, close() { ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
+  team(i) { ui.team = i; }, setTurn(i) { ui.team = null; act('turn', i); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, close() { ui.phones = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
   ask(a, v, t) { ui.more = false; ui.ask = { a, v, t }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
   full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },
   copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },
@@ -26,6 +26,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, i = f.querySelector('input'), s = f.dataset.s;
   if (s === 'tenSay') { const v = i.value; i.value = ''; act('tenSay', v); }
+  if (s === 'qAns') act('qAns', +f.dataset.k, i.value);
   if (s === 'lock') act('lock', +f.dataset.k, i.value);
   if (s === 'adjustBy') { const n = parseInt(i.value.replace(/\s/g, ''), 10); if (n) { i.value = ''; act('adjust', +f.dataset.k, n); } }
 });
@@ -47,5 +48,5 @@ function confetti() {
 }
 confetti.run = 0;
 if (IS_HOST) { document.title = 'Host screen'; render(); hostOut({ g: 1, k: 'hello' }); }
-else { load(); render(); openDb().then(render); }
+else { load(); render(); openDb().then(render); if (PH.code) startPhones(); }
 addEventListener('hashchange', () => location.reload());

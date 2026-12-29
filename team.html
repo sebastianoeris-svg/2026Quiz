@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The 2026 Games: team phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Archivo;src:url(assets/fonts/archivo.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--t:#f6f6f4;color-scheme:dark}*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:#0d0d0e;color:#f6f6f4;font:500 18px/1.35 Archivo,'Helvetica Neue',Arial,sans-serif;padding:20px 20px 32px}
+#app{max-width:520px;margin:auto;display:grid;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--t);padding-bottom:12px;font-weight:650}header button{min-height:0;padding:6px 12px;font-size:15px;width:auto;color:#9b9ba1}
+h1{font-size:26px;line-height:1.15;letter-spacing:-.01em}.da{display:block;color:#9b9ba1;font-size:.8em;font-weight:450;margin-top:4px}
+button,input{font:inherit;color:inherit;width:100%;min-height:60px;border-radius:12px;border:2px solid transparent;background:#1a1a1c;padding:12px 16px;text-align:left}
+input{font-size:22px;border-color:#353538}input:focus,button:focus-visible{outline:2px solid #f6f6f4;outline-offset:2px}
+button.on{border-color:#f6f6f4}.go{background:#f6f6f4;color:#0d0d0e;text-align:center;font-weight:700}.go:disabled{opacity:.35}.quiet{background:none;text-align:center;color:#9b9ba1}
+.list{display:grid;gap:10px}.list button{display:flex;gap:14px;align-items:center}.list b{flex:none;width:1.2em;color:#9b9ba1}.on b{color:#f6f6f4}.dot{flex:none;width:16px;height:16px;border-radius:50%}
+.big{font-size:34px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}.soft{color:#9b9ba1}#net{position:fixed;left:0;right:0;bottom:0;padding:10px;text-align:center;background:#f4cf6b;color:#0d0d0e;font-weight:650}
+</style>
+</head>
+<body>
+<div id="app"><h1>The 2026 Games</h1><p class="soft">Connecting...</p></div>
+<div id="net" role="status" hidden>Connecting...</div>
+<script src="assets/lib/peerjs.min.js"></script>
+<script src="js/team.js"></script>
+</body>
+</html>
