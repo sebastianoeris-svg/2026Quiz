@@ -104,6 +104,16 @@ const QUIZ = [
     more: ['The boss of Nvidia. He resigned in November after news of an affair, but got his job back 11 days later. In July, one of his leather jackets sold for 960,000 dollars.', 'Chefen for Nvidia. Han trak sig i november efter historier om en affære, men fik jobbet tilbage 11 dage senere. I juli blev en af hans læderjakker solgt for 960.000 dollars.'],
     host: '"The boss of Nvidia" is not enough: ask for the name. If all teams are stuck, give the hint "He runs Nvidia". The resignation was announced on 12 November and he was back on 23 November. The spy stories in the news are not proven.',
     src: [['CNBC: back as CEO', 'https://www.cnbc.com/2026/12/21/nvidia-jensen-huang-holiday-letter-employees-trust.html'], ['Al Jazeera: Senate hearing', 'https://www.aljazeera.com/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways'], ['Wikipedia: the scandal', 'https://en.wikipedia.org/wiki/Jensen_Huang_scandal'], ['CNBC: the jacket', 'https://www.cnbc.com/2026/07/17/leather-jacket-worn-by-nvidia-ceo-goes-for-just-under-1-million-at-sothebys-auction-.html']] },
+  /* Something different in the middle; it ends with GTA 6, the next topic */
+  { id: 'q-order', f: 'order', q: ['Put these 2026 events in order, first to last', 'Sæt disse begivenheder fra 2026 i rækkefølge, fra først til sidst'],
+    ev: [ // in the correct order; "s" is the shuffled position on screen
+      { t: ["Denmark wins the men's European handball title", 'Danmark vinder EM i håndbold for herrer'], d: '1 February', s: 3 },
+      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: '24 March', s: 4 },
+      { t: ['Taylor Swift and Travis Kelce get married', 'Taylor Swift og Travis Kelce bliver gift'], d: '3 July', s: 0 },
+      { t: ['The World Cup final', 'VM-finalen i fodbold'], d: '19 July', s: 2 },
+      { t: ['GTA 6 comes out', 'GTA 6 udkommer'], d: '19 November', s: 1 } ],
+    more: ['60 points for each event in the right place.', '60 point for hver begivenhed på den rigtige plads.'],
+    src: [['DR: EM-guld', 'https://www.dr.dk/nyheder/indland/danmarks-em-forbandelse-er-brudt'], ['House of Commons Library: Danish election', 'https://commonslibrary.parliament.uk/research-briefings/cbp-10847/'], ['CBS News: wedding', 'https://www.cbsnews.com/news/taylor-swift-travis-kelce-wedding-day-madison-square-garden-nyc/'], ['Take-Two: GTA 6', 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records']] },
   { id: 'q-gta', f: 'mc', q: ['After 13 years of waiting, the most hyped game ever, GTA 6, finally came out. About how many days off were taken in the UK to play it?', 'Efter 13 års ventetid kom det mest hypede spil nogensinde, GTA 6, endelig ud. Cirka hvor mange fridage blev der taget i Storbritannien for at spille det?'], o: ['9,000', '31,000', '83,000', '250,000'], c: 2,
     more: ['One person booked two whole weeks. In Denmark, the building company Andersen & Heegaard told its 650 workers to take the day off, so they would not call in sick. About 20 of them did.', 'En enkelt person bookede to hele uger. I Danmark opfordrede entreprenørfirmaet Andersen & Heegaard sine 650 ansatte til at tage fri, så de ikke meldte sig syge. Omkring 20 gjorde det.'],
     host: 'This is booked days, not people, for November and December. It is an estimate by the HR company BrightHR, based on data from 1.2 million UK workers.',
@@ -116,16 +126,6 @@ const QUIZ = [
     more: ['The four films are The Drama, The Odyssey, Primetime and Dune: Part Three. In November he also got the job as James Bond. His answer to the jokes: "What am I supposed to do, say no?"', 'De fire film er The Drama, The Odyssey, Primetime og Dune: Part Three. I november fik han også jobbet som James Bond. Hans svar på vittighederne: "Hvad skal jeg gøre, sige nej?"'],
     host: 'Hint if everyone is stuck: he is also the new James Bond, and he became famous as a vampire.',
     src: [['Yahoo: his answer to the jokes', 'https://www.yahoo.com/entertainment/celebrity/articles/robert-pattinson-reacts-people-saying-133100691.html'], ['Know Your Meme', 'https://knowyourmeme.com/memes/robert-pattinson-casting-announcement-parodies-robert-pattinson-taking-jobs'], ['Wikipedia: his films', 'https://en.wikipedia.org/wiki/Robert_Pattinson_filmography']] },
-  /* The whole year */
-  { id: 'q-order', f: 'order', q: ['Put these 2026 events in order, first to last', 'Sæt disse begivenheder fra 2026 i rækkefølge, fra først til sidst'],
-    ev: [ // in the correct order; "s" is the shuffled position on screen
-      { t: ["Denmark wins the men's European handball title", 'Danmark vinder EM i håndbold for herrer'], d: '1 February', s: 3 },
-      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: '24 March', s: 4 },
-      { t: ['Taylor Swift and Travis Kelce get married', 'Taylor Swift og Travis Kelce bliver gift'], d: '3 July', s: 0 },
-      { t: ['The World Cup final', 'VM-finalen i fodbold'], d: '19 July', s: 2 },
-      { t: ['GTA 6 comes out', 'GTA 6 udkommer'], d: '19 November', s: 1 } ],
-    more: ['60 points for each event in the right place.', '60 point for hver begivenhed på den rigtige plads.'],
-    src: [['DR: EM-guld', 'https://www.dr.dk/nyheder/indland/danmarks-em-forbandelse-er-brudt'], ['House of Commons Library: Danish election', 'https://commonslibrary.parliament.uk/research-briefings/cbp-10847/'], ['CBS News: wedding', 'https://www.cbsnews.com/news/taylor-swift-travis-kelce-wedding-day-madison-square-garden-nyc/'], ['Take-Two: GTA 6', 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records']] },
 ];
 
 const LOTS = [

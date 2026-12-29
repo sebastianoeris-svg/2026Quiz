@@ -67,11 +67,11 @@ function tenV() {
 
 const LET = 'ABCDE';
 /* The controls the host uses for a team without a phone. Also on the host screen. */
-const ansTxt = (d, v) => v === null ? 'No answer' : d.f === 'month' ? L(MONTHS[v]) : d.o ? LET[v] : d.ev ? v.map(n => LET[n]).join(' ') : esc(v);
+const ansTxt = (d, v) => v === null ? 'No answer' : d.f === 'month' ? L(MONTHS[v]) : d.o ? LET[v] : d.ev ? `<span class="seq">${v.map((n, k) => `<i class="${S.quiz.q?.done && !hits(d, v)[k] ? 'off' : ''}">${LET[n]}</i>`).join('')}</span>` : esc(v);
 const ansIn = (d, i, show) => { const q = S.quiz.q, v = q.ans[i];
   if (d.o) return `<div class="abc">${d.o.map((_, k) => B(`<b>${LET[k]}</b>`, 'qAns', [i, k], show && v === k ? 'on' : '')).join('')}</div>`;
   return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACE' : d.f === 'month' ? 'Month' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
-const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.o || d.ev || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +300' : 'Wrong'}</button>`; };
+const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.ev ? `<b>${n / 60}/${d.ev.length} right +${n}</b>` : d.o || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +300' : 'Wrong'}</button>`; };
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
   if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span>${q.done ? `<em>${teams().map((_, t) => q.ans[t] === i ? `<i style="${tc(t)}"></i>` : '').join('')}</em>` : ''}</div>`).join('')}</div>`;

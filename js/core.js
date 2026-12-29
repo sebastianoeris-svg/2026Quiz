@@ -38,9 +38,11 @@ function checkAns(d, v) {
   if (d.ev) { if (typeof v === 'string') v = [...v.toUpperCase().replace(/[^A-Z]/g, '')].map(c => c.charCodeAt(0) - 65); return Array.isArray(v) && v.length === d.ev.length && d.ev.every((_, k) => v.includes(k)) ? v.map(Number) : null; }
   return typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null;
 }
+/* "Order": which places the team got right */
+const hits = (d, v) => { const s = shuffled(d); return v.map((n, place) => s[n].k === place); };
 function scoreAns(d, v, all) {
   if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 300 : 0; if (d.o) return v === d.c ? 300 : 0;
-  if (d.ev) { const s = shuffled(d); return v.filter((n, place) => s[n].k === place).length * 60; }
+  if (d.ev) return hits(d, v).filter(Boolean).length * 60;
   const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 300 : 0;
 }
 const plainEn = x => Array.isArray(x) ? x[0] : x;
