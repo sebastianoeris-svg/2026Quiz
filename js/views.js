@@ -14,7 +14,7 @@ const hasPic = id => files.has('img:' + id) || (typeof PHOTOS !== 'undefined' &&
 function pic(id) {
   const f = files.get('img:' + id), p = typeof PHOTOS !== 'undefined' && PHOTOS[id];
   if (f) return f.blob?.type.startsWith('video') ? `<div class="pic"><video src="${esc(f.src)}" controls autoplay loop muted playsinline></video></div>` : `<div class="pic"><img src="${esc(f.src)}" alt=""></div>`;
-  if (p) return `<div class="pic"><img src="${esc(p.file)}" alt="" ${p.fit ? 'class="whole"' : ''}><small>${esc(p.credit)}</small></div>`;
+  if (p) return `<div class="pic"><img src="${esc(p.file)}" alt="" ${p.fit ? 'class="whole"' : ''}>${p.credit ? `<small>${esc(p.credit)}</small>` : ''}</div>`;
   return `<label class="pic empty">${L('Add photo')}<input type="file" accept="image/*,video/mp4,video/webm" data-f="img:${id}"></label>`;
 }
 const turnLine = (verb = 'Your turn!') => `<p class="turn">${chip(S.turn)} ${L(verb)}</p>`;
