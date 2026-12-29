@@ -1,7 +1,7 @@
 /* Drawing, clicks, typing, keys, timer, confetti. */
 let lastScreen = '';
 const app = document.getElementById('app'), over = document.getElementById('over');
-const screenId = () => [S.phase, S.cat, S.finalStep, S.ten.board, S.quiz.i, S.price.lot, S.music.cur, S.net.i].join();
+const screenId = () => [S.phase, S.cat, S.finalStep, S.ten.board, S.quiz.i, S.price.lot, S.music.cur].join();
 function render() {
   const a = document.activeElement, keep = a?.id && 'value' in a ? { id: a.id, v: a.value, s: a.type === 'text' ? a.selectionStart : null } : null, det = !!document.querySelector('.all[open]'), y = [app.scrollTop, document.querySelector('main')?.scrollTop, scrollY];
   const id = screenId(), same = id === lastScreen; lastScreen = id;
@@ -29,7 +29,7 @@ document.addEventListener('submit', e => {
   if (s === 'lock') act('lock', +f.dataset.k, i.value);
   if (s === 'adjustBy') { const n = parseInt(i.value.replace(/\s/g, ''), 10); if (n) { i.value = ''; act('adjust', +f.dataset.k, n); } }
 });
-document.addEventListener('input', e => { const t = e.target, d = t.dataset; if (d.vol !== undefined) { P.gain = +t.value; if (P.g) P.g.gain.value = P.gain; } if (d.i) d.p !== undefined ? act(d.i, d.i === 'nWrite' ? +d.k : d.k, d.i === 'nWrite' ? +d.p : d.p, t.value) : act(d.i, +d.k, t.value); });
+document.addEventListener('input', e => { const t = e.target, d = t.dataset; if (d.vol !== undefined) { P.gain = +t.value; if (P.g) P.g.gain.value = P.gain; } if (d.i) d.p !== undefined ? act(d.i, d.k, d.p, t.value) : act(d.i, +d.k, t.value); });
 document.addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.f && t.files[0]) putFile(d.f, { name: t.files[0].name, blob: t.files[0] }); if (d.u !== undefined) { const v = t.value.trim(); if (/^https?:/.test(v)) putFile(d.u, { name: v.split('/').pop().slice(0, 40), url: v }); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !IS_HOST) { UI.close(); render(); return; }

@@ -31,7 +31,7 @@ const V = {
   intro: () => { const c = CATS[S.cat]; return `<main class="intro"><h1 class="logo">${esc(c.name)}</h1><p class="lead">${L(c.how)}</p>
     <div class="row">${teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]">${tn(i)}</button>`).join('')}</div><div class="row">${B(['Start', 'Start'], 'begin', [], 'go big')}</div></main>`; },
 
-  play: () => ({ ten: tenV, quiz: quizV, price: priceV, music: musicV, net: netV })[S.cat](),
+  play: () => ({ ten: tenV, quiz: quizV, price: priceV, music: musicV })[S.cat](),
 
   results: () => { const g = S.gain[S.cat] || [0, 0, 0], m = Math.max(...g.slice(0, S.n), 1); return `<main class="results"><h1>${L('Round over!', 'Runden er slut!')}</h1><div class="bars">${teams().map((_, i) => i).sort((a, b) => g[b] - g[a]).map((i, k) => `<div style="${tc(i)};--i:${k}"><span class="n">${tn(i)}</span><span class="bar"><i style="width:${Math.max(2, g[i] / m * 100)}%"></i></span><b>+${g[i]}</b></div>`).join('')}</div><div class="row">${B(T.menu, 'menu', [], 'go big')}</div></main>`; },
 
@@ -44,7 +44,7 @@ const V = {
     <p class="note">${L('Files are saved in this browser only.', 'Filerne gemmes kun i denne browser.')}</p>
     <div class="row">${B(['Done', 'Færdig'], 'mediaDone', [], 'go')}</div>
     <h2>${L('Photos', 'Fotos')}</h2>
-    <div class="thumbs">${[...LOTS.map(l => [l.id, l.name]), ...QUIZ.filter(q => q.art).map(q => [q.id, q.ans]), ...NET.filter(q => q.art).map(q => [q.id, q.ans || q.o[q.c]])].map(([id, n]) => `<div>${pic(id)}<p>${L(n)}</p>${files.has('img:' + id) ? B(['Remove', 'Fjern'], 'ui:delFile', ['img:' + id], 'quiet') : hasPic(id) ? `<label class="btn quiet">${L('Replace', 'Skift')}<input type="file" accept="image/*,video/mp4,video/webm" data-f="img:${id}"></label>` : ''}</div>`).join('')}</div>
+    <div class="thumbs">${[...LOTS.map(l => [l.id, l.name]), ...QUIZ.filter(q => q.art).map(q => [q.id, q.ans])].map(([id, n]) => `<div>${pic(id)}<p>${L(n)}</p>${files.has('img:' + id) ? B(['Remove', 'Fjern'], 'ui:delFile', ['img:' + id], 'quiet') : hasPic(id) ? `<label class="btn quiet">${L('Replace', 'Skift')}<input type="file" accept="image/*,video/mp4,video/webm" data-f="img:${id}"></label>` : ''}</div>`).join('')}</div>
     <h2>${L('Music', 'Musik')}</h2><p class="note">${L('Backwards music: add the normal song.', 'Musik baglæns: tilføj den normale sang.')}</p><div class="slots">${S.slots.filter(m => !m.demo).map(m => slotV(m)).join('')}</div>
     <div class="row">${Object.entries(MF).map(([f, n]) => B([`Add: ${n[0]}`, `Tilføj: ${n[1]}`], 'slotAdd', [f])).join('')}</div>
     <details><summary>${L('Text to paste into an AI music tool', 'Tekst til et AI-musikværktøj')}</summary><textarea id="prompt" readonly rows="6">Write a funny, friendly 30-second party song about one person. Do NOT say the name. Use only these facts: 1) [fact] 2) [fact] 3) [fact]. Keep it kind. Style: [pop / Danish schlager / rap]. Simple English words, with a chorus everyone can sing.</textarea>${B(['Copy the text', 'Kopiér teksten'], 'ui:copy')}</details></main>`,
@@ -68,7 +68,7 @@ function tenV() {
 const LET = 'ABCD';
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), steal = q.out.length > 0 && !q.done; let body = '', ctl = '';
-  if (d.o) { body = `<div class="opts ${d.f}">${d.o.map((o, i) => `<button data-a="qPick" data-v="[${i}]" class="${q.done && i === d.c ? 'right' : q.out.includes(i) ? 'out' : q.pick === i ? 'pick' : ''}" ${q.done ? 'disabled' : ''}>${d.f === 'tf' ? '' : `<b>${LET[i]}</b>`}<span>${L(o)}</span></button>`).join('')}</div>`; ctl = B(['Check', 'Tjek'], 'qCheck', [], 'go', q.pick === null); }
+  if (d.o) { body = `<div class="opts ${d.f}">${d.o.map((o, i) => `<button data-a="qPick" data-v="[${i}]" class="${q.done && i === d.c ? 'right' : q.out.includes(i) ? 'out' : q.pick === i ? 'pick' : ''}" ${q.done ? 'disabled' : ''}><b>${LET[i]}</b><span>${L(o)}</span></button>`).join('')}</div>`; ctl = B(['Check', 'Tjek'], 'qCheck', [], 'go', q.pick === null); }
   if (d.f === 'order') { const pos = d.ev.map((e, k) => ({ ...e, k })).sort((a, b) => a.s - b.s), show = q.done ? d.ev.map((e, k) => ({ ...e, k })) : pos;
     body = `<div class="order">${show.map(e => { const n = q.order.indexOf(e.k); return `<button data-a="qOrder" data-v="[${e.k}]" class="${q.done ? (n === e.k ? 'right' : 'out2') : n >= 0 ? 'pick' : ''}" ${q.done ? 'disabled' : ''}><b>${q.done ? e.k + 1 : n >= 0 ? n + 1 : ''}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</button>`; }).join('')}</div>`; ctl = B(['Check', 'Tjek'], 'qOrderCheck', [], 'go', q.order.length < d.ev.length); }
   if (d.f === 'who') { body = `<ol class="clues">${d.clues.map((c, i) => `<li class="${i < q.clues || q.done ? 'on' : ''} ${fx.clue === i ? 'new' : ''}"><b>${400 - i * 100}</b><span>${i < q.clues || q.done ? L(c) : ''}</span></li>`).join('')}</ol>`; ctl = B(['Next clue', 'Næste ledetråd'], 'qClue', [], '', q.clues >= d.clues.length); }
@@ -99,20 +99,6 @@ function musicV() {
   <div class="row">${B(P.on && !P.orig ? ['Pause', 'Pause'] : ['Play', 'Afspil'], 'mPlay', [], 'go big')}${B(['Restart', 'Forfra'], 'mRestart', [], 'quiet')}<label class="vol"><input type="range" aria-label="Volume (Lydstyrke)" min="0" max="1" step=".05" value="${P.gain}" data-vol></label></div></div>
   ${X.shown ? `<div class="fact"><strong>${m.f === 'ai' ? esc(m.a || '?') : `${esc(m.a)}${m.b ? ' / ' + esc(m.b) : ''}${m.f === 'mash' ? ` + ${esc(m.a2)}${m.b2 ? ' / ' + esc(m.b2) : ''}` : ''}`}</strong>${m.f === 'back' ? B(P.on && P.orig ? ['Pause', 'Pause'] : ['Play forwards', 'Afspil forlæns'], 'mPlay', [true], 'quiet') : ''}</div>${award(m)}` : ''}
   <div class="row">${X.shown ? '' : B(T.reveal, 'mShow', [], 'go')}${B(['Sounds', 'Lyde'], 'mBack', [], X.shown ? 'go' : 'quiet')}</div></main>`;
-}
-
-function netV() {
-  const d = N(), X = S.net, k = 'n:' + d.id; let body = '', res = '';
-  if (d.f === 'trend' || hasPic(d.id)) body += pic(d.id);
-  if (d.o) { body += `<div class="opts ${d.f}">${d.o.map((o, i) => `<div class="${X.shown ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span><em>${teams().map((_, t) => X.pick[t] === i ? `<i style="${tc(t)}"></i>` : '').join('')}</em></div>`).join('')}</div>`; }
-  if (X.shown && d.ans) res = `<p class="fact">${L(d.ans)}</p>`;
-  let ctl = '';
-  if (d.o && !X.shown) ctl = `<div class="picks">${teams().map((_, t) => `<div style="${tc(t)}"><span class="n">${tn(t)}</span>${d.o.map((_, i) => `<button data-a="nPick" data-v="[${t},${i}]" class="${X.pick[t] === i ? 'on' : ''}">${LET[i]}</button>`).join('')}</div>`).join('')}</div>`;
-  if (d.o && X.shown) ctl = `<div class="picks">${teams().map((_, t) => `<div style="${tc(t)}"><span class="n">${tn(t)}</span><b>+${S.given[k]?.[t] || 0}</b></div>`).join('')}</div>`;
-  if (d.f === 'trend' && X.shown) ctl = `<div class="award">${teams().map((_, i) => `<div style="${tc(i)}"><span class="n">${tn(i)}</span><button data-a="nJudge" data-v="[${i}]" class="${S.given[k]?.[i] ? 'on' : ''}">${L(T.correct)} +300</button></div>`).join('')}</div>`;
-  if (d.f === 'rare') { const r = X.rare || [['', '', ''], ['', '', ''], ['', '', '']], M = { u: ['Rare', 'Sjældent'], s: ['Shared', 'Delt'], x: ['No points', 'Ingen point'] };
-    body = `<div class="rare">${teams().map((_, i) => `<div style="${tc(i)}"><span class="n">${tn(i)}</span>${[0, 1, 2].map(j => X.shown ? `<button data-a="nMark" data-v="[${i},${j}]" class="m-${X.marks[i][j]}"><span>${esc(r[i][j] || '-')}</span><i>${L(M[X.marks[i][j]])}</i></button>` : `<input id="r${i}${j}" class="secret" data-i="nWrite" data-k="${i}" data-p="${j}" value="${esc(r[i][j])}" autocomplete="off" aria-label="Answer ${j + 1} (Svar ${j + 1})">`).join('')}${X.shown ? `<b>+${S.given[k]?.[i] || 0}</b>` : ''}</div>`).join('')}</div>`; }
-  return `<main class="netv f-${d.f} ${hasPic(d.id) ? '' : 'nopic'} ${X.shown ? 'done' : ''}"><p class="kind">${X.i + 1}/${NET.length}</p><h1>${L(d.q)}</h1><div class="body">${body}${res}</div><div class="ctl">${ctl}<div class="row">${X.shown ? B(X.i + 1 < NET.length ? T.next : T.end, 'nNext', [], 'go') : B(T.reveal, 'nShow', [], 'go', !!d.o && !teams().every((_, i) => X.pick[i] !== null))}</div></div></main>`;
 }
 
 const topBar = () => S.phase === 'setup' || S.phase === 'media' ? '' : `<header class="top"><div>${S.cat ? `${esc(CATS[S.cat].name)} <span class="da">(${esc(CATS[S.cat].da)})</span>` : ''}</div>

@@ -13,11 +13,11 @@ const fresh = () => ({
   played: {}, gain: {}, given: {}, timer: { left: 30, on: false, shown: false }, finalStep: 0, mute: false,
   ten: { board: null, done: {}, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null },
   quiz: { i: 0, team: 0, q: null }, price: { lot: null, done: {}, guess: ['', '', ''], locked: [false, false, false], shown: false },
-  music: { cur: null, done: {}, shown: false, aw: {} }, net: { i: 0, pick: [null, null, null], shown: false, rare: null, marks: null },
+  music: { cur: null, done: {}, shown: false, aw: {} },
   slots: MUSIC.map(m => ({ start: 0, len: m.f === 'back' ? 15 : m.f === 'mash' ? 25 : 0, ...m })),
 });
 let S = fresh(), history_ = [], fx = {}, ui = {};
-const Q = () => QUIZ[S.quiz.i], N = () => NET[S.net.i], lot = () => LOTS.find(l => l.id === S.price.lot), board = () => TENABLE.find(b => b.id === S.ten.board), slot = () => S.slots.find(m => m.id === S.music.cur);
+const Q = () => QUIZ[S.quiz.i], lot = () => LOTS.find(l => l.id === S.price.lot), board = () => TENABLE.find(b => b.id === S.ten.board), slot = () => S.slots.find(m => m.id === S.music.cur);
 const teams = () => S.teams.slice(0, S.n);
 const nextTeam = (from, ok = () => true) => { for (let k = 1; k <= S.n; k++) { const j = (from + k) % S.n; if (ok(j)) return j; } return null; };
 const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
@@ -77,7 +77,7 @@ const A = {
   qCheck() {
     const q = S.quiz.q, d = Q(); if (q.done || q.pick === null) return;
     if (q.pick === d.c) { pts(S.turn, q.out.length ? 150 : 300); q.done = true; q.won = S.turn; sfx('right'); }
-    else { q.out.push(q.pick); q.pick = null; sfx('wrong'); if (d.f === 'tf' || q.out.length >= S.n) { q.done = true; } else S.turn = nextTeam(S.turn); }
+    else { q.out.push(q.pick); q.pick = null; sfx('wrong'); if (q.out.length >= S.n) { q.done = true; } else S.turn = nextTeam(S.turn); }
   },
   qRight() { const q = S.quiz.q, d = Q(); if (q.done) return; pts(S.turn, d.f === 'who' ? 500 - q.clues * 100 : q.out.length ? 150 : 300); q.done = true; q.won = S.turn; sfx('right'); },
   qWrong() { const q = S.quiz.q, d = Q(); if (q.done) return; sfx('wrong'); if (d.f !== 'who') { q.out.push(-1 - S.turn); if (q.out.length >= S.n) { q.done = true; return; } } S.turn = nextTeam(S.turn); },
@@ -104,18 +104,10 @@ const A = {
   mPlay(orig) { toggleMusic(slot(), orig); }, mRestart() { restartMusic(); },
   slotSet(id, k, v) { const m = S.slots.find(m => m.id === id); if (m) m[k] = k === 'start' || k === 'len' ? Math.max(0, +v || 0) : v; },
   slotAdd(f) { S.slots.push({ id: 'u' + Date.now(), f, a: '', b: '', a2: '', b2: '', note: '', start: 0, len: f === 'back' ? 15 : f === 'mash' ? 25 : 0 }); }, slotDel(id) { S.slots = S.slots.filter(m => m.id !== id); delFile(id + ':1'); delFile(id + ':2'); },
-
-  /* Internet */
-  nPick(i, k) { if (S.net.shown) return; S.net.pick[i] = S.net.pick[i] === k ? null : k; sfx('tick'); },
-  nShow() { const z = S.net, d = N(); if (z.shown) return; z.shown = true; sfx('open'); if (d.o) teams().forEach((_, i) => give('n:' + d.id, i, z.pick[i] === d.c ? 200 : 0)); if (d.f === 'rare') { const all = (z.rare || []).map(r => r.map(norm)); z.marks = [0, 1, 2].map(i => [0, 1, 2].map(k => { const v = all[i]?.[k]; if (!v || all[i].indexOf(v) < k) return 'x'; return all.some((r, j) => j !== i && j < S.n && r.some(w => w && (w === v || (v.length > 4 && lev(v, w) < 2)))) ? 's' : 'u'; })); A.nRare(); } },
-  nJudge(i) { const k = 'n:' + N().id, on = !(S.given[k]?.[i]); give(k, i, on ? 300 : 0); if (on) sfx('right'); },
-  nWrite(i, k, v) { (S.net.rare ??= [['', '', ''], ['', '', ''], ['', '', '']])[i][k] = v; },
-  nMark(i, k) { const m = S.net.marks[i]; m[k] = { u: 's', s: 'x', x: 'u' }[m[k]]; A.nRare(); }, nRare() { teams().forEach((_, i) => give('n:' + N().id, i, S.net.marks[i].reduce((s, m) => s + { u: 150, s: 50, x: 0 }[m], 0))); },
-  nNext(d = 1) { A.timerOff(); const z = S.net; if (z.i + d >= NET.length) return A.endRound(); Object.assign(z, { i: Math.max(0, z.i + d), pick: [null, null, null], shown: false, rare: null, marks: null }); },
 };
 const parts = m => m.f === 'ai' ? [{ k: 'p', t: ['Person', 'Person'], n: 300 }] : [{ k: 'a', t: ['Song', 'Sang'], n: 150 }, ...(m.b ? [{ k: 'b', t: ['Artist', 'Kunstner'], n: 150 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: ['Song 2', 'Sang 2'], n: 150 }, ...(m.b2 ? [{ k: 'd', t: ['Artist 2', 'Kunstner 2'], n: 150 }] : [])] : [])];
 
-const SILENT = new Set(['name', 'guess', 'nWrite', 'slotSet']);            // typing: no redraw
+const SILENT = new Set(['name', 'guess', 'slotSet']);            // typing: no redraw
 const NOUNDO = new Set([...SILENT, 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'undo']);
 A.undo = () => { const h = history_.pop(); if (h) { stopMusic(); S = JSON.parse(h); } };
 
@@ -142,7 +134,7 @@ if (bc) bc.onmessage = e => { if (!(IS_HOST && window.opener)) onMsg(e.data, nul
 
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 80); };
 addEventListener('pagehide', () => { if (!IS_HOST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } });
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams) { S = { ...fresh(), ...o, paused: false }; S.timer.on = false; } } catch { } }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } S.timer.on = false; } } catch { } }
 
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;

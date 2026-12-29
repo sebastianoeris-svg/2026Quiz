@@ -19,10 +19,6 @@ const CATS = {
     rules: [['Pick a sound. Listen. All teams write down their answer.', 'Vælg en lyd. Lyt. Alle hold skriver deres svar ned.'],
             ['You get points for every part you know: song and artist.', 'I får point for hver del, I kender: sang og kunstner.'],
             ['All teams can score on every sound.', 'Alle hold kan få point på hver lyd.']] },
-  net:   { name: 'THE 2026 INTERNET', da: 'Årets internet og virale trends',  how: ['All teams answer at the same time.', 'Alle hold svarer samtidig.'],
-    rules: [['All teams answer every question at the same time.', 'Alle hold svarer på alle spørgsmål samtidig.'],
-            ['A, B or C? Hold up 1, 2 or 3 fingers when the host says "now".', 'A, B eller C? Ræk 1, 2 eller 3 fingre op, når værten siger "nu".'],
-            ['The rare answer: write what the other teams do not write.', 'Det sjældne svar: Skriv det, de andre hold ikke skriver.']] },
 };
 
 const SRC = {
@@ -114,6 +110,10 @@ const QUIZ = [
   { id: 'q-heat', f: 'mc', q: ['27 June was the hottest day ever measured in Denmark. How hot was it?', 'Den 27. juni var den varmeste dag, der nogensinde er målt i Danmark. Hvor varmt blev det?'], o: ['35.1 °C', '36.0 °C', '37.0 °C', '39.2 °C'], c: 2,
     more: ['It was measured in Ødum and near Odense. The old record was 36.4 °C from 1975.', 'Det blev målt i Ødum og ved Odense. Den gamle rekord var 36,4 °C fra 1975.'],
     src: [['DMI', 'https://www.dmi.dk/nyheder/2026/varme-og-uvejr-ny-dansk-varmerekord-sat-i-baade-oedum-og-odense'], ['DR', 'https://www.dr.dk/nyheder/vejret/37-0-grader-gav-ny-dansk-varmerekord']] },
+  { id: 'q-usa', f: 'mc', q: ['Trump promised no new wars before he was elected. How many countries did the US military attack in 2026? Attacks on single people count too.', 'Trump lovede ingen nye krige, før han blev valgt. Hvor mange lande angreb USA\'s militær i 2026? Angreb på enkelte personer tæller også.'], o: ['2', '5', '8', '11'], c: 2,
+    more: ['Venezuela, Syria, Iran, Ecuador, Iraq, Nigeria, Somalia and Cuba.', 'Venezuela, Syrien, Iran, Ecuador, Irak, Nigeria, Somalia og Cuba.'],
+    host: 'Example of an attack on a single person: the capture of Maduro in Venezuela in January. Counted up to 28 December, when Cuba was hit. Some attacks were made together with the local government, for example in Nigeria and Ecuador. Yemen is not included: those attacks were in 2025. Check the news on 31 December in case the number has changed.',
+    src: [['Military.com: 8 countries in 2026', 'https://www.military.com/trump-ordered-strikes-in-8-countries-in-2026-more-than-obamas-peak-of-7'], ['The Diplomatic Insight', 'https://thediplomaticinsight.com/us-military-strikes-span-eight-countries-in-2026/'], ['CNN: the promise', 'https://www.cnn.com/2026/06/08/politics/fact-check-trump-new-wars'], ['Snopes: the promise', 'https://www.snopes.com/fact-check/trump-no-new-wars/']] },
   { id: 'q-gta', f: 'mc', q: ['How much did GTA 6 sell for on its first day?', 'Hvor meget solgte GTA 6 for på den første dag?'],
     o: [['379 million dollars', '379 millioner dollars'], ['790 million dollars', '790 millioner dollars'], ['1.79 billion dollars', '1,79 milliarder dollars'], ['3.79 billion dollars', '3,79 milliarder dollars']], c: 3,
     more: ['It is the biggest entertainment launch ever.', 'Det er den største udgivelse nogensinde i underholdningsbranchen.'],
@@ -162,55 +162,6 @@ const LOTS = [
   { id: 'jacket', art: 'jacket', cur: '$', name: ["Michael Jackson's Thriller jacket", 'Michael Jacksons Thriller-jakke'], desc: ['The red jacket from the 1983 music video. It cost 1.8 million the last time, in 2011.', 'Den røde jakke fra musikvideoen fra 1983. Den kostede 1,8 millioner sidste gang, i 2011.'],
     price: 13300000, approx: true, date: ['7 December 2026', '7. december 2026'], more: ['More than seven times the 2011 price. It was sold in Abu Dhabi.', 'Mere end syv gange så meget som i 2011. Den blev solgt i Abu Dhabi.'],
     src: [['WISH-TV / CNN', 'https://www.wishtv.com/news/entertainment-news/michael-jacksons-thriller-jacket-sells-for-13-3-million-smashes-auction-record/'], ['Newser', 'https://www.newser.com/story/401271/sale-of-michael-jacksons-thriller-jacket-breaks-record.html']], host: "Julien's Auctions." },
-];
-
-const NF = {
-  trend: ['Guess the trend', 'Gæt trenden'], next: ['What happened next?', 'Hvad skete der bagefter?'],
-  real: ['Meme or real?', 'Meme eller virkelighed?'], rare: ['The rare answer', 'Det sjældne svar'],
-};
-const RM = [['Real', 'Virkelighed'], ['Internet joke', 'Internetjoke']];
-const NET = [
-  { id: 'n-penguin', f: 'trend', art: 'penguin', q: ['January: this penguin was everywhere. What was he doing, and what did people call him?', 'Januar: Denne pingvin var overalt. Hvad gjorde han, og hvad blev han kaldt?'], ans: ['The Nihilist Penguin', 'Den nihilistiske pingvin'],
-    more: ['He leaves the others and walks alone towards the mountains. The clip is from a 2007 film.', 'Han forlader de andre og går alene mod bjergene. Klippet er fra en film fra 2007.'],
-    host: 'Accept "nihilist", "lonely" or "depressed" penguin, or a good description: he walks away from everyone towards the mountains. Film: Encounters at the End of the World by Werner Herzog.',
-    src: [['Know Your Meme', 'https://knowyourmeme.com/memes/penguin-walking-toward-mountain-nihilist-penguin'], ['AOL / USA Today', 'https://www.aol.com/meme-shows-nihilist-penguin-walking-001909577.html']] },
-  { id: 'n-sheep', f: 'next', art: 'sheep', q: ['50 sheep walked into a Penny supermarket in Germany and stayed for 20 minutes. What happened next?', '50 får gik ind i et Penny-supermarked i Tyskland og blev der i 20 minutter. Hvad skete der bagefter?'],
-    o: [['The shepherd got a very big bill', 'Hyrden fik en meget stor regning'], ['The shop gave the sheep free food for a year', 'Butikken gav fårene gratis foder i et år'], ['The shop sold sweaters made from their wool', 'Butikken solgte sweatre af deres uld']], c: 1,
-    more: ['Penny did not ask for any money. They sponsored the sheep instead.', 'Penny ville ikke have penge. De blev sponsor for fårene i stedet.'],
-    src: [['ZDFheute', 'https://www.zdfheute.de/panorama/schafe-supermarkt-burgsinn-100.html'], ['Malay Mail', 'https://malaymail.com/news/life/2026/01/09/shear-chaos-50-sheep-storm-bavarian-supermarket-in-search-of-baargains/204765']] },
-  { id: 'n-brit', f: 'real', q: ['A company showed a translator that turns British English into American English', 'Et firma viste en oversætter, der laver britisk engelsk om til amerikansk engelsk'], o: RM, c: 1,
-    more: ["An April Fools' joke from Timekettle, a company that makes real translators.", 'En aprilsnar fra Timekettle, et firma, der laver rigtige oversættere.'],
-    host: 'Best read aloud by your guest from the UK.', src: [["Tom's Guide", 'https://www.tomsguide.com/news/live/april-fools-day-2026-live-best-jokes-pranks'], ['Explosion', 'https://www.explosion.com/174164/april-fools-day-2026-the-best-and-worst-corporate-pranks/']] },
-  { id: 'n-dog', f: 'next', art: 'wolfdog', q: ['A dog ran onto the ski track during a race at the Winter Olympics. What happened next?', 'En hund løb ind på skisporet under et løb ved vinter-OL. Hvad skete der bagefter?'],
-    o: [['It crossed the finish line and got a photo finish', 'Den løb over målstregen og fik et målfoto'], ['It stole a ski pole and ran into the forest', 'Den stjal en skistav og løb ind i skoven'], ['The race was stopped and started again', 'Løbet blev stoppet og startet forfra']], c: 0,
-    more: ['The wolfdog is called Nazgul. He was two years old and did not get a medal.', 'Ulvehunden hedder Nazgul. Han var to år gammel og fik ingen medalje.'],
-    src: [['SBS News', 'https://www.sbs.com.au/news/article/dog-winter-olympics/llc8znnnb'], ['Fox News', 'https://www.foxnews.com/sports/nazguls-owners-detail-wolfdogs-escape-before-viral-olympic-cross-country-race-cameo']] },
-  { id: 'n-wed', f: 'real', q: ['Two people really got married during the Super Bowl halftime show', 'To mennesker blev virkelig gift i pausen til Super Bowl'], o: RM, c: 0,
-    more: ['They invited Bad Bunny to their wedding. He invited them to his show instead.', 'De inviterede Bad Bunny til deres bryllup. Han inviterede dem til sit show i stedet.'],
-    src: [['PBS', 'https://www.pbs.org/newshour/nation/that-wedding-during-bad-bunnys-super-bowl-halftime-show-it-was-real'], ['NBC News', 'https://www.nbcnews.com/pop-culture/music/wedding-bad-bunnys-halftime-show-was-real-rcna258093']] },
-  { id: 'n-point', f: 'trend', art: 'point', q: ['June: one basketball player did this for about 22 seconds and became a meme. What is the story?', 'Juni: En basketballspiller gjorde sådan her i cirka 22 sekunder og blev et meme. Hvad er historien?'], ans: ['Sophie Cunningham pointing', 'Sophie Cunningham, der peger'],
-    more: ['She pointed at an opponent to tell the referees, and did not stop.', 'Hun pegede på en modstander for at vise det til dommerne og stoppede ikke.'],
-    host: 'Give the points for the name OR for the story (WNBA player keeps pointing at an opponent, DeWanna Bonner). She said it was the stupidest thing she has ever done.',
-    src: [['Forbes', 'https://www.forbes.com/sites/danidiplacido/2026/06/30/sophie-cunninghams-finger-pointing-meme-explained/'], ['Know Your Meme', 'https://knowyourmeme.com/memes/sophie-cunningham-pointing']] },
-  { id: 'n-canoe', f: 'real', q: ['A German love song became a world hit because people heard "Doobie Scoot Canoe"', 'En tysk kærlighedssang blev et verdenshit, fordi folk hørte "Doobie Scoot Canoe"'], o: RM, c: 0,
-    more: ['The real words are "Du bist gut genug": you are good enough.', 'De rigtige ord er "Du bist gut genug": Du er god nok.'],
-    host: 'The song: "Gut Genug" by KitschKrieg, Blumengarten and Shirin David. It reached the Billboard Global 200.',
-    src: [['NPR', 'https://www.npr.org/2026/08/02/nx-s1-5912166/germanys-youth-word-of-the-year-shortlist-includes-viral-doobie-scoot-canoe-meme'], ['Musikexpress', 'https://www.musikexpress.de/doobie-scoot-canoe-kitschkrieg-viral-3207153/']] },
-  { id: 'n-raccoon', f: 'next', art: 'raccoon', q: ['Jimothy, a very short and round raccoon, went viral in Seattle in July. What happened next?', 'Jimothy, en meget kort og rund vaskebjørn, gik viralt i Seattle i juli. Hvad skete der bagefter?'],
-    o: [['He was caught stealing from a pizza shop', 'Han blev fanget i at stjæle fra et pizzeria'], ['He got his own show on Netflix', 'Han fik sit eget program på Netflix'], ['The city officially declared a "Jimothy Summer"', 'Byen udråbte officielt en "Jimothy-sommer"']], c: 2,
-    more: ['He also got a mural, an art contest and many tattoos.', 'Han fik også et vægmaleri, en kunstkonkurrence og mange tatoveringer.'],
-    src: [['MyNorthwest', 'https://mynorthwest.com/local/seattle-jimothy-raccoon/4260747'], ['KING 5', 'https://www.king5.com/article/news/local/viral-raccoon-jimothy-inspires-mural-tattoos-and-seattle-proclamation/281-647f5fc4-fc95-4bfd-b90b-7aa39feb859b']] },
-  { id: 'n-jupiter', f: 'real', q: ['A group of famous streamers tried to fly to Jupiter in 2011', 'En gruppe kendte streamere prøvede at flyve til Jupiter i 2011'], o: RM, c: 1,
-    more: ['"The Jupiter Incident" is a made-up story that went viral in 2026.', '"The Jupiter Incident" er en opdigtet historie, der gik viralt i 2026.'],
-    src: [['Know Your Meme', 'https://knowyourmeme.com/editorials/guides/what-is-the-jupiter-incident-2011-meme-the-viral-memes-about-ishowspeed-caseoh-and-joe-bartolozzis-disastrous-trip-to-space-explained'], ['Yahoo', 'https://www.yahoo.com/entertainment/articles/jupiter-incident-2011-sending-people-180000182.html']] },
-  { id: 'n-rare1', f: 'rare', q: ['Name three animals that went viral in 2026', 'Nævn tre dyr, der gik viralt i 2026'],
-    more: ['An answer only you have: 150 points. An answer others have too: 50 points.', 'Et svar, kun I har: 150 point. Et svar, andre også har: 50 point.'],
-    host: 'Good answers: Punch the monkey (Japan; he sadly died in December), Jimothy the raccoon, Nazgul the wolfdog, Chonkers the sea lion (San Francisco), the Nihilist Penguin, the 50 Penny sheep. Accept others if the room agrees that it happened in 2026.',
-    src: [['Rolling Stone', 'https://www.rollingstone.com/culture/culture-lists/biggest-internet-moments-2026-1235672452/'], ['National Geographic: Chonkers', 'https://www.nationalgeographic.com/animals/article/chonkers-steller-sea-lion']] },
-  { id: 'n-rare2', f: 'rare', q: ['Name three people who went viral in 2026', 'Nævn tre personer, der gik viralt i 2026'],
-    more: ['An answer only you have: 150 points. An answer others have too: 50 points.', 'Et svar, kun I har: 150 point. Et svar, andre også har: 50 point.'],
-    host: 'Good answers: Sophie Cunningham (pointing), Rasmus Søndergaard (Sønderthon 2.0), Coco Marshall ("Mariah Poppins"), Chris Kempczinski (the McDonald\'s boss and his tiny bite), Logan Paul. The host decides: the person must have had a viral moment in 2026.',
-    src: [['CNN list on WTOP', 'https://wtop.com/national/2026/12/23-memes-and-viral-moments-that-set-the-internet-on-fire-this-year/'], ['TV 2: Sønderthon', 'https://nyheder.tv2.dk/samfund/2026-10-19-han-har-markant-mere-trafik-end-traditionelle-medier-kendte-staar-i-koe-siger-ekspert'], ['Dexerto: Big Arch', 'https://www.dexerto.com/food/mcdonalds-responds-after-ceos-big-arch-taste-test-goes-viral-3328482/']] },
 ];
 
 const MF = {
