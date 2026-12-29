@@ -50,6 +50,16 @@ function spinWheel() {
   if (len) requestAnimationFrame(function f() { if (ui.spin !== sp || sp.done) return; const a = at(performance.now() - t0); turnWheel(a); const n = Math.floor(a / w); if (n !== tick) { tick = n; sfx('tick'); } requestAnimationFrame(f); });
   setTimeout(() => { if (ui.spin !== sp || S.cat !== 'ten') return; sp.done = true; sfx('fanfare'); render(); }, len);
 }
+/* Top 10's: a bar climbs from number 10 up to the right answer, one tone higher for each place. Then the answer shows. */
+function climb(i) {
+  const c = ui.climb = { i, team: S.turn, h: 0 }, n = 10 - i, len = calm ? 0 : 500 + n * 260, t0 = performance.now(); let at = 0;
+  if (len) requestAnimationFrame(function f() {
+    if (ui.climb !== c) return; const t = Math.min(1, (performance.now() - t0) / len); c.h = n * 10 * (1 - (1 - t) ** 1.8);
+    const e = document.getElementById('climb'); if (e) e.style.height = c.h + '%';
+    const k = Math.min(n, Math.floor(c.h / 10 + .6)); if (k > at) { at = k; try { if (!S.mute) beep(220 * 2 ** (k / 12 * 2), 0, .16, 'triangle', .16); } catch { } } requestAnimationFrame(f);
+  });
+  setTimeout(() => { if (ui.climb !== c) return; ui.climb = null; fx.slot = i; fx.confetti = S.ten.found.length >= 10; sfx('right'); render(); }, len);
+}
 const turnWheel = a => document.getElementById('wheel')?.setAttribute('transform', `rotate(${a})`);
 function countUp() { const e = document.getElementById('price'); if (!e || calm) return; const n = +e.dataset.n, c = e.dataset.c, t0 = performance.now(), g = document.querySelector('.guesses'); g?.classList.add('wait'); (function f(t) { const k = Math.min(1, (t - t0) / 2600), v = n * (1 - (1 - k) ** 4); if (!e.isConnected) return; e.textContent = money(k < 1 ? Math.round(v) : n, c); if (k < 1) requestAnimationFrame(f); else g?.classList.remove('wait'); })(t0); }
 function confetti() {

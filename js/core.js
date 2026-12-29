@@ -78,12 +78,12 @@ const A = {
   setN(n) { S.n = n; S.ten.draw = {}; S.turn = Math.min(S.turn, n - 1); }, color(i, c) { const o = S.teams.findIndex((t, k) => k !== i && t.color === c); if (o >= 0) S.teams[o].color = S.teams[i].color; S.teams[i].color = c; },
   name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { if (S.phase !== 'intro' || i !== S.last) S.turn = i; },   // last: the team that started the previous category or list
   startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { S.phase = 'setup'; }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
-  menu() { ui.phones = false; ui.spin = null; stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
+  menu() { ui.phones = false; ui.spin = ui.climb = null; stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
   open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open');
     if (c === 'quiz' && !allPhones()) { ui.phones = 'quiz'; startPhones(); } },   // ask the missing teams to join
   showPhones() { ui.more = false; ui.scores = false; ui.phones = true; startPhones(); },
   begin() { ui.phones = false; S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat !== 'quiz' && S.cat !== 'ten') S.last = S.turn; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); sfx('open'); },
-  endRound() { stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
+  endRound() { ui.climb = null; stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
   final() { S.phase = 'final'; S.cat = null; S.finalStep = 0; S.timer.shown = false; sfx('drum'); }, finalNext() { S.finalStep++; sfx(S.finalStep >= S.n ? 'win' : 'open'); if (S.finalStep >= S.n) fx.confetti = true; },
   adjust(i, n) { S.teams[i].score += n; if (S.cat) (S.gain[S.cat] ??= [0, 0, 0])[i] += n; fx.score = i; },
   pause() { S.paused = !S.paused; if (S.paused) pauseMusic(); }, mute() { S.mute = !S.mute; },
@@ -98,17 +98,17 @@ const A = {
     if (drawPool().length === 1 && nextDraw()) { ids.push(nextDraw()); D[ids[1]] = drawPool()[0]; }   // only one team left: no need to spin
     ui.spin = { ids, team, pool, done: false }; spinWheel();
   },
-  tenPick(id) { if (nextDraw() || ui.spin && !ui.spin.done) return; ui.spin = null; S.turn = S.last = S.ten.draw[id]; S.ten = { board: id, draw: S.ten.draw, done: S.ten.done, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null }; sfx('open'); },
+  tenPick(id) { if (nextDraw() || ui.spin && !ui.spin.done) return; ui.spin = ui.climb = null; S.turn = S.last = S.ten.draw[id]; S.ten = { board: id, draw: S.ten.draw, done: S.ten.done, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null }; sfx('open'); },
   tenSay(text) {
     const T = S.ten, b = board(); if (T.over || !text.trim()) return; const i = findAnswer(b.items, text);
     if (i >= 0 && T.found.some(f => f.i === i)) { T.msg = { k: 'dup', text }; sfx('tick'); return; }
     i >= 0 ? A.tenHit(i) : A.tenMiss(text);
   },
-  tenHit(i) { const T = S.ten; if (T.over || T.found.some(f => f.i === i)) return; T.found.push({ i, team: S.turn }); pts(S.turn, 1); fx.slot = i; T.msg = { k: 'ok', text: board().items[i].a }; sfx('right'); if (T.found.length >= 10) A.tenEnd(); },
-  tenMiss(text = '') { const T = S.ten; if (T.over) return; T.lives[S.turn]--; T.msg = { k: 'no', text }; sfx('wrong'); const n = nextTeam(S.turn, j => T.lives[j] > 0); if (n === null) A.tenEnd(); else S.turn = n; },
+  tenHit(i) { const T = S.ten; if (T.over || T.found.some(f => f.i === i)) return; T.found.push({ i, team: S.turn }); pts(S.turn, 1); T.msg = { k: 'ok', text: board().items[i].a }; if (T.found.length >= 10) A.tenEnd(); fx.confetti = false; climb(i); },
+  tenMiss(text = '') { const T = S.ten; if (T.over) return; ui.climb = null; T.lives[S.turn]--; T.msg = { k: 'no', text }; sfx('wrong'); const n = nextTeam(S.turn, j => T.lives[j] > 0); if (n === null) A.tenEnd(); else S.turn = n; },
   tenEnd() { const T = S.ten; T.over = true; T.done[T.board] = true; if (T.found.length >= 10) fx.confetti = true; },
   tenShow(all) { const T = S.ten, left = board().items.map((_, i) => i).filter(i => !T.shown.includes(i) && !T.found.some(f => f.i === i)); if (all) T.shown.push(...left); else if (left.length) { T.shown.push(left.at(-1)); fx.slot = left.at(-1); } sfx('open'); },
-  tenBack() { S.ten.board = null; },
+  tenBack() { ui.climb = null; S.ten.board = null; },
 
   /* Quiz: every team answers, then the host reveals. ans: option number, text, or for "order" the event numbers as shown on screen */
   qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
@@ -141,7 +141,7 @@ const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 1 }] : [{ k: 'a', t
 
 const SILENT = new Set(['name', 'guess', 'slotSet', 'qDraft']);            // typing: no redraw
 const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'showPhones', 'undo']);
-A.undo = () => { const h = history_.pop(); if (h) { ui.spin = null; stopMusic(); S = JSON.parse(h); } };
+A.undo = () => { const h = history_.pop(); if (h) { ui.spin = ui.climb = null; stopMusic(); S = JSON.parse(h); } };
 
 /* ---- link between the TV window and the host window ---- */
 let hostWin = null, bc = null, linked = false;

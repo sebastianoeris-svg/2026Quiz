@@ -5,7 +5,7 @@ A New Year's Eve gameshow in English, with Danish translations of the questions 
 ## Start
 
 1. Download the repository and open `index.html` in Chrome or Edge.
-2. Type the team names. Click a dot to change a team's colour. In the top 10's a wheel draws which team starts which list. In the other rounds you choose who starts, but not the team that started the last one. In the quiz all teams answer at once, so nobody starts.
+2. Type the team names. Click a dot to change a team's colour. In the top 10's a wheel draws which team starts which list. After a right answer a bar climbs from number 10 to its place. In the other rounds you choose who starts, but not the team that started the last one. In the quiz all teams answer at once, so nobody starts.
 3. Click **Host screen**. Drag that window to the laptop screen and keep the game on the TV. Set the TV to *extend* the desktop, not mirror it.
 4. Press `F` for full screen in the game window.
 
