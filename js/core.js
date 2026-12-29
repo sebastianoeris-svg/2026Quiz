@@ -24,8 +24,13 @@ const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
 const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], done: false });
 const shuffled = d => d.ev.map((e, k) => ({ ...e, k })).sort((a, b) => a.s - b.s);      // the order on screen; k is the right place
 const MONTHS = [['January', 'Januar'], ['February', 'Februar'], ['March', 'Marts'], ['April', 'April'], ['May', 'Maj'], ['June', 'Juni'], ['July', 'Juli'], ['August', 'August'], ['September', 'September'], ['October', 'Oktober'], ['November', 'November'], ['December', 'December']];
-/* "Marts", "march", "mar" and "3" all give 2 */
-function monthOf(v) { if (Number.isInteger(v)) return v >= 0 && v < 12 ? v : null; const x = norm(v ?? ''); if (/^\d+$/.test(x)) return +x >= 1 && +x <= 12 ? x - 1 : null; if (x.length < 3) return null; const hit = f => MONTHS.findIndex(m => m.some(n => f(norm(n)))); let i = hit(n => n.startsWith(x)); if (i < 0 && x.length > 4) i = hit(n => lev(n, x) < 2); return i < 0 ? null : i; }
+/* "Marts", "march", "mar", "3", "03", "3." and "14. marts 2026" all give 2 */
+function monthOf(v) {
+  if (Number.isInteger(v)) return v >= 0 && v < 12 ? v : null;
+  const t = norm(v ?? '').split(' '), find = f => MONTHS.findIndex(m => m.some(n => f(norm(n))));
+  for (const w of t.filter(w => /^\D{3,}$/.test(w))) { let i = find(n => n.startsWith(w)); if (i < 0 && w.length > 4) i = find(n => lev(n, w) < 2); if (i >= 0) return i; }
+  const n = t.find(w => /^\d+$/.test(w)); return n && +n >= 1 && +n <= 12 ? n - 1 : null;
+}
 /* Returns a clean answer, or null. "Order" may be typed as letters: BDACE */
 function checkAns(d, v) {
   if (d.f === 'month') return monthOf(v);
@@ -55,8 +60,8 @@ function findAnswer(items, text) {
 /* "3.2 mio", "16m", "1.000.000" and "1,000,000" all work */
 function amount(s) {
   s = String(s).toLowerCase().replace(/[$£€]|kr\.?/g, '').trim(); const m = s.match(/^([\d.,\s]+)\s*([a-zæøå]*)/); if (!m || !/\d/.test(m[1])) return null;
-  const u = m[2], mul = /^(b|mia|mrd)/.test(u) ? 1e9 : /^m/.test(u) ? 1e6 : /^(k|t)/.test(u) ? 1e3 : 1; let n = m[1].replace(/\s/g, '');
-  if (mul > 1 || /^\d+[.,]\d{1,2}$/.test(n)) n = n.replace(',', '.'); else n = n.replace(/[.,]/g, '');
+  const u = m[2], mul = /^(b|mia|mrd|milliard)/.test(u) ? 1e9 : /^m/.test(u) ? 1e6 : /^(k|t)/.test(u) ? 1e3 : 1; let n = m[1].replace(/\s/g, '');
+  if (/[.,]\d{1,2}$/.test(n)) { const k = Math.max(n.lastIndexOf('.'), n.lastIndexOf(',')); n = n.slice(0, k).replace(/[.,]/g, '') + '.' + n.slice(k + 1); } else if (mul > 1) n = n.replace(',', '.'); else n = n.replace(/[.,]/g, '');
   return parseFloat(n) * mul;
 }
 const money = (n, cur) => cur + Number(n).toLocaleString('en-US');
