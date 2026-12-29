@@ -29,7 +29,7 @@ const V = {
     <div class="row">${B('Final score', all ? 'final' : 'ui:askFinal', [], all ? 'go' : 'quiet')}</div></main>`; },
 
   intro: () => { const c = CATS[S.cat]; return `<main class="intro"><h1 class="logo">${esc(c.name)}</h1><p class="lead">${L(c.how)}</p>
-    <div class="row">${S.cat === 'quiz' ? '' : teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]" ${S.last === i ? 'disabled' : ''}>${tn(i)}</button>`).join('')}</div><div class="row">${B('Start', 'begin', [], 'go big')}</div></main>`; },
+    <div class="row">${S.cat === 'quiz' || S.cat === 'ten' ? '' : teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]" ${S.last === i ? 'disabled' : ''}>${tn(i)}</button>`).join('')}</div><div class="row">${B('Start', 'begin', [], 'go big')}</div></main>`; },
 
   play: () => ({ ten: tenV, quiz: quizV, price: priceV, music: musicV })[S.cat](),
 
@@ -54,9 +54,21 @@ const slotV = m => { const f = (k, l, ph = '') => `<label>${L(l)}<input id="${m.
   return `<div class="slot"><h3>${L(MF[m.f])}</h3>${m.f === 'ai' ? f('a', 'Who is it about?') : f('a', 'Song') + f('b', 'Artist')}${m.f === 'mash' ? f('a2', 'Song 2') + f('b2', 'Artist 2') : ''}<div class="two">${f('start', 'Start at second')}${f('len', 'Length in seconds (0 = all)')}</div>
   <div class="row">${up(1, m.f === 'mash' ? 'Mashup, or song 1' : 'Choose a sound file')}${m.f === 'mash' ? up(2, 'Song 2 (if not mixed)') : ''}</div><label>${L('Or a direct link to a sound file')}<input id="${m.id}url" type="url" data-u="${m.id}:1" placeholder="https://…/song.mp3" value="${esc(files.get(m.id + ':1')?.url || '')}"></label>${m.note ? `<p class="note">${esc(m.note)}</p>` : ''}${B('Delete', 'ui:ask', ['slotDel', [m.id], 'Delete this sound?'], 'quiet')}</div>`; };
 
+/* The live draw: a wheel with the teams that can still get a list */
+const SLICES = 6;
+function wheel(pool) {
+  const P = a => `${(200 * Math.sin(a)).toFixed(1)} ${(-200 * Math.cos(a)).toFixed(1)}`, w = 2 * Math.PI / SLICES;
+  return `<div class="wheel"><svg viewBox="-204 -204 408 408" aria-hidden="true"><g id="wheel">${Array.from({ length: SLICES }, (_, k) => { const i = pool[k % pool.length], n = S.teams[i].name.trim() || `Team ${i + 1}`; return `<path d="M0 0L${P(k * w)}A200 200 0 0 1 ${P((k + 1) * w)}Z" style="fill:${S.teams[i].color}"/><text transform="rotate(${(k + .5) * 360 / SLICES - 90})" x="186" text-anchor="end" dominant-baseline="central" style="fill:${ink(S.teams[i].color)};font-size:${Math.min(24, 240 / n.length).toFixed(1)}px">${esc(n)}</text>`; }).join('')}</g><circle r="26"/></svg></div>`;
+}
+function drawV() {
+  const X = S.ten, sp = ui.spin, run = sp && !sp.done, id = run ? sp.ids[0] : nextDraw(), now = TENABLE.find(b => b.id === id);
+  return `<main class="drawv">${wheel(sp ? sp.pool : drawPool())}<div><h1 aria-live="polite">${sp?.done ? `<span class="chip" style="${tc(sp.team)}">${tn(sp.team)}</span>` : 'Who starts?'}</h1>
+  <div class="lists">${TENABLE.map(b => { const t = X.draw[b.id], hide = t === undefined || run && sp.ids.includes(b.id); return `<div class="${now?.id === b.id ? 'now' : ''} ${sp?.done && sp.ids.includes(b.id) ? 'new' : ''}"><span>${L(b.q)}</span>${hide ? '' : chip(t)}</div>`; }).join('')}</div>
+  <div class="row">${now ? B(run ? 'Spinning...' : 'Spin', 'tenSpin', [], 'go big', run) : B('Go to the lists', 'ui:drawn', [], 'go big')}</div></div></main>`;
+}
 function tenV() {
-  const X = S.ten, b = board();
-  if (!b) return `<main class="pickv"><h1>${L('Choose a list')}</h1><div class="lists">${TENABLE.map((b, i) => `<button data-a="tenPick" data-v='["${b.id}"]' class="${X.done[b.id] ? 'done' : ''}"><span>${L(b.q)}</span>${X.done[b.id] ? `<i>${L('Played')}</i>` : ''}</button>`).join('')}</div><div class="row">${B(T.end, 'endRound', [], 'quiet')}</div></main>`;
+  const X = S.ten, b = board(); if (!b && (nextDraw() || ui.spin)) return drawV();
+  if (!b) return `<main class="pickv"><h1>${L('Choose a list')}</h1><div class="lists">${TENABLE.map((b, i) => `<button data-a="tenPick" data-v='["${b.id}"]' class="${X.done[b.id] ? 'done' : ''}"><span>${L(b.q)}</span>${X.done[b.id] ? `<i>${L('Played')}</i>` : `<em>${chip(X.draw[b.id])} starts</em>`}</button>`).join('')}</div><div class="row">${B(T.end, 'endRound', [], 'quiet')}</div></main>`;
   const cell = i => { const f = b.pool ? X.found[i] : X.found.find(f => f.i === i), it = f ? b.items[f.i] : b.items[i], hit = f && fx.slot === f.i; return f ? `<li class="hit ${hit ? 'new' : ''}" style="${tc(f.team)}"><b>${i + 1}</b><span>${esc(it.a)}</span>${it.d ? `<i>${esc(it.d)}</i>` : ''}</li>` : !b.pool && X.shown.includes(i) ? `<li class="miss ${fx.slot === i ? 'new' : ''}"><b>${i + 1}</b><span>${esc(it.a)}</span>${it.d ? `<i>${esc(it.d)}</i>` : ''}</li>` : `<li><b>${i + 1}</b><span></span></li>`; };
   const left = !b.pool && X.over && X.found.length + X.shown.length < 10, m = X.msg;
   return `<main class="tenv"><h1>${L(b.q)}</h1><ol class="board">${b.items.slice(0, 10).map((_, i) => cell(i)).join('')}</ol>

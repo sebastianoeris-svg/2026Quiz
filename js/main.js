@@ -8,7 +8,7 @@ function render() {
   if (IS_HOST) { document.body.className = 'hostb'; app.innerHTML = hostView(); if (linked && det) document.querySelector('.all').open = true; }
   else {
     document.body.className = `ph-${S.phase} ${S.cat ? 'c-' + S.cat : ''}`; app.className = same ? '' : 'enter'; app.innerHTML = topBar() + (V[S.phase] || V.menu)() + scoreBar(); over.innerHTML = overlay(); over.className = over.innerHTML ? 'on' : '';
-    if (fx.confetti) confetti(); if (fx.price) countUp();
+    if (ui.spin?.done) turnWheel(ui.spin.end); if (fx.confetti) confetti(); if (fx.price) countUp();
   }
   if (keep) { const e = document.getElementById(keep.id); if (e && !e.disabled) { if (keep.id !== 'tenIn' || !fx.clear) e.value = keep.v; e.focus({ preventScroll: true }); if (keep.s !== null) try { e.setSelectionRange(keep.s, keep.s); } catch { } } }
   else if (!IS_HOST && !over.innerHTML) document.getElementById('tenIn')?.focus({ preventScroll: true });
@@ -17,7 +17,7 @@ function render() {
 }
 const UI = {
   host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
-  team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, setTurn(i) { ui.team = null; act('turn', i); }, quizGo() { ui.phones = false; if (S.phase === 'intro') act('begin'); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, close() { ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
+  team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, drawn() { ui.spin = null; }, setTurn(i) { ui.team = null; act('turn', i); }, quizGo() { ui.phones = false; if (S.phase === 'intro') act('begin'); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, close() { ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
   ask(a, v, t) { ui.more = false; ui.ask = { a, v, t }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
   full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },
   copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },
@@ -40,6 +40,15 @@ document.addEventListener('keydown', e => {
 setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Turns the wheel so it stops on the drawn team. It looks up the wheel in every frame, so a redraw does not disturb it. */
+function spinWheel() {
+  const sp = ui.spin, w = 360 / SLICES, mine = [...Array(SLICES).keys()].filter(k => sp.pool[k % sp.pool.length] === sp.team), k = mine[Math.floor(Math.random() * mine.length)];
+  sp.end = 360 * 6 - (k + .15 + Math.random() * .7) * w; const len = calm ? 0 : 5500, t0 = performance.now(); let tick = 0;
+  const at = t => sp.end * (1 - (1 - Math.min(1, t / len)) ** 3.5);
+  if (len) requestAnimationFrame(function f() { if (ui.spin !== sp || sp.done) return; const a = at(performance.now() - t0); turnWheel(a); const n = Math.floor(a / w); if (n !== tick) { tick = n; sfx('tick'); } requestAnimationFrame(f); });
+  setTimeout(() => { if (ui.spin !== sp || S.cat !== 'ten') return; sp.done = true; sfx('fanfare'); render(); }, len);
+}
+const turnWheel = a => document.getElementById('wheel')?.setAttribute('transform', `rotate(${a})`);
 function countUp() { const e = document.getElementById('price'); if (!e || calm) return; const n = +e.dataset.n, c = e.dataset.c, t0 = performance.now(), g = document.querySelector('.guesses'); g?.classList.add('wait'); (function f(t) { const k = Math.min(1, (t - t0) / 2600), v = n * (1 - (1 - k) ** 4); if (!e.isConnected) return; e.textContent = money(k < 1 ? Math.round(v) : n, c); if (k < 1) requestAnimationFrame(f); else g?.classList.remove('wait'); })(t0); }
 function confetti() {
   if (calm) return; const c = document.getElementById('confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; const big = S.phase === 'final', cols = [...teams().map(t => t.color), '#fff'], n = big ? 260 : 90;

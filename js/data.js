@@ -4,7 +4,7 @@
 /* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
 const CATS = {
   ten:   { name: "2026's TOP 10's", how: 'Give one answer at a time. Three mistakes and you are out.',
-    rules: ['Pick a list. Give one answer at a time.',
+    rules: ['Spin the wheel: it draws which team starts which list.', 'Pick a list. Give one answer at a time.',
             'Correct: 1 point and you go again. Wrong: you lose a life and the next team takes over.',
             'Each team has 3 lives.'] },
   quiz:  { name: 'THE 2026 QUIZ', how: 'All teams answer every question.',
@@ -108,7 +108,7 @@ const QUIZ = [
     more: ['Venezuela, Syria, Iran, Ecuador, Iraq, Nigeria, Somalia and Cuba.', 'Venezuela, Syrien, Iran, Ecuador, Irak, Nigeria, Somalia og Cuba.'],
     host: 'Example of an attack on a single person: the capture of Maduro in Venezuela in January. Counted up to 28 December, when Cuba was hit. Some attacks were made together with the local government, for example in Nigeria and Ecuador. Yemen is not included: those attacks were in 2025. Check the news on 31 December in case the number has changed.',
     src: [['Military.com: 8 countries in 2026', 'https://www.military.com/trump-ordered-strikes-in-8-countries-in-2026-more-than-obamas-peak-of-7'], ['The Diplomatic Insight', 'https://thediplomaticinsight.com/us-military-strikes-span-eight-countries-in-2026/'], ['CNN: the promise', 'https://www.cnn.com/2026/06/08/politics/fact-check-trump-new-wars'], ['Snopes: the promise', 'https://www.snopes.com/fact-check/trump-no-new-wars/']] },
-  { id: 'q-pattinson', f: 'open', q: ['Hollywood has apparently run out of actors. In 2026, the same actor/actress was in four films. Who keeps getting all the jobs?', 'Hollywood er åbenbart løbet tør for skuespillere. I 2026 var den samme skuespiller/skuespillerinde med i fire film. Hvem får alle jobbene?'], ans: 'Robert Pattinson', x: ['pattinson', 'rob pattinson'],
+  { id: 'q-pattinson', f: 'open', q: ["People joked online that AI won't take your job, but this actor/actress will. He/she was in four films in 2026. Who is it?", 'Folk jokede på nettet med, at det ikke er AI, der tager dit job, men denne skuespiller/skuespillerinde. Han/hun var med i fire film i 2026. Hvem er det?'], ans: 'Robert Pattinson', x: ['pattinson', 'rob pattinson'],
     more: ['The four films are The Drama, The Odyssey, Primetime and Dune: Part Three. In November he also got the job as James Bond. His answer to the jokes: "What am I supposed to do, say no?"', 'De fire film er The Drama, The Odyssey, Primetime og Dune: Part Three. I november fik han også jobbet som James Bond. Hans svar på vittighederne: "Hvad skal jeg gøre, sige nej?"'],
     host: 'Hint if everyone is stuck: he is also the new James Bond, and he became famous as a vampire.',
     src: [['Yahoo: his answer to the jokes', 'https://www.yahoo.com/entertainment/celebrity/articles/robert-pattinson-reacts-people-saying-133100691.html'], ['Know Your Meme', 'https://knowyourmeme.com/memes/robert-pattinson-casting-announcement-parodies-robert-pattinson-taking-jobs'], ['Wikipedia: his films', 'https://en.wikipedia.org/wiki/Robert_Pattinson_filmography']] },
