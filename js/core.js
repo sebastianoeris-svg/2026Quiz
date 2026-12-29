@@ -23,14 +23,18 @@ const nextTeam = (from, ok = () => true) => { for (let k = 1; k <= S.n; k++) { c
 const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
 const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], done: false });
 const shuffled = d => d.ev.map((e, k) => ({ ...e, k })).sort((a, b) => a.s - b.s);      // the order on screen; k is the right place
+const MONTHS = [['January', 'Januar'], ['February', 'Februar'], ['March', 'Marts'], ['April', 'April'], ['May', 'Maj'], ['June', 'Juni'], ['July', 'Juli'], ['August', 'August'], ['September', 'September'], ['October', 'Oktober'], ['November', 'November'], ['December', 'December']];
+/* "Marts", "march", "mar" and "3" all give 2 */
+function monthOf(v) { if (Number.isInteger(v)) return v >= 0 && v < 12 ? v : null; const x = norm(v ?? ''); if (/^\d+$/.test(x)) return +x >= 1 && +x <= 12 ? x - 1 : null; if (x.length < 3) return null; const hit = f => MONTHS.findIndex(m => m.some(n => f(norm(n)))); let i = hit(n => n.startsWith(x)); if (i < 0 && x.length > 4) i = hit(n => lev(n, x) < 2); return i < 0 ? null : i; }
 /* Returns a clean answer, or null. "Order" may be typed as letters: BDACE */
 function checkAns(d, v) {
+  if (d.f === 'month') return monthOf(v);
   if (d.o) return Number.isInteger(v) && v >= 0 && v < d.o.length ? v : null;
   if (d.ev) { if (typeof v === 'string') v = [...v.toUpperCase().replace(/[^A-Z]/g, '')].map(c => c.charCodeAt(0) - 65); return Array.isArray(v) && v.length === d.ev.length && d.ev.every((_, k) => v.includes(k)) ? v.map(Number) : null; }
   return typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null;
 }
-function scoreAns(d, v) {
-  if (v === null) return 0; if (d.o) return v === d.c ? 300 : 0;
+function scoreAns(d, v, all) {
+  if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 300 : 0; if (d.o) return v === d.c ? 300 : 0;
   if (d.ev) { const s = shuffled(d); return v.filter((n, place) => s[n].k === place).length * 60; }
   const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 300 : 0;
 }
@@ -88,7 +92,7 @@ const A = {
   /* Quiz: every team answers, then the host reveals. ans: option number, text, or for "order" the event numbers as shown on screen */
   qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
   qDraft(i, v) { S.quiz.q.draft[i] = v; },
-  qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i])); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
+  qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
   qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 300 : 0); if (on) sfx('right'); },
   qNext(d = 1) { const z = S.quiz; A.timerOff(); if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.q = newQ(); },
 

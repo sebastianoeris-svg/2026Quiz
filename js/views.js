@@ -67,18 +67,18 @@ function tenV() {
 
 const LET = 'ABCDE';
 /* The controls the host uses for a team without a phone. Also on the host screen. */
-const ansTxt = (d, v) => v === null ? 'No answer' : d.o ? LET[v] : d.ev ? v.map(n => LET[n]).join(' ') : esc(v);
+const ansTxt = (d, v) => v === null ? 'No answer' : d.f === 'month' ? L(MONTHS[v]) : d.o ? LET[v] : d.ev ? v.map(n => LET[n]).join(' ') : esc(v);
 const ansIn = (d, i, show) => { const q = S.quiz.q, v = q.ans[i];
   if (d.o) return `<div class="abc">${d.o.map((_, k) => B(`<b>${LET[k]}</b>`, 'qAns', [i, k], show && v === k ? 'on' : '')).join('')}</div>`;
-  return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACE' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
-const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.o || d.ev ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +300' : 'Wrong'}</button>`; };
+  return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACE' : d.f === 'month' ? 'Month' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
+const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.o || d.ev || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +300' : 'Wrong'}</button>`; };
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
   if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span></div>`).join('')}</div>`;
   if (d.ev) { const s = shuffled(d); body = `<div class="order">${(q.done ? d.ev : s).map((e, n) => `<div><b>${LET[q.done ? s.findIndex(x => x.k === n) : n]}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</div>`).join('')}</div>`; }
-  if (d.f === 'pic') body = pic(d.id);
+  if (d.art) body = pic(d.id);
   const cell = i => q.done ? `<span>${ansTxt(d, q.ans[i])}</span>${markBtn(d, i)}` : q.ans[i] !== null ? `<span class="ok">Answered</span>${phoneOn(i) ? '' : B('Change', 'qAns', [i, null], 'quiet')}` : phoneOn(i) ? '<span class="soft">Thinking...</span>' : ansIn(d, i);
-  return `<main class="quizv f-${d.f} ${q.done ? 'done' : ''}"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>${L(d.q)}</h1><div class="body">${body}${q.done && d.ans ? `<p class="fact">${L(d.ans)}</p>` : ''}</div>
+  return `<main class="quizv ${d.art ? 'f-pic' : ''} ${q.done ? 'done' : ''}"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>${L(d.q)}</h1><div class="body">${body}${q.done && d.ans ? `<p class="fact">${L(d.ans)}</p>` : ''}</div>
   <div class="tans">${teams().map((_, i) => `<div style="${tc(i)}"><span class="n">${tn(i)}</span><div>${cell(i)}</div></div>`).join('')}</div><div class="row">${q.done ? B(S.quiz.i + 1 < QUIZ.length ? T.next : T.end, 'qNext', [], 'go') : B(T.reveal, 'qShow', [], all ? 'go' : '')}</div></main>`;
 }
 

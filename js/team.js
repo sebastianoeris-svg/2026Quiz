@@ -21,14 +21,14 @@ function draw() {
   const v = view, s = v.screen, me = v.me === null ? null : v.teams[v.me];
   if (!me) { app.innerHTML = `<h1>Choose your team</h1><div class="list">${v.teams.map((t, i) => `<button data-team="${i}"><span class="dot" style="background:${esc(t.c)}"></span>${esc(t.n)}</button>`).join('')}</div>`; return; }
   document.documentElement.style.setProperty('--t', me.c);
-  const key = s.id ? s.id + (s.mine === null) + s.done : null; if (key !== draftId) { draftId = key; draft = s.t === 'order' ? [] : s.t === 'mc' ? null : ''; }
+  const key = s.id ? s.id + (s.mine === null) + s.done : null; if (key !== draftId) { draftId = key; draft = s.t === 'order' ? [] : s.o ? null : ''; }
   const typing = document.activeElement?.id === 'in';
   const top = `<header><span>${esc(me.n)}: ${+me.s}</span><button data-team="x">Change team</button></header>`, head = `<h1>${L(s.q)}</h1>`; let body = '';
-  const mineText = () => s.t === 'mc' ? L(s.o[s.mine]) : s.t === 'order' ? `<span class="list">${s.mine.map((k, i) => `<span>${i + 1}. ${L(s.ev[k])}</span>`).join('')}</span>` : s.t === 'price' ? esc(s.cur + ' ' + s.mine) : esc(s.mine);
+  const mineText = () => s.o ? L(s.o[s.mine]) : s.t === 'order' ? `<span class="list">${s.mine.map((k, i) => `<span>${i + 1}. ${L(s.ev[k])}</span>`).join('')}</span>` : s.t === 'price' ? esc(s.cur + ' ' + s.mine) : esc(s.mine);
   if (s.t === 'wait') body = '<p class="big">Look at the TV</p>';
   else if (s.done) body = `${head}<p class="big">+${+s.got}</p>${s.right ? `<div><p class="soft">Right answer</p><p class="big">${L(s.right)}</p></div>` : ''}${s.mine !== null ? `<div><p class="soft">Your answer</p><p>${mineText()}</p></div>` : ''}`;
   else if (s.mine !== null) body = `${head}<div><p class="soft">Your answer is sent</p><div class="${s.t === 'order' ? '' : 'big'}">${mineText()}</div></div><button class="quiet" data-change>Change it</button>`;
-  else if (s.t === 'mc') body = `${head}<div class="list">${s.o.map((o, i) => `<button data-pick="${i}" class="${draft === i ? 'on' : ''}"><b>${'ABCD'[i]}</b><span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft === null ? 'disabled' : ''}>Send</button>`;
+  else if (s.o) body = `${head}<div class="list ${s.t}">${s.o.map((o, i) => `<button data-pick="${i}" class="${draft === i ? 'on' : ''}">${s.t === 'mc' ? `<b>${'ABCD'[i]}</b>` : ''}<span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft === null ? 'disabled' : ''}>Send</button>`;
   else if (s.t === 'order') body = `${head}<p class="soft">Tap them in the right order</p><div class="list">${s.ev.map((o, i) => `<button data-ord="${i}" class="${draft.includes(i) ? 'on' : ''}"><b>${draft.includes(i) ? draft.indexOf(i) + 1 : ''}</b><span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft.length < s.ev.length ? 'disabled' : ''}>Send</button>`;
   else body = `${head}<form class="list"><input id="in" autocomplete="off" maxlength="60" aria-label="Your answer" ${s.t === 'price' ? `placeholder="${esc(s.cur)} (for example 25000 or 2.5 million)"` : 'placeholder="Your answer"'} value="${esc(draft)}"><button class="go">Send</button></form>`;
   app.innerHTML = top + body; if (typing) { const e = document.getElementById('in'); e?.focus(); e?.setSelectionRange(e.value.length, e.value.length); }
