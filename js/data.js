@@ -74,10 +74,9 @@ const TENABLE = [
 ];
 
 const QUIZ = [
-  { id: 'q-word', f: 'mc', q: ['Which word was chosen as the Danish Word of the Year 2026?', 'Hvilket ord blev kåret til Årets Ord 2026 i Danmark?'], o: [['stable-blind', 'staldblind'], ['election aid', 'valghjælp'], ['wolf zone', 'ulvezone'], ['man-made', 'menneskeskabt']], c: 3,
-    more: ['Man-made: something made by people, not by AI. The jury voted 5-0.', 'Menneskeskabt: noget, der er lavet af mennesker og ikke af AI. Juryen stemte 5-0.'],
-    host: '"Staldblind" was the real runner-up. The two other options are made up for this quiz.',
-    src: [['sproget.dk', 'https://sproget.dk/aarets-ord-2026-er-fundet-menneskeskabt/'], ['DR', 'https://www.dr.dk/om-dr/nyheder/saa-er-aarets-ord-2026-fundet']] },
+  { id: 'q-teams', f: 'mc', q: ['The 2026 World Cup had more teams than ever before. How many teams played?', 'VM i fodbold 2026 havde flere hold end nogensinde før. Hvor mange hold var med?'], o: ['36', '40', '48', '64'], c: 2,
+    more: ['There were 32 teams at every World Cup from 1998 to 2022.', 'Der var 32 hold ved alle VM fra 1998 til 2022.'],
+    src: [['Wikipedia: 2026 World Cup', 'https://en.wikipedia.org/wiki/2026_FIFA_World_Cup']] },
   { id: 'q-final', f: 'mc', q: ['Spain won the World Cup final 1-0 against Argentina. Who scored the goal?', 'Spanien vandt VM-finalen 1-0 over Argentina. Hvem scorede målet?'], o: ['Lamine Yamal', 'Ferran Torres', 'Rodri', 'Pedri'], c: 1,
     more: ['Ferran Torres scored in extra time, in the 106th minute, on 19 July.', 'Ferran Torres scorede i forlænget spilletid, i det 106. minut, den 19. juli.'],
     src: [['Match Highlights', 'https://matchhighlights.live/blog/who-won-2026-world-cup-results-golden-boot/'], ['Sky Sports', 'https://www.skysports.com/football/news/13481245/world-cup-2026-fixture-schedule-and-uk-kick-off-times-day-by-day-breakdown-of-all-104-matches-including-england']] },
