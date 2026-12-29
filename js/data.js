@@ -1,5 +1,5 @@
 /* THE 2026 GAMES: all questions, answers and sources.
-   Questions and answers are pairs: [English, Danish]. Names and all other text are plain English strings.
+   Questions and answers are pairs: [English, Danish]. Top 10 lists are English only. Names and all other text are plain English strings.
    Facts were checked against the listed sources on 28 and 29 December 2026. */
 /* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
 const CATS = {
@@ -30,14 +30,14 @@ const SRC = {
 
 /* a: accepted answer; x: other spellings that also count */
 const TENABLE = [
-  { id: 'artists', q: ["Name Spotify's 10 most-streamed artists in the world in 2026", 'Nævn de 10 mest streamede kunstnere i verden på Spotify i 2026'],
+  { id: 'artists', q: 'Top artists on Spotify',
     note: 'Spotify Wrapped 2026, global list',
     items: [
       { a: 'Bad Bunny' }, { a: 'Drake' }, { a: 'Taylor Swift', x: ['taylor'] }, { a: 'The Weeknd', x: ['weeknd', 'the weekend', 'weekend'] }, { a: 'BTS' },
       { a: 'Justin Bieber', x: ['bieber'] }, { a: 'Bruno Mars' }, { a: 'Ariana Grande', x: ['ariana'] }, { a: 'Arijit Singh', x: ['arijit'] }, { a: 'Michael Jackson' },
     ], src: [SRC.spotify, ['Variety', 'https://variety.com/2026/music/news/spotify-wrapped-2026-bad-bunny-global-top-artist-fifth-time-1236962808/']],
     host: 'Bad Bunny was number 1 for a record fifth time, with more than 19.5 billion streams.' },
-  { id: 'songs', q: ["Name Spotify's 10 most-streamed songs in the world in 2026", 'Nævn de 10 mest streamede sange i verden på Spotify i 2026'],
+  { id: 'songs', q: 'Top songs on Spotify',
     note: 'Spotify Wrapped 2026, global list',
     items: [
       { a: 'End of Beginning', x: ['djo'], d: 'Djo' }, { a: 'Babydoll', x: ['baby doll', 'dominic fike'], d: 'Dominic Fike' },
@@ -47,7 +47,7 @@ const TENABLE = [
       { a: 'Billie Jean', d: 'Michael Jackson' }, { a: 'Iris', x: ['goo goo dolls', 'the goo goo dolls'], d: 'Goo Goo Dolls' },
     ], src: [SRC.spotify, ['Good Morning America', 'https://www.goodmorningamerica.com/culture/story/spotify-wrapped-2026-top-artists-songs-138579516'], ['Consequence', 'https://consequence.net/2026/12/spotify-wrapped-2026-how-to-view/']],
     host: 'Several of these songs are old: Billie Jean is from 1982 and Iris is from 1998. End of Beginning, Billie Jean, Man I Need and Beauty And A Beat are also suggested in Music Lab, so play that category first or use other songs there.' },
-  { id: 'smallest', q: ['Name the 10 smallest nations by population at the 2026 World Cup', 'Nævn de 10 mindste lande målt på indbyggertal ved VM i fodbold 2026'],
+  { id: 'smallest', q: 'Smallest World Cup nations by population',
     note: 'Number 1 is the smallest',
     items: [
       { a: 'Curaçao', x: ['curacao'], d: '158,000' }, { a: 'Cape Verde', x: ['kap verde', 'cabo verde'], d: '491,000' },
@@ -56,7 +56,7 @@ const TENABLE = [
       { a: 'New Zealand', d: '5.37M' }, { a: 'Scotland', x: ['skotland'], d: '5.55M' }, { a: 'Norway', x: ['norge'], d: '5.65M' },
     ], src: [['Wikipedia: population by country, latest national figures', 'https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population'], ['Scotland, mid-2025', 'https://www.nrscotland.gov.uk/publications/mid-2025-population-estimates/'], ['All 48 teams', 'https://blog.wego.com/full-fifa-world-cup-48-teams-list/']],
     host: 'Number 11 is Paraguay (6.1 million). Qatar and Bosnia are very close, and Yahoo Sports puts Bosnia just below Qatar. The ten countries are the same either way. Denmark did not qualify.' },
-  { id: 'films', q: ['Name the 10 films of 2026 that made the most money worldwide', 'Nævn de 10 film fra 2026, der har tjent mest i hele verden'],
+  { id: 'films', q: 'Biggest films at the box office',
     note: 'Worldwide box office, late December 2026',
     items: [
       { a: 'Spider-Man: Brand New Day', x: ['spider man', 'spiderman', 'brand new day'], d: '$2.54B' },
