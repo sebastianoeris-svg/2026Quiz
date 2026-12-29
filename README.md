@@ -30,8 +30,8 @@ Photos: add your own photo or short video on the same page, or click an empty **
 | Category | Play | Time |
 |---|---|---|
 | 2026's TOP 10's | 2 or 3 of 4 lists | 10 min |
-| THE 2026 QUIZ | 9 questions | 10 min |
-| PRICE IS RIGHT | 5 of 10 objects | 10 min |
+| THE 2026 QUIZ | 10 questions | 10 min |
+| PRICE IS RIGHT | 5 of 9 objects | 10 min |
 | MUSIC LAB | 5 or 6 sounds | 10 min |
 
 In PRICE IS RIGHT, play an expensive object just before the Taylor Swift trash.
