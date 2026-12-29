@@ -41,7 +41,7 @@ Photos: add your own photo or short video on the same page, or click an empty **
 | Category | Play | Time |
 |---|---|---|
 | 2026's TOP 10's | 2 or 3 of 4 lists | 10 min |
-| THE 2026 QUIZ | 11 questions | 12 min |
+| THE 2026 QUIZ | 12 questions | 14 min |
 | PRICE IS RIGHT | 5 of 9 objects | 10 min |
 | MUSIC LAB | 5 or 6 sounds | 10 min |
 
@@ -69,4 +69,4 @@ Checked on 28 and 29 December 2026. Sources stand beside every question in `js/d
 
 Photos: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`. The Lars Løkke picture is a press photo for private party use and is not free to reuse.
 
-Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`). PeerJS and qrcode-generator, MIT License (`assets/lib/LICENSES.txt`).
+Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`). PeerJS and qrcode-generator, MIT License; emoji pictures from Twemoji, CC BY 4.0 (`assets/lib/LICENSES.txt`).

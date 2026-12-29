@@ -67,22 +67,25 @@ function tenV() {
 
 const LET = 'ABCDE';
 /* The controls the host uses for a team without a phone. Also on the host screen. */
-const ansTxt = (d, v) => v === null ? 'No answer' : d.f === 'month' ? L(MONTHS[v]) : d.o ? LET[v] : d.ev ? `<span class="seq">${v.map((n, k) => `<i class="${S.quiz.q?.done && !hits(d, v)[k] ? 'off' : ''}">${LET[n]}</i>`).join('')}</span>` : esc(v);
+const ansTxt = (d, v) => v === null ? 'No answer' : d.f === 'month' ? L(MONTHS[v]) : d.o ? LET[v] : d.ev ? `<span class="seq">${v.map((n, k) => `<i class="${S.quiz.q?.done && !hits(d, v)[k] ? 'off' : ''}">${LET[n]}</i>`).join('')}</span>` : d.rows ? v.map(t => esc(t) || '-').join(', ') : esc(v);
 const ansIn = (d, i, show) => { const q = S.quiz.q, v = q.ans[i];
   if (d.o) return `<div class="abc">${d.o.map((_, k) => B(`<b>${LET[k]}</b>`, 'qAns', [i, k], show && v === k ? 'on' : '')).join('')}</div>`;
-  return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACE' : d.f === 'month' ? 'Month' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
-const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.ev ? `<b>${n}/${d.ev.length} right +${n}</b>` : d.o || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +1' : 'Wrong'}</button>`; };
+  return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="${d.rows ? 210 : 60}" placeholder="${d.rows ? 'A, B, C, D, E' : d.ev ? 'BDACE' : d.f === 'month' ? 'Month' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
+const emo = r => r.e.map(c => `<img src="assets/emoji/${c}.svg" alt="">`).join('');
+const markRow = (d, i, k) => { const q = S.quiz.q, on = q.marks?.[i]?.[k]; return `<button data-a="qMark" data-v="[${i},${k}]" class="mark ${on ? 'yes' : ''}" style="${tc(i)}"><span class="chip">${esc(q.ans[i]?.[k] || '-')}</span></button>`; };
+const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.rows ? `<b>+${n}</b>${d.rows.map((_, k) => markRow(d, i, k)).join('')}` : d.ev ? `<b>${n}/${d.ev.length} right +${n}</b>` : d.o || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +1' : 'Wrong'}</button>`; };
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
   if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span>${q.done ? `<em>${teams().map((_, t) => q.ans[t] === i ? `<i style="${tc(t)}"></i>` : '').join('')}</em>` : ''}</div>`).join('')}</div>`;
   if (d.ev) { const s = shuffled(d); body = `<div class="order">${(q.done ? d.ev : s).map((e, n) => `<div><b>${LET[q.done ? s.findIndex(x => x.k === n) : n]}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</div>`).join('')}</div>`; }
+  if (d.rows) body = `<div class="emo n${S.n}">${d.rows.map((r, k) => `<div><b>${LET[k]}</b><span class="pics">${emo(r)}</span>${q.done ? `<strong>${L(r.a)}</strong>${teams().map((_, i) => markRow(d, i, k)).join('')}` : `<span class="soft">${L(r.k)}</span>`}</div>`).join('')}</div>`;
   if (d.art) body = pic(d.id);
   const last = S.quiz.i + 1 >= QUIZ.length;
   if (q.board) return `<main class="boardv"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p>${standings(S.given['q:' + d.id] || [0, 0, 0])}<div class="row">${B(last ? T.end : T.next, 'qNext', [], 'go')}</div></main>`;
   /* Teams are only dots here, so the question gets the whole screen. Names and points come on the standings screen. */
   const n = teams().filter((_, i) => q.ans[i] !== null).length, typing = teams().map((_, i) => i).filter(i => !phoneOn(i));
   const cell = i => q.ans[i] !== null ? `<span>Answered</span>${B('Change', 'qAns', [i, null], 'quiet')}` : ansIn(d, i);
-  const said = q.done && !d.o ? `<div class="said">${teams().map((_, i) => `<div><span class="chip" style="${tc(i)}">${ansTxt(d, q.ans[i])}</span>${markBtn(d, i)}</div>`).join('')}</div>` : '';
+  const said = q.done && !d.o && !d.rows ? `<div class="said">${teams().map((_, i) => `<div><span class="chip" style="${tc(i)}">${ansTxt(d, q.ans[i])}</span>${markBtn(d, i)}</div>`).join('')}</div>` : '';
   const type = !q.done && ui.type && typing.length ? `<div class="tans">${typing.map(i => `<div style="${tc(i)}"><span class="n">${tn(i)}</span><div>${cell(i)}</div></div>`).join('')}</div>` : '';
   return `<main class="quizv ${d.art ? 'f-pic' : ''} ${q.done ? 'done' : ''}"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>${L(d.q)}</h1><div class="body">${body}${q.done && d.ans ? `<p class="fact">${L(d.ans)}</p>` : ''}</div>
   ${said}${type}<div class="row">${q.done ? B(T.next, 'qNext', [], 'go') : `${B(T.reveal, 'qShow', [], all ? 'go' : '')}<span class="got">${teams().map((_, i) => `<i style="${tc(i)}" class="${q.ans[i] !== null ? 'on' : ''}"></i>`).join('')} ${n}/${S.n} answered</span>${typing.length ? B(ui.type ? 'Hide' : 'Type answers', 'ui:type', [], 'quiet') : ''}`}</div></main>`;

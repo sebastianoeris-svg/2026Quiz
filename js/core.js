@@ -22,7 +22,7 @@ const Q = () => QUIZ[S.quiz.i], lot = () => LOTS.find(l => l.id === S.price.lot)
 const teams = () => S.teams.slice(0, S.n);
 const nextTeam = (from, ok = () => true) => { for (let k = 1; k <= S.n; k++) { const j = (from + k) % S.n; if (ok(j)) return j; } return null; };
 const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
-const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], done: false });
+const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], marks: [null, null, null], done: false });
 const shuffled = d => d.ev.map((e, k) => ({ ...e, k })).sort((a, b) => a.s - b.s);      // the order on screen; k is the right place
 const MONTHS = [['January', 'Januar'], ['February', 'Februar'], ['March', 'Marts'], ['April', 'April'], ['May', 'Maj'], ['June', 'Juni'], ['July', 'Juli'], ['August', 'August'], ['September', 'September'], ['October', 'Oktober'], ['November', 'November'], ['December', 'December']];
 /* "Marts", "march", "mar", "3", "03", "3." and "14. marts 2026" all give 2 */
@@ -37,13 +37,14 @@ function checkAns(d, v) {
   if (d.f === 'month') return monthOf(v);
   if (d.o) return Number.isInteger(v) && v >= 0 && v < d.o.length ? v : null;
   if (d.ev) { if (typeof v === 'string') v = [...v.toUpperCase().replace(/[^A-Z]/g, '')].map(c => c.charCodeAt(0) - 65); return Array.isArray(v) && v.length === d.ev.length && d.ev.every((_, k) => v.includes(k)) ? v.map(Number) : null; }
+  if (d.rows) { if (typeof v === 'string') v = v.split(/[,;]/); if (!Array.isArray(v)) return null; v = d.rows.map((_, k) => String(v[k] ?? '').trim().slice(0, 40)); return v.some(Boolean) ? v : null; }
   return typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null;
 }
-/* "Order": which places the team got right */
-const hits = (d, v) => { const s = shuffled(d); return v.map((n, place) => s[n].k === place); };
+/* "Order" and emojis: which places or rows the team got right */
+const hits = (d, v) => { if (d.rows) return d.rows.map((r, k) => !!v?.[k] && findAnswer([{ a: plainEn(r.a), x: r.x }], v[k]) === 0); const s = shuffled(d); return v.map((n, place) => s[n].k === place); };
 function scoreAns(d, v, all) {
   if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 1 : 0; if (d.o) return v === d.c ? 1 : 0;
-  if (d.ev) return hits(d, v).filter(Boolean).length;
+  if (d.ev || d.rows) return hits(d, v).filter(Boolean).length;
   const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 1 : 0;
 }
 const plainEn = x => Array.isArray(x) ? x[0] : x;
@@ -101,8 +102,8 @@ const A = {
   /* Quiz: every team answers, then the host reveals. ans: option number, text, or for "order" the event numbers as shown on screen */
   qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
   qDraft(i, v) { S.quiz.q.draft[i] = v; },
-  qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
-  qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 1 : 0); if (on) sfx('right'); },
+  qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); if (d.rows) q.marks = q.ans.map(v => hits(d, v)); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
+  qMark(i, row) { const k = 'q:' + Q().id; if (row !== undefined) { const m = S.quiz.q.marks[i]; m[row] = !m[row]; give(k, i, m.filter(Boolean).length); if (m[row]) sfx('right'); return; } const on = !S.given[k]?.[i]; give(k, i, on ? 1 : 0); if (on) sfx('right'); },
   /* after a reveal, Next first shows the standings */
   qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.q = newQ(); },
 
