@@ -84,6 +84,12 @@ const A = {
     if (ui.ball && !ui.ball.done) return; const left = S.people.map((_, i) => i).filter(i => !S.picked.some(p => p.i === i)); if (!left.length) return;
     const p = { i: left[Math.floor(Math.random() * left.length)], t: S.picked.length % S.n }; S.picked.push(p); if (all !== undefined) ui.auto = all; ui.ball = { ...p, step: 'mix', done: false }; runBall();
   },
+  /* Skips the show and draws all the names that are left at once */
+  skipDraw() {
+    const left = S.people.map((_, i) => i).filter(i => !S.picked.some(p => p.i === i));
+    while (left.length) S.picked.push({ i: left.splice(Math.floor(Math.random() * left.length), 1)[0], t: S.picked.length % S.n });
+    ui.auto = false; ui.ball = null; sfx('right');
+  },
   setN(n) { S.n = n; S.picked = []; ui.ball = null; S.ten.draw = {}; S.turn = Math.min(S.turn, n - 1); }, color(i, c) { const o = S.teams.findIndex((t, k) => k !== i && t.color === c); if (o >= 0) S.teams[o].color = S.teams[i].color; S.teams[i].color = c; },
   name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { if (S.phase !== 'intro' || i !== S.last) S.turn = i; },   // last: the team that started the previous category or list
   startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { ui.ball = null; S.phase = 'setup'; fadeTheme(); }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
