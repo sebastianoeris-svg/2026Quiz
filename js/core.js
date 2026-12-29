@@ -8,7 +8,8 @@ const L = (x, da) => { if (da !== undefined) x = [x, da]; return Array.isArray(x
 const plain = x => Array.isArray(x) && x[0] !== x[1] ? `${x[0]} (${x[1]})` : Array.isArray(x) ? x[0] : x;
 
 const fresh = () => ({
-  phase: 'setup', n: 3, turn: 0, last: null, turnOf: {}, cat: null, paused: false,
+  unit: 1, phase: 'setup', n: 3,   // unit: points per right answer; older saves used hundreds and start again
+  turn: 0, last: null, turnOf: {}, cat: null, paused: false,
   teams: [0, 1, 2].map(i => ({ name: '', color: COLORS[i], score: 0 })),
   played: {}, gain: {}, given: {}, timer: { left: 30, on: false, shown: false }, finalStep: 0, mute: false,
   ten: { board: null, done: {}, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null },
@@ -41,14 +42,14 @@ function checkAns(d, v) {
 /* "Order": which places the team got right */
 const hits = (d, v) => { const s = shuffled(d); return v.map((n, place) => s[n].k === place); };
 function scoreAns(d, v, all) {
-  if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 300 : 0; if (d.o) return v === d.c ? 300 : 0;
-  if (d.ev) return hits(d, v).filter(Boolean).length * 60;
-  const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 300 : 0;
+  if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 1 : 0; if (d.o) return v === d.c ? 1 : 0;
+  if (d.ev) return hits(d, v).filter(Boolean).length;
+  const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 1 : 0;
 }
 const plainEn = x => Array.isArray(x) ? x[0] : x;
 
 function pts(i, n) { S.teams[i].score += n; if (S.cat && n) { const g = S.gain[S.cat] ??= [0, 0, 0]; g[i] += n; } if (n) fx.score = i; }
-/* Points tied to one question: calling again corrects them instead of adding twice. */
+/* One right answer is one point, in every category. Points tied to one question: calling again corrects them instead of adding twice. */
 function give(key, i, n) { const g = S.given[key] ??= [0, 0, 0]; pts(i, n - g[i]); g[i] = n; }
 
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9æøß]+/g, ' ').trim().replace(/^the /, '');
@@ -90,9 +91,9 @@ const A = {
     if (i >= 0 && T.found.some(f => f.i === i)) { T.msg = { k: 'dup', text }; sfx('tick'); return; }
     i >= 0 ? A.tenHit(i) : A.tenMiss(text);
   },
-  tenHit(i) { const T = S.ten; if (T.over || T.found.some(f => f.i === i)) return; T.found.push({ i, team: S.turn }); pts(S.turn, 100); fx.slot = i; T.msg = { k: 'ok', text: board().items[i].a }; sfx('right'); if (T.found.length >= 10) A.tenEnd(); },
+  tenHit(i) { const T = S.ten; if (T.over || T.found.some(f => f.i === i)) return; T.found.push({ i, team: S.turn }); pts(S.turn, 1); fx.slot = i; T.msg = { k: 'ok', text: board().items[i].a }; sfx('right'); if (T.found.length >= 10) A.tenEnd(); },
   tenMiss(text = '') { const T = S.ten; if (T.over) return; T.lives[S.turn]--; T.msg = { k: 'no', text }; sfx('wrong'); const n = nextTeam(S.turn, j => T.lives[j] > 0); if (n === null) A.tenEnd(); else S.turn = n; },
-  tenEnd() { const T = S.ten; T.over = true; T.done[T.board] = true; const c = teams().map((_, i) => T.found.filter(f => f.team === i).length), m = Math.max(...c); if (m > 0) c.forEach((n, i) => n === m && pts(i, 200)); T.bonus = m > 0 ? c.flatMap((n, i) => n === m ? [i] : []) : []; if (T.found.length >= 10) fx.confetti = true; },
+  tenEnd() { const T = S.ten; T.over = true; T.done[T.board] = true; if (T.found.length >= 10) fx.confetti = true; },
   tenShow(all) { const T = S.ten, left = board().items.map((_, i) => i).filter(i => !T.shown.includes(i) && !T.found.some(f => f.i === i)); if (all) T.shown.push(...left); else if (left.length) { T.shown.push(left.at(-1)); fx.slot = left.at(-1); } sfx('open'); },
   tenBack() { S.ten.board = null; S.turn = nextTeam(S.last); },
 
@@ -100,7 +101,7 @@ const A = {
   qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
   qDraft(i, v) { S.quiz.q.draft[i] = v; },
   qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
-  qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 300 : 0); if (on) sfx('right'); },
+  qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 1 : 0); if (on) sfx('right'); },
   /* after a reveal, Next first shows the standings */
   qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.q = newQ(); },
 
@@ -111,8 +112,8 @@ const A = {
   priceShow() {
     const P = S.price, l = lot(); if (P.shown || !teams().every((_, i) => P.locked[i])) return; P.shown = true; P.done[l.id] = true;
     const g = teams().map((_, i) => amount(P.guess[i])), ok = g.map((v, i) => ({ v, i, d: l.price - v })).filter(o => o.d >= 0).sort((a, b) => a.d - b.d);
-    const p = [0, 0, 0];
-    if (ok.length) ok.forEach(o => { p[o.i] = [500, 300, 100][ok.filter(z => z.d < o.d).length]; }); else { const m = Math.min(...g.map(v => v - l.price)); g.forEach((v, i) => { if (v - l.price === m) p[i] = 200; }); }
+    const p = [0, 0, 0], best = ok.length ? ok[0].d : Math.min(...g.map(v => v - l.price));   // if all are too high, the closest still wins
+    g.forEach((v, i) => { if ((ok.length ? l.price - v : v - l.price) === best) p[i] = 1; });
     P.res = p; p.forEach((n, i) => i < S.n && pts(i, n)); fx.price = true; sfx('drum'); setTimeout(() => sfx('right'), 2600);
   },
 
@@ -123,7 +124,7 @@ const A = {
   slotSet(id, k, v) { const m = S.slots.find(m => m.id === id); if (m) m[k] = k === 'start' || k === 'len' ? Math.max(0, +v || 0) : v; },
   slotAdd(f) { S.slots.push({ id: 'u' + Date.now(), f, a: '', b: '', a2: '', b2: '', note: '', start: 0, len: f === 'back' ? 15 : f === 'mash' ? 25 : 0 }); }, slotDel(id) { S.slots = S.slots.filter(m => m.id !== id); delFile(id + ':1'); delFile(id + ':2'); },
 };
-const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 300 }] : [{ k: 'a', t: 'Song', n: 150 }, ...(m.b ? [{ k: 'b', t: 'Artist', n: 150 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: 'Song 2', n: 150 }, ...(m.b2 ? [{ k: 'd', t: 'Artist 2', n: 150 }] : [])] : [])];
+const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 1 }] : [{ k: 'a', t: 'Song', n: 1 }, ...(m.b ? [{ k: 'b', t: 'Artist', n: 1 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: 'Song 2', n: 1 }, ...(m.b2 ? [{ k: 'd', t: 'Artist 2', n: 1 }] : [])] : [])];
 
 const SILENT = new Set(['name', 'guess', 'slotSet', 'qDraft']);            // typing: no redraw
 const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'undo']);
@@ -152,7 +153,7 @@ if (bc) bc.onmessage = e => { if (!(IS_HOST && window.opener)) onMsg(e.data, nul
 
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 80); };
 addEventListener('pagehide', () => { if (!IS_HOST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } });
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } } catch { } }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams && o.unit !== 1) { S = { ...fresh(), n: o.n || 3, slots: o.slots || S.slots, teams: o.teams.map(t => ({ ...t, score: 0 })) }; } else if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } } catch { } }
 
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;

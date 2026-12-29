@@ -46,6 +46,10 @@ Photos: add your own photo or short video on the same page, or click an empty **
 
 In PRICE IS RIGHT, play an expensive object just before the Taylor Swift trash.
 
+## Points
+
+One right answer is one point, in every category: each answer found in a top 10 list, each right quiz answer, each event in the right place, each song and each artist. In PRICE IS RIGHT and the "guess the month" question the closest team gets the point; equal teams all get it.
+
 ## Host controls
 
 - The TV shows only questions and answers. The full rules and the story behind each answer are on the host screen, for you to read aloud.
