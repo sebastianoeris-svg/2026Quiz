@@ -23,6 +23,8 @@ const UI = {
   copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, v = JSON.parse(b.dataset.v || '[]'); if (!IS_HOST) try { ac(); } catch { } if (a.startsWith('ui:')) { UI[a.slice(3)](...v); if (a !== 'ui:copy') render(); } else act(a, ...v); });
+/* A click outside a pop-up closes it */
+over.addEventListener('click', e => { if (e.target === over) { UI.close(); render(); } });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, i = f.querySelector('input'), s = f.dataset.s;
   if (s === 'tenSay') { const v = i.value; i.value = ''; act('tenSay', v); }

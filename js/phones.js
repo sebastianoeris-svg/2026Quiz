@@ -56,10 +56,10 @@ function tellPhone(c) { try { const v = phoneView(PH.conns.get(c) ?? null), j = 
 function tellPhones() { for (const c of PH.conns.keys()) tellPhone(c); }
 
 function phonesDlg() {
-  if (/claude/.test(location.hostname)) return `<div class="dlg phones"><h2>Phones only work on the web page</h2><p>Open this address on the laptop:</p><p class="link">${esc(TEAM_URL.replace('team.html', ''))}</p><div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
+  if (/claude/.test(location.hostname)) return `<div class="dlg phones"><button class="x" data-a="ui:close" aria-label="Close">✕</button><h2>Phones only work on the web page</h2><p>Open this address on the laptop:</p><p class="link">${esc(TEAM_URL.replace('team.html', ''))}</p><div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
   let qr = ''; if (PH.up) { const q = qrcode(0, 'M'); q.addData(phoneLink()); q.make(); qr = q.createSvgTag({ cellSize: 6, margin: 12, scalable: true }); }
   const all = allPhones(), quiz = ui.phones === 'quiz', go = S.phase === 'intro' ? 'Start the quiz' : 'Continue';
-  return `<div class="dlg phones"><h2>${all ? 'All teams are ready!' : quiz ? 'Scan to join the quiz' : 'Team phones'}</h2>${all && quiz ? '' : PH.up ? `<div class="qr">${qr}</div><p>One phone per team. Choose your team.</p><p class="link">${esc(phoneLink())}</p>` : `<p>${esc(PH.err || 'Connecting...')}</p>`}
+  return `<div class="dlg phones"><button class="x" data-a="ui:close" aria-label="Close">✕</button><h2>${all ? 'All teams are ready!' : quiz ? 'Scan to join the quiz' : 'Team phones'}</h2>${all && quiz ? '' : PH.up ? `<div class="qr">${qr}</div><p>One phone per team. Choose your team.</p><p class="link">${esc(phoneLink())}</p>` : `<p>${esc(PH.err || 'Connecting...')}</p>`}
   <div class="joined">${teams().map((_, i) => `<span class="${phoneOn(i) ? '' : 'wait'}">${chip(i)}<span>${phoneOn(i) ? '✓ Ready' : 'No phone yet'}</span></span>`).join('')}</div><div class="row">${!quiz ? B('Close', 'ui:close', [], 'go') : all ? B(go, 'ui:quizGo', [], 'go big') : B(`${go} without all phones`, 'ui:quizGo', [], 'quiet')}</div></div>`;
 }
 try { PH.code = localStorage.getItem('games2026.phones'); } catch { }
