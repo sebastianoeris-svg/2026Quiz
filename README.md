@@ -17,6 +17,7 @@ In THE 2026 QUIZ every team answers every question. In PRICE IS RIGHT every team
 
 - The phone page (`team.html`) must be on the web, and the laptop and phones need internet. The game itself can run from the downloaded folder.
 - The free public PeerJS server introduces the devices to each other; answers then go directly to the laptop, or through a PeerJS relay if the network blocks that.
+- When you open THE 2026 QUIZ and a team has no phone yet, the QR code pops up by itself.
 - A phone that loses contact reconnects by itself.
 - No phone? Teams write on paper, and the host enters the answer on the host screen, or on the TV with **Type answers**. For "Put it in order", type the letters, for example `BDACE`.
 - Spelling mistakes are accepted. Click **Correct** or **Wrong** after the reveal to change a decision.
