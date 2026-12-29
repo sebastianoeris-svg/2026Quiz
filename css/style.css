@@ -62,12 +62,13 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;min-height:0;p
 .lists.two button{min-height:5.4rem;font-size:1.35rem;padding:.6rem 0}.lists .pic{width:5.6rem;height:4rem;border-radius:.3rem;flex:none}.lists .pic small{display:none}.lists .whole{object-fit:cover!important;object-position:50% 80%}
 .lists button:hover span.en{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 
-#app>.tenv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5vw;align-items:center;align-content:center}.side{display:grid;gap:1.6rem}.side form{display:flex;gap:1rem}.side form button{flex:none}.side .msg{min-height:1.5em}.sum{display:grid;gap:.5rem}
-.tower{position:relative}#climb{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--t) 38%,transparent);border-top:.35rem solid var(--t)}
-.board{list-style:none;position:relative;display:grid;grid-template-rows:repeat(10,minmax(0,1fr));height:min(76vh,50rem);border-bottom:1px solid var(--line);perspective:1200px}
-.board li{display:flex;align-items:center;gap:1.2rem;padding:0 1rem;border-top:1px solid var(--line);font-size:1.6rem;font-weight:600}
-.board b{width:1.6em;color:var(--soft);font-weight:450;flex:none;font-variant-numeric:tabular-nums}.board span{flex:1;line-height:1.1}.board i{font-style:normal;font-weight:400;font-size:1.2rem;color:var(--soft)}
-.board .hit{background:color-mix(in srgb,var(--t) 20%,transparent);box-shadow:inset .35rem 0 var(--t)}.board .hit b{color:inherit;opacity:.7}.board .miss{color:var(--soft);font-weight:400}.board .new{animation:flip .6s}.board .hit.new{animation:land 1.2s}@keyframes land{0%,45%{background:var(--t);color:var(--ti)}}
+#app>.tenv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4vw;align-items:center;align-content:center}.side{display:grid;gap:1.6rem}.side form{display:flex;gap:1rem}.side form button{flex:none}.side .msg{min-height:1.5em}.sum{display:grid;gap:.5rem}
+/* The pyramid: 1 at the narrow top, 10 at the wide bottom */
+.tower{min-width:0;position:relative;background:var(--card);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}#climb{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--t) 50%,var(--card));border-top:.4rem solid var(--t)}
+.board{list-style:none;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(10,minmax(0,1fr));height:min(78vh,52rem);perspective:1200px}
+.board li{display:flex;align-items:center;justify-content:center;gap:.5em;min-width:0;border-bottom:.3rem solid var(--bg);font-size:1.6rem;font-weight:600;white-space:nowrap}.board li:last-child{border:0}
+.board b{color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}.board span{line-height:1.1}.board span:empty{display:none}.board i{font-style:normal;font-weight:450;font-size:.75em;color:var(--soft)}
+.board .hit{background:var(--t);color:var(--ti)}.board .hit b,.board .hit i{color:inherit}.board .miss{color:var(--soft);font-weight:400}.board .new{animation:flip .6s}.board .hit.new{animation:land .9s}@keyframes land{0%,35%{background:#fff;color:#0d0d0e}}
 .lives{display:flex;flex-wrap:wrap;gap:.3rem 2rem;font-size:1.1rem;color:var(--soft)}
 .lives i{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:var(--line);margin-left:.2rem}.lives i.on{background:var(--t)}.lives .chip::before,.lives>span::before{display:none}
 

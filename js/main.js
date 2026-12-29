@@ -8,7 +8,7 @@ function render() {
   if (IS_HOST) { document.body.className = 'hostb'; app.innerHTML = hostView(); if (linked && det) document.querySelector('.all').open = true; }
   else {
     document.body.className = `ph-${S.phase} ${S.cat ? 'c-' + S.cat : ''}`; app.className = same ? '' : 'enter'; app.innerHTML = topBar() + (V[S.phase] || V.menu)() + scoreBar(); over.innerHTML = overlay(); over.className = over.innerHTML ? 'on' : '';
-    if (ui.spin?.done) turnWheel(ui.spin.end); if (fx.confetti) confetti(); if (fx.price) countUp();
+    fitRows(); if (ui.spin?.done) turnWheel(ui.spin.end); if (fx.confetti) confetti(); if (fx.price) countUp();
   }
   if (keep) { const e = document.getElementById(keep.id); if (e && !e.disabled) { if (keep.id !== 'tenIn' || !fx.clear) e.value = keep.v; e.focus({ preventScroll: true }); if (keep.s !== null) try { e.setSelectionRange(keep.s, keep.s); } catch { } } }
   else if (!IS_HOST && !over.innerHTML) document.getElementById('tenIn')?.focus({ preventScroll: true });
@@ -50,6 +50,15 @@ function spinWheel() {
   if (len) requestAnimationFrame(function f() { if (ui.spin !== sp || sp.done) return; const a = at(performance.now() - t0); turnWheel(a); const n = Math.floor(a / w); if (n !== tick) { tick = n; sfx('tick'); } requestAnimationFrame(f); });
   setTimeout(() => { if (ui.spin !== sp || S.cat !== 'ten') return; sp.done = true; sfx('fanfare'); render(); }, len);
 }
+/* Long names get smaller, so they fit inside the pyramid. It is half as wide at the top as at the bottom. */
+function fitRows() {
+  const t = document.querySelector('.tower'); if (!t) return; const W = t.clientWidth;
+  document.querySelectorAll('.board li').forEach((li, i) => {
+    li.style.fontSize = ''; if (!li.className.trim()) return; const k = [...li.children].filter(e => e.offsetWidth), room = W * (.5 + .05 * (i + .2)) - 28, gap = parseFloat(getComputedStyle(li).columnGap) || 0;
+    const w = k.reduce((s, e) => s + e.offsetWidth, gap * (k.length - 1)); if (w > room) li.style.fontSize = parseFloat(getComputedStyle(li).fontSize) * room / w + 'px';
+  });
+}
+addEventListener('resize', fitRows); document.fonts?.ready.then(fitRows);
 /* Top 10's: a bar climbs from number 10 up to the right answer, one tone higher for each place. Then the answer shows. */
 function climb(i) {
   const c = ui.climb = { i, team: S.turn, h: 0 }, n = 10 - i, len = calm ? 0 : 500 + n * 260, t0 = performance.now(); let at = 0;
