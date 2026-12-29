@@ -1,6 +1,6 @@
 /* Host window: answers, sources and remote control. Opened as index.html#host. */
 function keyV(d, extra = '') { return `<div class="key">${extra}${d.host ? `<p>${esc(d.host)}</p>` : ''}<p class="src">${L('Sources')}: ${srcs(d)}</p></div>`; }
-const ansQ = d => d.rows ? `<ol type="A">${d.rows.map(r => `<li>${emo(r)} <b>${L(r.a)}</b></li>`).join('')}</ol>` : d.o ? `<strong>${LET[d.c]}: ${L(d.o[d.c])}</strong>` : d.ev ? `<ol>${d.ev.map(e => `<li>${L(e.t)} <i>${L(e.d)}</i></li>`).join('')}</ol>` : `<strong>${L(d.ans)}</strong>`;
+const ansQ = d => d.o ? `<strong>${LET[d.c]}: ${L(d.o[d.c])}</strong>` : d.ev ? `<ol>${d.ev.map(e => `<li>${L(e.t)} <i>${L(e.d)}</i></li>`).join('')}</ol>` : `<strong>${L(d.ans)}</strong>`;
 const more = d => `<p>${L(d.more)}</p>`;
 function hostPlay() {
   const c = S.cat;

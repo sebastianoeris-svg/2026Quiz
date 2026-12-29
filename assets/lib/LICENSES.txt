@@ -23,6 +23,3 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 qrcode-generator 2.0.4, Copyright (c) 2009 Kazuhiko Arase, MIT License (https://opensource.org/licenses/mit-license.php). Used unchanged; the licence text above applies in the same way.
-
-
-Twemoji graphics (assets/emoji), Copyright Twitter, Inc and other contributors, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Used unchanged.
