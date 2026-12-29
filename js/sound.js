@@ -11,6 +11,7 @@ function sfx(k) {
     if (k === 'open') beep(220, 0, .35, 'triangle', .16, 880);
     if (k === 'fanfare') [392, 392, 523, 659, 784].forEach((f, i) => beep(f, i * .12, i === 4 ? .9 : .2, 'sawtooth', .09));
     if (k === 'drum') for (let i = 0; i < 26; i++) beep(110 - (i % 2) * 14, i * .1, .09, 'square', .03 + i * .004);
+    if (k === 'drum1') for (let i = 0; i < 9; i++) beep(100 - (i % 2) * 12, i * .07, .08, 'square', .03 + i * .006);
     if (k === 'win') [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { beep(f, i * .15, .5, 'sawtooth', .09); beep(f / 2, i * .15, .5, 'triangle', .12); });
     if (k === 'time') [440, 440, 330].forEach((f, i) => beep(f, i * .18, .25, 'square', .1));
   } catch { }
@@ -46,6 +47,15 @@ const pos = () => P.on ? Math.min(P.buf.duration, P.from + ac().currentTime - P.
 function startNode() { const n = ac().createBufferSource(), g = AC.createGain(); g.gain.value = P.gain; n.buffer = P.buf; n.connect(g).connect(analyser); P.g = g; P.node = n; P.at = AC.currentTime; P.on = true; n.start(0, P.from); n.onended = () => { if (P.node === n) { P.on = false; P.from = 0; P.node = null; render(); pushState(); } }; loop(); }
 function kill() { const n = P.node; P.node = null; try { n?.stop(); } catch { } }
 function pauseMusic() { if (P.on) { P.from = pos(); P.on = false; kill(); } }
+/* The song on the start page. It plays until you click Next, then fades out. */
+let theme = null, themeFade = 0;
+const themeOn = () => !!theme && !theme.paused;
+function toggleTheme() {
+  const f = files.get('theme'); if (!f) return; clearInterval(themeFade); if (themeOn()) { theme.pause(); return; }
+  if (!theme || theme.src !== f.src) { theme = new Audio(f.src); theme.loop = true; }
+  theme.volume = 1; ui.themeErr = false; const t = theme; t.play().then(render, () => { if (t === theme) { ui.themeErr = true; render(); } });
+}
+function fadeTheme() { if (!themeOn()) return; clearInterval(themeFade); const t = theme; themeFade = setInterval(() => { t.volume = Math.max(0, t.volume - .05); if (!t.volume) { t.pause(); t.currentTime = 0; clearInterval(themeFade); } }, 90); }
 function stopMusic() { if (IS_HOST) return; pauseMusic(); P.from = 0; P.id = null; P.buf = null; }
 function restartMusic() { if (!P.buf) return; pauseMusic(); P.from = 0; startNode(); }
 async function toggleMusic(m, orig = false) {

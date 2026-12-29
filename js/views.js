@@ -19,12 +19,27 @@ function pic(id) {
 }
 const turnLine = (verb = 'Your turn!') => `<p class="turn">${chip(S.turn)} ${L(verb)}</p>`;
 
-const V = {
-  setup: () => `<main class="setup"><h1 class="logo">THE 2026 GAMES</h1>
-    <div class="teams">${teams().map((t, i) => { const next = COLORS[(COLORS.indexOf(t.color) + 1) % COLORS.length]; return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="${teamName(i)}" aria-label="Team name"></div>`; }).join('')}</div>
-    <div class="row">${B('Start', 'startShow', [], 'go big')}${S.n === 3 ? B('2 teams', 'setN', [2], 'quiet') : B('3 teams', 'setN', [3], 'quiet')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
+/* The glass bowl for the team draw. The balls lie in a pile; runBall() in main.js stirs them. */
+const BR = 180, br = 25;
+function pile(n) { const o = []; for (let y = BR - br - 6; o.length < n; y -= br * 1.76) { const w = Math.sqrt(Math.max(0, (BR - br) ** 2 - y * y)), k = Math.min(n - o.length, Math.max(1, Math.floor(w / br) + 1)); for (let i = 0; i < k; i++) o.push([(i - (k - 1) / 2) * br * 2.02, y]); } return o; }
+const bowl = n => `<svg viewBox="-190 -190 380 380" aria-hidden="true"><circle class="glass" r="${BR}"/><g id="balls">${pile(n).map(([x, y], i) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 47 % 180})"><circle r="${br}"/><path d="M${-br} 0H${br}"/></g>`).join('')}</g></svg>`;
 
-  menu: () => { const all = Object.keys(CATS).every(c => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">THE 2026 GAMES</h1>
+const V = {
+  title: () => { const f = files.get('theme'); return `<main class="title"><h1 class="logo">2026 - The Game</h1><div class="row mid">${B('Next', 'draw', [], 'go big')}</div>
+    <div class="row mid song">${f ? `${B(themeOn() ? 'Pause music' : 'Play music', 'ui:theme', [], '')}<label class="btn quiet">Change song<input type="file" accept="audio/*" data-f="theme"></label>${B('Remove', 'ui:delFile', ['theme'], 'quiet')}` : `<label class="btn quiet">Add a song<input type="file" accept="audio/*" data-f="theme"></label>`}</div>${ui.themeErr ? '<p class="note">This song cannot be played. Try an MP3 or M4A file.</p>' : ''}</main>`; },
+
+  draw: () => {
+    const b = ui.ball, run = b && !b.done, seen = S.picked.slice(0, run ? -1 : undefined), all = seen.length === S.people.length, slots = Math.ceil(S.people.length / S.n);
+    return `<main class="namesv"><div class="bowl">${bowl(S.people.length - S.picked.length + (run && b.step === 'mix' ? 1 : 0))}${b && b.step !== 'mix' ? `<div class="ball ${b.step} ${b.done ? 'done' : ''}" style="${tc(b.t)}"><i></i><b>${esc(S.people[b.i])}</b><i></i></div>` : ''}</div>
+    <div class="side"><h1>${all ? 'The teams are ready!' : 'The team draw'}</h1><div class="groups n${S.n}">${teams().map((_, t) => { const m = seen.filter(p => p.t === t); return `<section style="${tc(t)}"><h2>${tn(t)}</h2><ol>${Array.from({ length: slots }, (_, k) => `<li class="${m[k] ? 'in' : ''} ${b?.done && m[k]?.i === b.i ? 'new' : ''}">${m[k] ? esc(S.people[m[k].i]) : ''}</li>`).join('')}</ol></section>`; }).join('')}</div>
+    <div class="row">${all && S.people.length ? B('Name the teams', 'setup', [], 'go big') + B('Draw again', 'ui:ask', ['redraw', [], 'Make new teams?'], 'quiet') : `${B('Draw a name', 'drawName', [false], 'go big', run || b && ui.auto || !S.people.length)}${B('Draw all', 'drawName', [true], '', run || b && ui.auto || !S.people.length)}${S.picked.length ? (run || b && ui.auto ? '' : B('Start over', 'redraw', [], 'quiet')) : `${B('Edit names', 'ui:names', [], 'quiet')}${S.n === 3 ? B('2 teams', 'setN', [2], 'quiet') : B('3 teams', 'setN', [3], 'quiet')}${B('Skip', 'setup', [], 'quiet')}`}`}</div></div></main>`;
+  },
+
+  setup: () => `<main class="setup"><h1>Name your teams</h1>
+    <div class="teams">${teams().map((t, i) => { const next = COLORS[(COLORS.indexOf(t.color) + 1) % COLORS.length], m = S.picked.filter(p => p.t === i).map(p => S.people[p.i]); return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><div><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="${teamName(i)}" aria-label="Team name">${m.length ? `<p>${esc(m.join(', '))}</p>` : ''}</div></div>`; }).join('')}</div>
+    <div class="row">${B('Start the game', 'startShow', [], 'go big')}${B('Back', 'draw', [], 'quiet')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
+
+  menu: () => { const all = Object.keys(CATS).every(c => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">2026 - The Game</h1>
     <nav class="doors">${Object.entries(CATS).map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
     <div class="row">${B('Final score', all ? 'final' : 'ui:askFinal', [], all ? 'go' : 'quiet')}</div></main>`; },
 
@@ -127,7 +142,7 @@ function musicV() {
 
 /* Always in sight in the menu and the quiz, and white until every team has a phone */
 const phoneBtn = () => { const n = teams().filter((_, i) => phoneOn(i)).length; return B(n < S.n ? `Add phones (${n}/${S.n})` : `Phones ${n}/${S.n}`, 'showPhones', [], n < S.n ? 'go' : ''); };
-const topBar = () => S.phase === 'setup' || S.phase === 'media' ? '' : `<header class="top"><div>${S.cat ? `${esc(CATS[S.cat].name)}` : ''}</div>
+const topBar = () => ['title', 'draw', 'setup', 'media'].includes(S.phase) ? '' : `<header class="top"><div>${S.cat ? `${esc(CATS[S.cat].name)}` : ''}</div>
   <div class="tools">${S.cat === 'quiz' || S.phase === 'menu' ? phoneBtn() : ''}${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'play' ? B('Scores', 'ui:scores') : ''}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
 const scoreBar = () => !(S.phase === 'menu' || S.phase === 'results' || (S.phase === 'final' && S.finalStep >= S.n)) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
 
@@ -135,9 +150,10 @@ function overlay() {
   if (ui.phones) return phonesDlg();
   if (ui.scores) return `<div class="dlg"><h2>Scores</h2>${standings()}<div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
   if (ui.team != null) { const i = ui.team; return `<div class="dlg" style="${tc(i)}"><h2>${tn(i)}: ${S.teams[i].score}</h2><div class="row">${[-1, 1].map(n => B(`<b>${n > 0 ? '+' : ''}${n}</b>`, 'adjust', [i, n])).join('')}</div><form data-s="adjustBy" data-k="${i}"><input id="adj" inputmode="numeric" placeholder="+/- points" aria-label="Points"><button>${L('Add')}</button></form><div class="row">${S.cat === 'quiz' ? '' : B('Give the turn to this team', 'ui:setTurn', [i], 'go')}${B('Close', 'ui:close')}</div></div>`; }
+  if (ui.names) return `<div class="dlg"><h2>Names in the draw</h2><p>One name on each line.</p><textarea id="people" rows="10">${esc(S.people.join('\n'))}</textarea><div class="row">${B('Save', 'ui:saveNames', [], 'go')}${B('Cancel', 'ui:close')}</div></div>`;
   if (ui.ask) return `<div class="dlg"><h2>${L(ui.ask.t)}</h2><div class="row">${B('Yes', 'ui:yes', [], 'bad')}${B('No', 'ui:close', [], 'go')}</div></div>`;
   if (ui.link) return `<div class="dlg"><h2>${L('Host screen')}</h2><p>${L('Your browser did not open a new window. Open this link in a new window and keep it on the laptop screen.')}</p><p><a href="#host" target="_blank" rel="opener">${esc(location.href.split('#')[0].slice(0, 80))}#host</a></p><div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
-  if (ui.more) return `<div class="dlg"><h2>${L('More')}</h2><div class="stack">${B('Undo', 'ui:go', ['undo'], '', !history_.length)}${B('Pause', 'ui:go', ['pause'])}${B('Team phones', 'ui:phones')}${B('Host screen', 'ui:host')}${B('Full screen', 'ui:full')}${B(S.mute ? 'Sounds on' : 'Sounds off', 'mute')}${B('Teams', 'ui:go', ['setup'])}${B('Photos and music', 'ui:go', ['media'])}${S.phase === 'play' ? B(T.end, 'ui:go', ['endRound']) : ''}${B('New game', 'ui:ask', ['reset', [true], 'Start again? All points will be lost.'])}${B('Reset everything', 'ui:ask', ['reset', [false], 'Reset everything? Teams and points will be lost.'])}${B('Close', 'ui:close')}</div></div>`;
+  if (ui.more) return `<div class="dlg"><h2>${L('More')}</h2><div class="stack">${B('Undo', 'ui:go', ['undo'], '', !history_.length)}${B('Pause', 'ui:go', ['pause'])}${B('Team phones', 'ui:phones')}${B('Host screen', 'ui:host')}${B('Full screen', 'ui:full')}${B(S.mute ? 'Sounds on' : 'Sounds off', 'mute')}${B('Start page', 'ui:go', ['title'])}${B('Teams', 'ui:go', ['setup'])}${B('Photos and music', 'ui:go', ['media'])}${S.phase === 'play' ? B(T.end, 'ui:go', ['endRound']) : ''}${B('New game', 'ui:ask', ['reset', [true], 'Start again from the start page? Points and teams will be lost.'])}${B('Reset everything', 'ui:ask', ['reset', [false], 'Reset everything? Teams and points will be lost.'])}${B('Close', 'ui:close')}</div></div>`;
   if (S.paused) return `<div class="dlg pause"><h2>${L('Break')}</h2><div class="row mid">${B('Continue', 'pause', [], 'go big')}</div></div>`;
   return '';
 }

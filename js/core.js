@@ -11,7 +11,7 @@ const plain = x => Array.isArray(x) && x[0] !== x[1] ? `${x[0]} (${x[1]})` : Arr
 
 const SET = QUIZ.map(d => d.id).join();
 const fresh = () => ({
-  unit: 1, set: SET, phase: 'setup', n: 3,   // unit: points per right answer; older saves used hundreds and start again
+  unit: 1, set: SET, phase: 'title', people: [...PLAYERS], picked: [], n: 3,   // unit: points per right answer; older saves used hundreds and start again
   turn: 0, last: null, turnOf: {}, cat: null, paused: false,
   teams: [0, 1, 2].map(i => ({ name: '', color: COLORS[i], score: 0 })),
   played: {}, gain: {}, given: {}, timer: { left: 30, on: false, shown: false }, finalStep: 0, mute: false,
@@ -77,9 +77,16 @@ const money = (n, cur) => cur + Number(n).toLocaleString('en-US');
 
 const A = {
   /* show */
-  setN(n) { S.n = n; S.ten.draw = {}; S.turn = Math.min(S.turn, n - 1); }, color(i, c) { const o = S.teams.findIndex((t, k) => k !== i && t.color === c); if (o >= 0) S.teams[o].color = S.teams[i].color; S.teams[i].color = c; },
+  title() { ui.ball = null; S.phase = 'title'; stopMusic(); }, draw() { S.phase = 'draw'; fadeTheme(); sfx('open'); },
+  people(list) { ui.ball = null; S.picked = []; S.people = list.map(n => String(n).trim().slice(0, 18)).filter(Boolean).slice(0, 24); }, redraw() { ui.ball = null; ui.auto = false; S.picked = []; },
+  /* The team draw: a random name goes to the next team, so the teams are always equally big. The result is decided here; runBall only shows it. */
+  drawName(all) {
+    if (ui.ball && !ui.ball.done) return; const left = S.people.map((_, i) => i).filter(i => !S.picked.some(p => p.i === i)); if (!left.length) return;
+    const p = { i: left[Math.floor(Math.random() * left.length)], t: S.picked.length % S.n }; S.picked.push(p); if (all !== undefined) ui.auto = all; ui.ball = { ...p, step: 'mix', done: false }; runBall();
+  },
+  setN(n) { S.n = n; S.picked = []; ui.ball = null; S.ten.draw = {}; S.turn = Math.min(S.turn, n - 1); }, color(i, c) { const o = S.teams.findIndex((t, k) => k !== i && t.color === c); if (o >= 0) S.teams[o].color = S.teams[i].color; S.teams[i].color = c; },
   name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { if (S.phase !== 'intro' || i !== S.last) S.turn = i; },   // last: the team that started the previous category or list
-  startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { S.phase = 'setup'; }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
+  startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { ui.ball = null; S.phase = 'setup'; fadeTheme(); }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
   menu() { ui.phones = false; ui.spin = ui.climb = null; stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
   open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open');
     if (c === 'quiz' && !allPhones()) { ui.phones = 'quiz'; startPhones(); } },   // ask the missing teams to join
@@ -89,7 +96,7 @@ const A = {
   final() { S.phase = 'final'; S.cat = null; S.finalStep = 0; S.timer.shown = false; sfx('drum'); }, finalNext() { S.finalStep++; sfx(S.finalStep >= S.n ? 'win' : 'open'); if (S.finalStep >= S.n) fx.confetti = true; },
   adjust(i, n) { S.teams[i].score += n; if (S.cat) (S.gain[S.cat] ??= [0, 0, 0])[i] += n; fx.score = i; },
   pause() { S.paused = !S.paused; if (S.paused) pauseMusic(); }, mute() { S.mute = !S.mute; },
-  reset(keep) { stopMusic(); const o = S; S = fresh(); S.slots = o.slots; if (keep) { S.n = o.n; S.teams = o.teams.map(t => ({ ...t, score: 0 })); S.phase = 'menu'; } },
+  reset(keep) { stopMusic(); const o = S; S = fresh(); S.slots = o.slots; S.people = o.people; ui.ball = null; if (keep) { S.n = o.n; S.teams = o.teams.map(t => ({ ...t, name: '', score: 0 })); } },
   timer(s) { S.timer = { left: s, on: true, shown: true }; }, timerToggle() { S.timer.on = !S.timer.on; }, timerOff() { S.timer.on = false; S.timer.shown = false; },
 
   /* Tenable */
@@ -143,7 +150,7 @@ const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 1 }] : [{ k: 'a', t
 
 const SILENT = new Set(['name', 'guess', 'slotSet', 'qDraft']);            // typing: no redraw
 const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'showPhones', 'undo']);
-A.undo = () => { const h = history_.pop(); if (h) { ui.spin = ui.climb = null; stopMusic(); S = JSON.parse(h); } };
+A.undo = () => { const h = history_.pop(); if (h) { ui.spin = ui.climb = ui.ball = null; stopMusic(); S = JSON.parse(h); } };
 
 /* ---- link between the TV window and the host window ---- */
 let hostWin = null, bc = null, linked = false;
@@ -169,11 +176,11 @@ if (bc) bc.onmessage = e => { if (!(IS_HOST && window.opener)) onMsg(e.data, nul
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 80); };
 addEventListener('pagehide', () => { if (!IS_HOST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } });
 /* If the questions have changed since the last visit, the quiz starts from question 1 */
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams && o.unit !== 1) { S = { ...fresh(), n: o.n || 3, slots: o.slots || S.slots, teams: o.teams.map(t => ({ ...t, score: 0 })) }; } else if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.set !== SET) { S.set = SET; S.quiz = fresh().quiz; if (S.cat === 'quiz') { S.cat = null; S.phase = 'menu'; } } S.ten.draw ??= {}; if (S.ten.board && !board()) { S.ten = fresh().ten; if (S.cat === 'ten') { S.cat = null; S.phase = 'menu'; } } if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } if (S.teams.some(t => !COLORS.includes(t.color))) S.teams.forEach((t, i) => { t.color = COLORS[i]; }); } catch { } }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams && o.unit !== 1) { S = { ...fresh(), n: o.n || 3, slots: o.slots || S.slots, teams: o.teams.map(t => ({ ...t, score: 0 })) }; } else if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (!o.people) S.phase = 'title'; if (S.set !== SET) { S.set = SET; S.quiz = fresh().quiz; if (S.cat === 'quiz') { S.cat = null; S.phase = 'menu'; } } S.ten.draw ??= {}; if (S.ten.board && !board()) { S.ten = fresh().ten; if (S.cat === 'ten') { S.cat = null; S.phase = 'menu'; } } if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } if (S.teams.some(t => !COLORS.includes(t.color))) S.teams.forEach((t, i) => { t.color = COLORS[i]; }); } catch { } }
 
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;
 const openDb = () => new Promise(r => { try { const q = indexedDB.open('games2026', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => { db = q.result; const c = db.transaction('f').objectStore('f').openCursor(); c.onsuccess = () => { const k = c.result; if (k) { putMem(k.key, k.value); k.continue(); } else r(); }; c.onerror = () => r(); }; q.onerror = () => r(); } catch { r(); } });
-function putMem(key, v) { const o = files.get(key); if (o?.src?.startsWith('blob:')) URL.revokeObjectURL(o.src); files.set(key, { ...v, src: v.blob ? URL.createObjectURL(v.blob) : v.url }); buffers.clear(); }
+function putMem(key, v) { if (key === 'theme') { theme?.pause(); theme = null; ui.themeErr = false; } const o = files.get(key); if (o?.src?.startsWith('blob:')) URL.revokeObjectURL(o.src); files.set(key, { ...v, src: v.blob ? URL.createObjectURL(v.blob) : v.url }); buffers.clear(); }
 function putFile(key, v) { putMem(key, v); try { db?.transaction('f', 'readwrite').objectStore('f').put(v, key); } catch { } render(); pushState(); }
-function delFile(key) { files.delete(key); buffers.clear(); try { db?.transaction('f', 'readwrite').objectStore('f').delete(key); } catch { } }
+function delFile(key) { if (key === 'theme') { theme?.pause(); theme = null; } files.delete(key); buffers.clear(); try { db?.transaction('f', 'readwrite').objectStore('f').delete(key); } catch { } }

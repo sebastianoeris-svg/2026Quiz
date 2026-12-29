@@ -17,7 +17,7 @@ function render() {
 }
 const UI = {
   host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
-  team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, drawn() { ui.spin = null; }, setTurn(i) { ui.team = null; act('turn', i); }, quizGo() { ui.phones = false; if (S.phase === 'intro') act('begin'); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, close() { ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
+  team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, drawn() { ui.spin = null; }, setTurn(i) { ui.team = null; act('turn', i); }, quizGo() { ui.phones = false; if (S.phase === 'intro') act('begin'); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, names() { ui.names = true; }, saveNames() { const v = document.getElementById('people').value.split(/[\n,;]/); ui.names = false; act('people', v); }, theme() { toggleTheme(); }, close() { ui.names = false; ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
   ask(a, v, t) { ui.more = false; ui.ask = { a, v, t }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
   full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },
   copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },
@@ -37,7 +37,7 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset; if
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !IS_HOST) { UI.close(); render(); return; }
   if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
-  if (k === 'f' && !IS_HOST) UI.full(); if (k === 'p' && S.phase !== 'setup') act('pause'); if (k === 'u') act('undo'); if (k === 't' && S.phase === 'play') act('timer', 30);
+  if (k === 'f' && !IS_HOST) UI.full(); if (k === 'p' && !['title', 'draw', 'setup'].includes(S.phase)) act('pause'); if (k === 'u') act('undo'); if (k === 't' && S.phase === 'play') act('timer', 30);
 });
 setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
 
@@ -59,6 +59,18 @@ function fitRows() {
   });
 }
 addEventListener('resize', fitRows); document.fonts?.ready.then(fitRows);
+/* Shows the draw of one name: the balls are stirred, one comes out, it opens, and the name goes to its team */
+function runBall() {
+  const b = ui.ball, wait = calm ? [0, 0, 900] : [1700, 800, 1500], go = (step, ms, f) => setTimeout(() => { if (ui.ball !== b || S.phase !== 'draw') return; b.step = step; f(); render(); }, ms);
+  const t0 = performance.now(); let beat = 0;
+  if (!calm) requestAnimationFrame(function f() {
+    if (ui.ball !== b || b.step !== 'mix') return; const t = performance.now() - t0, g = document.getElementById('balls'), m = Math.min(1, t / 350, Math.max(0, (wait[0] - t) / 350)), s = t / 1000;
+    if (g) { const rest = pile(g.children.length); [...g.children].forEach((e, i) => { const a = s * (5 + i % 3) + i * 2.4, r = (BR - br - 4) * (.3 + .68 * Math.abs(Math.sin(s * (2.3 + i % 4 * .5) + i))), [x, y] = rest[i]; e.setAttribute('transform', `translate(${(x + (Math.cos(a) * r - x) * m).toFixed(1)} ${(y + (Math.sin(a) * r - y) * m).toFixed(1)}) rotate(${(i * 47 + s * 400 * m).toFixed()})`); }); }
+    if (t > beat * 110) { beat++; if (!S.mute) try { beep(300 + Math.random() * 500, 0, .05, 'triangle', .07); } catch { } } requestAnimationFrame(f);
+  });
+  go('out', wait[0], () => sfx('open')); go('open', wait[0] + wait[1], () => sfx('drum1'));
+  go('open', wait[0] + wait[1] + wait[2], () => { b.done = true; const last = S.picked.length === S.people.length; sfx(last ? 'win' : 'right'); if (last) { ui.auto = false; fx.confetti = true; } else if (ui.auto) setTimeout(() => { if (ui.ball === b && ui.auto) act('drawName'); }, 900); });
+}
 /* Top 10's: a bar climbs from number 10 up to the right answer, one tone higher for each place. Then the answer shows. */
 function climb(i) {
   const c = ui.climb = { i, team: S.turn, h: 0 }, n = 10 - i, len = calm ? 0 : 500 + n * 260, t0 = performance.now(); let at = 0;

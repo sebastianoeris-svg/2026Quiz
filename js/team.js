@@ -7,7 +7,7 @@ let peer = null, conn = null, view = null, draft = null, draftId = null, heard =
 const send = m => { if (conn?.open) conn.send(m); };
 
 function connect() {
-  conn = null; net.hidden = !view; if (!view && tries > 2) app.innerHTML = '<h1>The 2026 Games</h1><p>No answer from the laptop yet. Check that the game is open there, and that this phone has internet. Trying again...</p>'; tries++;
+  conn = null; net.hidden = !view; if (!view && tries > 2) app.innerHTML = '<h1>2026 - The Game</h1><p>No answer from the laptop yet. Check that the game is open there, and that this phone has internet. Trying again...</p>'; tries++;
   try { peer?.destroy(); } catch { }
   heard = Date.now(); const p = peer = new Peer({ ...(window.PEER_OPTS || {}) });
   p.on('open', () => { if (p !== peer) return; const c = conn = p.connect('games2026-' + code, { reliable: true });
@@ -41,4 +41,4 @@ app.addEventListener('click', e => { const b = e.target.closest('button'); if (!
   else if (d.send !== undefined) sendAns(draft); else if (d.change !== undefined) sendAns(null); });
 app.addEventListener('input', e => { if (e.target.id === 'in') draft = e.target.value; });
 app.addEventListener('submit', e => { e.preventDefault(); if (view.screen.t === 'price' && !/\d/.test(draft)) { draft = ''; draw(); const i = document.getElementById('in'); i.placeholder = 'Write a number, for example 25000'; i.focus(); return; } if (draft.trim()) { document.activeElement?.blur(); sendAns(draft.trim()); } });
-if (!code) app.innerHTML = '<h1>The 2026 Games</h1><p>Scan the QR code on the TV to join.</p>'; else if (typeof Peer === 'undefined' || !window.RTCPeerConnection) app.innerHTML = '<h1>The 2026 Games</h1><p>This browser cannot join. Try Chrome or Safari.</p>'; else connect();
+if (!code) app.innerHTML = '<h1>2026 - The Game</h1><p>Scan the QR code on the TV to join.</p>'; else if (typeof Peer === 'undefined' || !window.RTCPeerConnection) app.innerHTML = '<h1>2026 - The Game</h1><p>This browser cannot join. Try Chrome or Safari.</p>'; else connect();

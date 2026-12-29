@@ -1,11 +1,11 @@
-# THE 2026 GAMES
+# 2026 - The Game
 
 A New Year's Eve gameshow in English, with Danish translations of the questions and answers, for 2 or 3 teams, run by one host from a laptop. No installation, no accounts, works offline.
 
 ## Start
 
 1. Download the repository and open `index.html` in Chrome or Edge.
-2. Type the team names. The teams are blue, green and red. Click a dot to swap colours. A team without a name is called Team Blue, Team Green or Team Red. In the top 10's a wheel draws which team starts which list. After a right answer a bar climbs from number 10 to its place. In the other rounds you choose who starts, but not the team that started the last one. In the quiz all teams answer at once, so nobody starts.
+2. The start page shows the title. **Add a song** keeps a sound file in this browser and plays it until you click **Next**. Then draw the teams: **Draw a name** takes one ball, **Draw all** takes the rest. **Edit names** changes who plays (the first list is `PLAYERS` in `js/data.js`). After the draw, name the teams. The teams are blue, green and red. Click a dot to swap colours. A team without a name is called Team Blue, Team Green or Team Red. In the top 10's a wheel draws which team starts which list. After a right answer a bar climbs from number 10 to its place. In the other rounds you choose who starts, but not the team that started the last one. In the quiz all teams answer at once, so nobody starts.
 3. Click **Host screen**. Drag that window to the laptop screen and keep the game on the TV. Set the TV to *extend* the desktop, not mirror it.
 4. Press `F` for full screen in the game window.
 

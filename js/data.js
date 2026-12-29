@@ -1,7 +1,9 @@
-/* THE 2026 GAMES: all questions, answers and sources.
+/* 2026 - The Game: all questions, answers and sources.
    Questions and answers are pairs: [English, Danish]. Top 10 lists are English only. Names and all other text are plain English strings.
    Facts were checked against the listed sources on 28 and 29 December 2026. */
 /* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
+/* The players in the team draw. Can also be changed on the draw page itself (Edit names). */
+const PLAYERS = ['Lisa', 'Bøgh', 'Dani', 'Rodriquez', 'Rame', 'Barup', 'Trine', 'Gavl', 'Smutte'];
 const CATS = {
   ten:   { name: "2026's TOP 10's", how: 'Give one answer at a time. Three mistakes and you are out.',
     rules: ['Spin the wheel: it draws which team starts which list.', 'Pick a list. Give one answer at a time.',
