@@ -84,11 +84,27 @@ function climb(i) {
 const turnWheel = a => document.getElementById('wheel')?.setAttribute('transform', `rotate(${a})`);
 function countUp() { const e = document.getElementById('price'); if (!e || calm) return; const n = +e.dataset.n, c = e.dataset.c, t0 = performance.now(), g = document.querySelector('.guesses'); g?.classList.add('wait'); (function f(t) { const k = Math.min(1, (t - t0) / 2600), v = n * (1 - (1 - k) ** 4); if (!e.isConnected) return; e.textContent = money(k < 1 ? Math.round(v) : n, c); if (k < 1) requestAnimationFrame(f); else g?.classList.remove('wait'); })(t0); }
 function confetti() {
-  if (calm) return; const c = document.getElementById('confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; const big = S.phase === 'final', cols = [...teams().map(t => t.color), '#fff'], n = big ? 260 : 90;
+  if (calm) return; const c = document.getElementById('confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; c.style.display = 'block'; const big = S.phase === 'final', cols = [...teams().map(t => t.color), '#fff', '#f7cf6d', '#f7cf6d'], n = big ? 260 : 90;
   const p = Array.from({ length: n }, (_, i) => { const l = i % 2, a = (l ? -2.2 : -.94) + (Math.random() - .5) * .7, v = 11 + Math.random() * 17; return { x: l ? c.width : 0, y: c.height * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, w: 7 + Math.random() * 11, c: cols[i % cols.length], d: big ? Math.random() * 160 : 0 }; });
   let f = 0; const run = ++confetti.run, ph = S.phase; (function go() { if (run !== confetti.run) return; if (S.phase !== ph) { c.style.display = 'none'; return; } x.clearRect(0, 0, c.width, c.height); let live = false; for (const o of p) { if (f < o.d) { live = true; continue; } o.vy += .32; o.vx *= .99; o.x += o.vx; o.y += o.vy; o.r += .13; if (o.y < c.height + 30) live = true; x.save(); x.translate(o.x, o.y); x.rotate(o.r); x.scale(1, Math.cos(o.r * 2)); x.fillStyle = o.c; x.fillRect(-o.w / 2, -o.w / 4, o.w, o.w / 2); x.restore(); } f++; live && f < 700 ? requestAnimationFrame(go) : c.style.display = 'none'; })();
 }
 confetti.run = 0;
+/* The sky behind the game: gold dust everywhere, and fireworks on the start page, the menu and the winner screen */
+function sky() {
+  const c = document.body.insertBefore(document.createElement('canvas'), app), x = c.getContext('2d'); c.id = 'sky'; c.setAttribute('aria-hidden', 'true');
+  let W, H, last = 0, next = 0, rockets = [], sparks = []; const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; c.style.width = W + 'px'; c.style.height = H + 'px'; }; size();
+  const R = Math.random, dust = Array.from({ length: 70 }, () => ({ x: R(), y: R(), r: .6 + R() * 1.7, v: .006 + R() * .014, p: R() * 6 })), cols = ['#f7cf6d', '#fff3cf', '#ffffff', '#ffb27a'];
+  const draw = (t, dt) => {
+    x.clearRect(0, 0, W, H); const quiet = !['title', 'menu', 'final'].includes(S.phase), u = H / 768; x.fillStyle = '#fbe3a4';
+    for (const d of dust) { d.y += d.v * dt; if (d.y > 1.02) { d.y = -.02; d.x = R(); } x.globalAlpha = (quiet ? .28 : .6) * (.55 + .45 * Math.sin(t * 1.6 + d.p)); x.beginPath(); x.arc((d.x + Math.sin(t * .3 + d.p) * .008) * W, d.y * H, d.r * u, 0, 7); x.fill(); }
+    if (!quiet && t > next) { next = t + (S.phase === 'menu' ? 1.8 : .9) + R() * 1.1; rockets.push({ x: W * (.06 + R() * .88), y: H, to: H * (.1 + R() * .32), c: cols[Math.floor(R() * 4)] }); }
+    rockets = rockets.filter(r => { r.y -= H * .75 * dt; x.globalAlpha = .8; x.fillStyle = r.c; x.fillRect(r.x, r.y, 2 * u, 14 * u); if (r.y > r.to) return true; const n = 110 + Math.floor(R() * 50), p = (190 + R() * 170) * u; for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = p * (.12 + .88 * Math.sqrt(R())); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: i % 5 ? r.c : '#fff' }); } return false; });
+    sparks = sparks.filter(s => { s.l -= dt * (.42 + (s.k ??= R() * .3)); if (s.l <= 0) return false; const f = 1 - 1.5 * dt; s.vx *= f; s.vy = s.vy * f + 55 * u * dt; const px = s.x, py = s.y; s.x += s.vx * dt; s.y += s.vy * dt; x.globalAlpha = s.l * (quiet ? .3 : .9); x.strokeStyle = s.c; x.lineWidth = 3 * u; x.lineCap = 'round'; x.beginPath(); x.moveTo(px - s.vx * .07, py - s.vy * .07); x.lineTo(s.x, s.y); x.stroke(); return true; }); x.globalAlpha = 1;
+  };
+  addEventListener('resize', () => { size(); if (calm) draw(0, 0); }); if (calm) { next = Infinity; draw(0, 0); return; }
+  requestAnimationFrame(function f(ms) { requestAnimationFrame(f); if (ms - last < 30) return; const dt = Math.min(.06, (ms - last) / 1000); last = ms; draw(ms / 1000, dt); });
+}
+if (!IS_HOST) sky();
 if (IS_HOST) { document.title = 'Host screen'; render(); hostOut({ g: 1, k: 'hello' }); }
 else { load(); render(); openDb().then(render); if (PH.code) startPhones(); }
 addEventListener('hashchange', () => location.reload());
