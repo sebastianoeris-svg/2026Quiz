@@ -124,8 +124,10 @@ function musicV() {
   <div class="row">${X.shown ? '' : B(T.reveal, 'mShow', [], 'go')}${B('Sounds', 'mBack', [], X.shown ? 'go' : 'quiet')}</div></main>`;
 }
 
+/* Always in sight in the menu and the quiz, and white until every team has a phone */
+const phoneBtn = () => { const n = teams().filter((_, i) => phoneOn(i)).length; return B(n < S.n ? `Add phones (${n}/${S.n})` : `Phones ${n}/${S.n}`, 'showPhones', [], n < S.n ? 'go' : ''); };
 const topBar = () => S.phase === 'setup' || S.phase === 'media' ? '' : `<header class="top"><div>${S.cat ? `${esc(CATS[S.cat].name)}` : ''}</div>
-  <div class="tools">${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'play' ? B('Scores', 'ui:scores') : ''}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
+  <div class="tools">${S.cat === 'quiz' || S.phase === 'menu' ? phoneBtn() : ''}${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'play' ? B('Scores', 'ui:scores') : ''}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
 const scoreBar = () => !(S.phase === 'menu' || S.phase === 'results' || (S.phase === 'final' && S.finalStep >= S.n)) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
 
 function overlay() {

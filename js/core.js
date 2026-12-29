@@ -81,6 +81,7 @@ const A = {
   menu() { ui.phones = false; ui.spin = null; stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
   open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open');
     if (c === 'quiz' && !allPhones()) { ui.phones = 'quiz'; startPhones(); } },   // ask the missing teams to join
+  showPhones() { ui.more = false; ui.scores = false; ui.phones = true; startPhones(); },
   begin() { ui.phones = false; S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat !== 'quiz' && S.cat !== 'ten') S.last = S.turn; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); sfx('open'); },
   endRound() { stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
   final() { S.phase = 'final'; S.cat = null; S.finalStep = 0; S.timer.shown = false; sfx('drum'); }, finalNext() { S.finalStep++; sfx(S.finalStep >= S.n ? 'win' : 'open'); if (S.finalStep >= S.n) fx.confetti = true; },
@@ -139,7 +140,7 @@ const A = {
 const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 1 }] : [{ k: 'a', t: 'Song', n: 1 }, ...(m.b ? [{ k: 'b', t: 'Artist', n: 1 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: 'Song 2', n: 1 }, ...(m.b2 ? [{ k: 'd', t: 'Artist 2', n: 1 }] : [])] : [])];
 
 const SILENT = new Set(['name', 'guess', 'slotSet', 'qDraft']);            // typing: no redraw
-const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'undo']);
+const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'showPhones', 'undo']);
 A.undo = () => { const h = history_.pop(); if (h) { ui.spin = null; stopMusic(); S = JSON.parse(h); } };
 
 /* ---- link between the TV window and the host window ---- */

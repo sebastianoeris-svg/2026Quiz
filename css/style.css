@@ -32,7 +32,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;min-height:0;p
 .turn{font-size:1.5rem}.msg{min-height:1.5em;font-size:1.4rem}
 
 .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 6vw 0;font-size:1.1rem;font-weight:550}
-.tools{display:flex;gap:.2rem;margin-right:-.8rem}.tools button{background:none;padding:.3rem .8rem;color:var(--soft);font-weight:450}.tools button:hover{color:var(--ink)}
+.tools{display:flex;gap:.2rem;margin-right:-.8rem}.tools button{background:none;padding:.3rem .8rem;color:var(--soft);font-weight:450}.tools button:hover{color:var(--ink)}.tools .go,.tools .go:hover{background:var(--ink);color:var(--bg);font-weight:600;margin-right:.6rem}
 .clock{font-size:2rem!important;font-weight:650!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}.clock.off{opacity:.5}.clock.hot{background:var(--ink)!important;color:var(--bg)!important}
 
 .scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;padding:0 6vw}.scores.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
