@@ -29,7 +29,7 @@ const V = {
     <div class="row">${B(['Final score', 'Endelig stilling'], all ? 'final' : 'ui:askFinal', [], all ? 'go' : 'quiet')}</div></main>`; },
 
   intro: () => { const c = CATS[S.cat]; return `<main class="intro"><h1 class="logo">${esc(c.name)}</h1><p class="lead">${L(c.how)}</p>
-    <div class="row">${teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]">${tn(i)}</button>`).join('')}</div><div class="row">${B(['Start', 'Start'], 'begin', [], 'go big')}</div></main>`; },
+    <div class="row">${teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]" ${S.last === i ? 'disabled' : ''}>${tn(i)}</button>`).join('')}</div><div class="row">${B(['Start', 'Start'], 'begin', [], 'go big')}</div></main>`; },
 
   play: () => ({ ten: tenV, quiz: quizV, price: priceV, music: musicV })[S.cat](),
 

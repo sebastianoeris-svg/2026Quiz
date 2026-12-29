@@ -8,7 +8,7 @@ const L = (x, da) => { if (da !== undefined) x = [x, da]; return Array.isArray(x
 const plain = x => Array.isArray(x) && x[0] !== x[1] ? `${x[0]} (${x[1]})` : Array.isArray(x) ? x[0] : x;
 
 const fresh = () => ({
-  phase: 'setup', n: 3, turn: 0, cat: null, paused: false,
+  phase: 'setup', n: 3, turn: 0, last: null, turnOf: {}, cat: null, paused: false,
   teams: [0, 1, 2].map(i => ({ name: '', color: COLORS[i], score: 0 })),
   played: {}, gain: {}, given: {}, timer: { left: 30, on: false, shown: false }, finalStep: 0, mute: false,
   ten: { board: null, done: {}, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null },
@@ -47,11 +47,11 @@ const money = (n, cur) => cur + Number(n).toLocaleString('en-US');
 const A = {
   /* show */
   setN(n) { S.n = n; S.turn = Math.min(S.turn, n - 1); }, color(i, c) { const o = S.teams.findIndex((t, k) => k !== i && t.color === c); if (o >= 0) S.teams[o].color = S.teams[i].color; S.teams[i].color = c; },
-  name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { S.turn = i; },
+  name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { if (S.phase !== 'intro' || i !== S.last) S.turn = i; },   // last: the team that started the previous category or list
   startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { S.phase = 'setup'; }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
-  menu() { stopMusic(); S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
-  open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; sfx('open'); },
-  begin() { S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; } if (S.cat === 'quiz' && !S.quiz.q) { S.quiz.team = S.turn; S.quiz.q = newQ(); } sfx('open'); },
+  menu() { stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
+  open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null) S.turn = nextTeam(S.last); sfx('open'); },
+  begin() { S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; S.last = S.turn; S.ten.first = true; } if (S.cat === 'quiz' && !S.quiz.q) { S.quiz.team = S.turn; S.quiz.q = newQ(); } sfx('open'); },
   endRound() { stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
   final() { S.phase = 'final'; S.cat = null; S.finalStep = 0; S.timer.shown = false; sfx('drum'); }, finalNext() { S.finalStep++; sfx(S.finalStep >= S.n ? 'win' : 'open'); if (S.finalStep >= S.n) fx.confetti = true; },
   adjust(i, n) { S.teams[i].score += n; if (S.cat) (S.gain[S.cat] ??= [0, 0, 0])[i] += n; fx.score = i; },
@@ -60,7 +60,7 @@ const A = {
   timer(s) { S.timer = { left: s, on: true, shown: true }; }, timerToggle() { S.timer.on = !S.timer.on; }, timerOff() { S.timer.on = false; S.timer.shown = false; },
 
   /* Tenable */
-  tenPick(id) { S.ten = { board: id, done: S.ten.done, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null }; sfx('open'); },
+  tenPick(id) { if (!S.ten.first && S.turn === S.last) S.turn = nextTeam(S.last); S.last = S.turn; S.ten = { board: id, done: S.ten.done, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null }; sfx('open'); },
   tenSay(text) {
     const T = S.ten, b = board(); if (T.over || !text.trim()) return; const i = findAnswer(b.items, text);
     if (i >= 0 && T.found.some(f => f.i === i)) { T.msg = { k: 'dup', text }; sfx('tick'); return; }
@@ -70,7 +70,7 @@ const A = {
   tenMiss(text = '') { const T = S.ten; if (T.over) return; T.lives[S.turn]--; T.msg = { k: 'no', text }; sfx('wrong'); const n = nextTeam(S.turn, j => T.lives[j] > 0); if (n === null) A.tenEnd(); else S.turn = n; },
   tenEnd() { const T = S.ten; T.over = true; T.done[T.board] = true; const c = teams().map((_, i) => T.found.filter(f => f.team === i).length), m = Math.max(...c); if (m > 0) c.forEach((n, i) => n === m && pts(i, 200)); T.bonus = m > 0 ? c.flatMap((n, i) => n === m ? [i] : []) : []; if (T.found.length >= 10) fx.confetti = true; },
   tenShow(all) { const T = S.ten, left = board().items.map((_, i) => i).filter(i => !T.shown.includes(i) && !T.found.some(f => f.i === i)); if (all) T.shown.push(...left); else if (left.length) { T.shown.push(left.at(-1)); fx.slot = left.at(-1); } sfx('open'); },
-  tenBack() { S.ten.board = null; },
+  tenBack() { S.ten.board = null; S.turn = nextTeam(S.last); },
 
   /* Quiz */
   qPick(i) { const q = S.quiz.q; if (q.done || q.out.includes(i)) return; q.pick = q.pick === i ? null : i; sfx('tick'); },

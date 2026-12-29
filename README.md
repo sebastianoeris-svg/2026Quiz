@@ -5,7 +5,7 @@ A bilingual (English + Danish) New Year's Eve gameshow for 2 or 3 teams, run by 
 ## Start
 
 1. Download the repository and open `index.html` in Chrome or Edge.
-2. Type the team names. Click a dot to change a team's colour. You choose who starts before each round.
+2. Type the team names. Click a dot to change a team's colour. You choose who starts before each round. The team that started the last category or top 10 list cannot start the next one.
 3. Click **Host screen**. Drag that window to the laptop screen and keep the game on the TV. Set the TV to *extend* the desktop, not mirror it.
 4. Press `F` for full screen in the game window.
 
@@ -30,7 +30,7 @@ Photos: add your own photo or short video on the same page, or click an empty **
 | Category | Play | Time |
 |---|---|---|
 | 2026's TOP 10's | 2 or 3 of 4 lists | 10 min |
-| THE 2026 QUIZ | 13 questions | 13 min |
+| THE 2026 QUIZ | 11 questions | 11 min |
 | PRICE IS RIGHT | 5 of 9 objects | 10 min |
 | MUSIC LAB | 5 or 6 sounds | 10 min |
 
