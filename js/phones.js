@@ -41,7 +41,7 @@ function fromPhone(c, m) {
 }
 /* What one team may see. The right answer is only included after the reveal. */
 function phoneView(i) {
-  const o = { k: 'view', teams: teams().map((t, k) => ({ n: t.name.trim() || `Team ${k + 1}`, c: t.color, s: t.score })), me: i, screen: { t: 'wait' } };
+  const o = { k: 'view', teams: teams().map((t, k) => ({ n: teamName(k), c: t.color, s: t.score })), me: i, screen: { t: 'wait' } };
   if (i === null) return o;
   if (S.paused) return o;
   if (S.phase === 'play' && S.cat === 'quiz') {

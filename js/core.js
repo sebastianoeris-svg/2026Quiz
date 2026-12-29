@@ -1,6 +1,8 @@
 /* Engine: state, actions, scoring, undo, storage, host-window link. */
 const IS_HOST = location.hash === '#host';
-const COLORS = ['#ff7a66', '#7db1ff', '#f4cf6b', '#7fd8a8', '#c6a5ff', '#ff9fcb'];
+const COLORS = ['#1f6dff', '#0b7d3e', '#e3262e'], COLOR_NAMES = ['Blue', 'Green', 'Red'];
+/* A team without a typed name is called after its colour */
+const teamName = i => S.teams[i].name.trim() || `Team ${COLOR_NAMES[COLORS.indexOf(S.teams[i].color)] || i + 1}`;
 const KEY = 'games2026.v1';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Bilingual text: L(['English','Dansk']) gives "English (Dansk)". A plain string stays as it is: names and all interface text. */
@@ -167,7 +169,7 @@ if (bc) bc.onmessage = e => { if (!(IS_HOST && window.opener)) onMsg(e.data, nul
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 80); };
 addEventListener('pagehide', () => { if (!IS_HOST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } });
 /* If the questions have changed since the last visit, the quiz starts from question 1 */
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams && o.unit !== 1) { S = { ...fresh(), n: o.n || 3, slots: o.slots || S.slots, teams: o.teams.map(t => ({ ...t, score: 0 })) }; } else if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.set !== SET) { S.set = SET; S.quiz = fresh().quiz; if (S.cat === 'quiz') { S.cat = null; S.phase = 'menu'; } } S.ten.draw ??= {}; if (S.ten.board && !board()) { S.ten = fresh().ten; if (S.cat === 'ten') { S.cat = null; S.phase = 'menu'; } } if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } } catch { } }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams && o.unit !== 1) { S = { ...fresh(), n: o.n || 3, slots: o.slots || S.slots, teams: o.teams.map(t => ({ ...t, score: 0 })) }; } else if (o?.teams) { S = { ...fresh(), ...o, paused: false }; if (S.set !== SET) { S.set = SET; S.quiz = fresh().quiz; if (S.cat === 'quiz') { S.cat = null; S.phase = 'menu'; } } S.ten.draw ??= {}; if (S.ten.board && !board()) { S.ten = fresh().ten; if (S.cat === 'ten') { S.cat = null; S.phase = 'menu'; } } if (S.cat && !CATS[S.cat]) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } if (S.teams.some(t => !COLORS.includes(t.color))) S.teams.forEach((t, i) => { t.color = COLORS[i]; }); } catch { } }
 
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;

@@ -5,7 +5,7 @@ const T = {
 };
 const B = (label, a, args = [], cls = '', dis = false) => `<button class="${cls}" data-a="${a}" data-v='${esc(JSON.stringify(args))}' ${dis ? 'disabled' : ''}>${typeof label === 'string' && label.startsWith('<') ? label : L(label)}</button>`;
 const ink = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 > 140 ? '#120d10' : '#fff'; };
-const tn = i => S.teams[i].name.trim() ? esc(S.teams[i].name.trim()) : L(`Team ${i + 1}`);
+const tn = i => esc(teamName(i));
 const tc = i => `--t:${S.teams[i].color};--ti:${ink(S.teams[i].color)}`;
 const chip = i => `<b class="chip" style="${tc(i)}">${tn(i)}</b>`;
 const srcs = d => d.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ');
@@ -21,7 +21,7 @@ const turnLine = (verb = 'Your turn!') => `<p class="turn">${chip(S.turn)} ${L(v
 
 const V = {
   setup: () => `<main class="setup"><h1 class="logo">THE 2026 GAMES</h1>
-    <div class="teams">${teams().map((t, i) => { const free = COLORS.filter(c => !teams().some(x => x.color === c)), next = free.find(c => COLORS.indexOf(c) > COLORS.indexOf(t.color)) || free[0]; return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="Team ${i + 1}" aria-label="Team name"></div>`; }).join('')}</div>
+    <div class="teams">${teams().map((t, i) => { const next = COLORS[(COLORS.indexOf(t.color) + 1) % COLORS.length]; return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="${teamName(i)}" aria-label="Team name"></div>`; }).join('')}</div>
     <div class="row">${B('Start', 'startShow', [], 'go big')}${S.n === 3 ? B('2 teams', 'setN', [2], 'quiet') : B('3 teams', 'setN', [3], 'quiet')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
 
   menu: () => { const all = Object.keys(CATS).every(c => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">THE 2026 GAMES</h1>
@@ -58,7 +58,7 @@ const slotV = m => { const f = (k, l, ph = '') => `<label>${L(l)}<input id="${m.
 const SLICES = 6;
 function wheel(pool) {
   const P = a => `${(200 * Math.sin(a)).toFixed(1)} ${(-200 * Math.cos(a)).toFixed(1)}`, w = 2 * Math.PI / SLICES;
-  return `<div class="wheel"><svg viewBox="-204 -204 408 408" aria-hidden="true"><g id="wheel">${Array.from({ length: SLICES }, (_, k) => { const i = pool[k % pool.length], n = S.teams[i].name.trim() || `Team ${i + 1}`; return `<path d="M0 0L${P(k * w)}A200 200 0 0 1 ${P((k + 1) * w)}Z" style="fill:${S.teams[i].color}"/><text transform="rotate(${(k + .5) * 360 / SLICES - 90})" x="186" text-anchor="end" dominant-baseline="central" style="fill:${ink(S.teams[i].color)};font-size:${Math.min(24, 240 / n.length).toFixed(1)}px">${esc(n)}</text>`; }).join('')}</g><circle r="26"/></svg></div>`;
+  return `<div class="wheel"><svg viewBox="-204 -204 408 408" aria-hidden="true"><g id="wheel">${Array.from({ length: SLICES }, (_, k) => { const i = pool[k % pool.length], n = teamName(i); return `<path d="M0 0L${P(k * w)}A200 200 0 0 1 ${P((k + 1) * w)}Z" style="fill:${S.teams[i].color}"/><text transform="rotate(${(k + .5) * 360 / SLICES - 90})" x="186" text-anchor="end" dominant-baseline="central" style="fill:${ink(S.teams[i].color)};font-size:${Math.min(24, 240 / n.length).toFixed(1)}px">${esc(n)}</text>`; }).join('')}</g><circle r="26"/></svg></div>`;
 }
 function drawV() {
   const X = S.ten, sp = ui.spin, run = sp && !sp.done, id = run ? sp.ids[0] : nextDraw(), now = TENABLE.find(b => b.id === id);
