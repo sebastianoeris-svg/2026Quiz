@@ -3,7 +3,7 @@
    Facts were checked against the listed sources on 28 December 2026. */
 /* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
 const CATS = {
-  ten:   { name: 'TENABLE 2026',      da: 'Top 10-quiz',                      how: ['Give one answer at a time. Three mistakes and you are out.', 'Giv ét svar ad gangen. Tre fejl, og I er ude.'],
+  ten:   { name: "2026's TOP 10's",   da: "Årets top 10'er",                  how: ['Give one answer at a time. Three mistakes and you are out.', 'Giv ét svar ad gangen. Tre fejl, og I er ude.'],
     rules: [['Pick a list. Give one answer at a time.', 'Vælg en liste. Giv ét svar ad gangen.'],
             ['Correct: 100 points and you go again. Wrong: you lose a life and the next team takes over.', 'Rigtigt: 100 point, og I fortsætter. Forkert: I mister et liv, og næste hold tager over.'],
             ['Each team has 3 lives. Most answers found: 200 bonus points.', 'Hvert hold har 3 liv. Flest fundne svar: 200 bonuspoint.']] },
@@ -30,12 +30,36 @@ const SRC = {
   jagran: ['Daily Jagran', 'https://www.thedailyjagran.com/entertainment/news/highest-grossing-international-movies-of-2026-spiderman-brand-new-day-to-the-odyssey-films-that-ruled-the-worldwide-box-office-10341415'],
   screenrant: ['Screen Rant', 'https://screenrant.com/domestic-box-office-chart-report-dune-part-three-avengers-doomsday-jumanji-open-world/'],
   spotify: ['Spotify Newsroom', 'https://newsroom.spotify.com/2026-12-02/2026-wrapped-top-artists-songs-albums-podcasts-audiobooks/'],
-  tv2wrapped: ['TV 2', 'https://nyheder.tv2.dk/samfund/2026-12-03-spotify-wrapped-er-kommet-her-er-danmarks-top-10'],
-  soundvenue: ['Soundvenue', 'https://soundvenue.com/musik/2026/12/spotify-wrapped-er-ude-nu-dansk-musik-dominerer-707517'],
 };
 
 /* a: accepted answer; x: other spellings that also count */
 const TENABLE = [
+  { id: 'artists', q: ["Name Spotify's 10 most-streamed artists in the world in 2026", 'Nævn de 10 mest streamede kunstnere i verden på Spotify i 2026'],
+    note: ['Spotify Wrapped 2026, global list', 'Spotify Wrapped 2026, den globale liste'],
+    items: [
+      { a: 'Bad Bunny' }, { a: 'Drake' }, { a: 'Taylor Swift', x: ['taylor'] }, { a: 'The Weeknd', x: ['weeknd', 'the weekend', 'weekend'] }, { a: 'BTS' },
+      { a: 'Justin Bieber', x: ['bieber'] }, { a: 'Bruno Mars' }, { a: 'Ariana Grande', x: ['ariana'] }, { a: 'Arijit Singh', x: ['arijit'] }, { a: 'Michael Jackson' },
+    ], src: [SRC.spotify, ['Variety', 'https://variety.com/2026/music/news/spotify-wrapped-2026-bad-bunny-global-top-artist-fifth-time-1236962808/']],
+    host: 'Bad Bunny was number 1 for a record fifth time, with more than 19.5 billion streams.' },
+  { id: 'songs', q: ["Name Spotify's 10 most-streamed songs in the world in 2026", 'Nævn de 10 mest streamede sange i verden på Spotify i 2026'],
+    note: ['Spotify Wrapped 2026, global list', 'Spotify Wrapped 2026, den globale liste'],
+    items: [
+      { a: 'End of Beginning', x: ['djo'], d: 'Djo' }, { a: 'Babydoll', x: ['baby doll', 'dominic fike'], d: 'Dominic Fike' },
+      { a: 'back to friends', x: ['sombr'], d: 'sombr' }, { a: 'Beauty And A Beat', x: ['beauty and the beat'], d: 'Justin Bieber, Nicki Minaj' },
+      { a: 'SWIM', d: 'BTS' }, { a: 'Man I Need', x: ['the man i need', 'olivia dean'], d: 'Olivia Dean' },
+      { a: 'The Fate of Ophelia', x: ['ophelia'], d: 'Taylor Swift' }, { a: 'DtMF', x: ['debi tirar mas fotos'], d: 'Bad Bunny' },
+      { a: 'Billie Jean', d: 'Michael Jackson' }, { a: 'Iris', x: ['goo goo dolls', 'the goo goo dolls'], d: 'Goo Goo Dolls' },
+    ], src: [SRC.spotify, ['Good Morning America', 'https://www.goodmorningamerica.com/culture/story/spotify-wrapped-2026-top-artists-songs-138579516'], ['Consequence', 'https://consequence.net/2026/12/spotify-wrapped-2026-how-to-view/']],
+    host: 'Several of these songs are old: Billie Jean is from 1982 and Iris is from 1998. End of Beginning, Billie Jean, Man I Need and Beauty And A Beat are also suggested in Music Lab, so play that category first or use other songs there.' },
+  { id: 'smallest', q: ['Name the 10 smallest nations by population at the 2026 World Cup', 'Nævn de 10 mindste lande målt på indbyggertal ved VM i fodbold 2026'],
+    note: ['Number 1 is the smallest', 'Nummer 1 er det mindste'],
+    items: [
+      { a: 'Curaçao', x: ['curacao'], d: '158,000' }, { a: 'Cape Verde', x: ['kap verde', 'cabo verde'], d: '491,000' },
+      { a: 'Qatar', d: '3.37M' }, { a: 'Bosnia & Herzegovina', x: ['bosnien', 'bosnia', 'bosnien hercegovina', 'bosnien og hercegovina', 'bosnia and herzegovina'], d: '3.40M' },
+      { a: 'Uruguay', d: '3.48M' }, { a: 'Croatia', x: ['kroatien'], d: '3.87M' }, { a: 'Panama', d: '4.06M' },
+      { a: 'New Zealand', d: '5.37M' }, { a: 'Scotland', x: ['skotland'], d: '5.55M' }, { a: 'Norway', x: ['norge'], d: '5.65M' },
+    ], src: [['Wikipedia: population by country, latest national figures', 'https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population'], ['Scotland, mid-2025', 'https://www.nrscotland.gov.uk/publications/mid-2025-population-estimates/'], ['All 48 teams', 'https://blog.wego.com/full-fifa-world-cup-48-teams-list/']],
+    host: 'Number 11 is Paraguay (6.1 million). Qatar and Bosnia are very close, and Yahoo Sports puts Bosnia just below Qatar. The ten countries are the same either way. Denmark did not qualify.' },
   { id: 'films', q: ['Name the 10 films of 2026 that made the most money worldwide', 'Nævn de 10 film fra 2026, der har tjent mest i hele verden'],
     note: ['Worldwide box office, late December 2026', 'Billetindtægter i hele verden, slutningen af december 2026'],
     items: [
@@ -51,47 +75,6 @@ const TENABLE = [
       { a: 'The Hunger Games: Sunrise on the Reaping', x: ['hunger games', 'the hunger games', 'sunrise on the reaping'], d: '$596M' },
     ], src: [SRC.numbers, SRC.jagran, SRC.screenrant],
     host: 'Pegasus 3 is a Chinese film and very hard: feel free to give a hint. Totals still move a little, the order does not. Avengers and Dune 3 were still in cinemas; Dune 3 was at about $349M, so it is not on the list.' },
-  { id: 'artists', q: ["Name Spotify's 10 most-streamed artists in the world in 2026", 'Nævn de 10 mest streamede kunstnere i verden på Spotify i 2026'],
-    note: ['Spotify Wrapped 2026, global list', 'Spotify Wrapped 2026, den globale liste'],
-    items: [
-      { a: 'Bad Bunny' }, { a: 'Drake' }, { a: 'Taylor Swift', x: ['taylor'] }, { a: 'The Weeknd', x: ['weeknd', 'the weekend', 'weekend'] }, { a: 'BTS' },
-      { a: 'Justin Bieber', x: ['bieber'] }, { a: 'Bruno Mars' }, { a: 'Ariana Grande', x: ['ariana'] }, { a: 'Arijit Singh', x: ['arijit'] }, { a: 'Michael Jackson' },
-    ], src: [SRC.spotify, ['Variety', 'https://variety.com/2026/music/news/spotify-wrapped-2026-bad-bunny-global-top-artist-fifth-time-1236962808/']],
-    host: 'Bad Bunny was number 1 for a record fifth time, with more than 19.5 billion streams.' },
-  { id: 'dkartists', q: ["Name Denmark's 10 most-streamed artists on Spotify in 2026", 'Nævn de 10 mest streamede kunstnere i Danmark på Spotify i 2026'],
-    note: ['Spotify Wrapped 2026, Denmark. Two are not Danish!', 'Spotify Wrapped 2026, Danmark. To er ikke danske!'],
-    items: [
-      { a: 'Gilli' }, { a: 'Annika' }, { a: 'Lamin' }, { a: 'Kesi' }, { a: 'Artigeardit', x: ['arti', 'artige ardit', 'ardit'] },
-      { a: 'Drake' }, { a: 'D1MA', x: ['dima'] }, { a: 'Mille' }, { a: 'Benny Jamz', x: ['benny', 'benny jams'] }, { a: 'Justin Bieber', x: ['bieber'] },
-    ], src: [SRC.tv2wrapped, SRC.soundvenue],
-    host: 'Gilli was number 1 for the eighth year in a row. Good for a team with many Danes; let the UK guest pick another list.' },
-  { id: 'worldcup', pool: true, q: ['Name 10 countries that played in the 2026 FIFA World Cup', 'Nævn 10 lande, der spillede med ved VM i fodbold 2026'],
-    note: ['48 countries took part. Denmark was not one of them.', '48 lande var med. Danmark var ikke et af dem.'],
-    items: [
-      ['Mexico'], ['South Africa', 'sydafrika'], ['South Korea', 'sydkorea', 'korea'], ['Czechia', 'tjekkiet', 'czech republic'],
-      ['Canada'], ['Bosnia & Herzegovina', 'bosnien', 'bosnia', 'bosnien hercegovina', 'bosnien og hercegovina', 'bosnia and herzegovina'], ['Qatar'], ['Switzerland', 'schweiz'],
-      ['Brazil', 'brasilien'], ['Morocco', 'marokko'], ['Haiti'], ['Scotland', 'skotland'],
-      ['United States', 'usa', 'us', 'america', 'amerika'], ['Paraguay'], ['Australia', 'australien'], ['Türkiye', 'tyrkiet', 'turkey'],
-      ['Germany', 'tyskland'], ['Curaçao', 'curacao'], ['Ivory Coast', 'elfenbenskysten', "cote d'ivoire"], ['Ecuador'],
-      ['Netherlands', 'holland', 'nederlandene', 'the netherlands'], ['Japan'], ['Sweden', 'sverige'], ['Tunisia', 'tunesien'],
-      ['Belgium', 'belgien'], ['Egypt', 'egypten'], ['Iran'], ['New Zealand'],
-      ['Spain', 'spanien'], ['Cape Verde', 'kap verde', 'cabo verde'], ['Saudi Arabia', 'saudi arabien'], ['Uruguay'],
-      ['France', 'frankrig'], ['Senegal'], ['Iraq', 'irak'], ['Norway', 'norge'],
-      ['Argentina'], ['Algeria', 'algeriet'], ['Austria', 'østrig'], ['Jordan'],
-      ['Portugal'], ['DR Congo', 'congo', 'dr kongo'], ['Uzbekistan', 'usbekistan'], ['Colombia'],
-      ['England'], ['Croatia', 'kroatien'], ['Ghana'], ['Panama'],
-    ].map(([a, ...x]) => ({ a, x })),
-    src: [['Wego: all 48 teams', 'https://blog.wego.com/full-fifa-world-cup-48-teams-list/'], ['UEFA', 'https://www.uefa.com/european-qualifiers/news/029f-1f318027c4dd-8e9bab478b48-1000--world-cup-2026-which-european-teams-have-qualified/'], ['Group L', 'https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_L']],
-    host: 'Any 10 of the 48 fill the board. The easiest list, good as an opener. Italy did NOT qualify.' },
-  { id: 'olympics', q: ['Name the top 10 countries in the medal table of the 2026 Winter Olympics', 'Nævn de 10 bedste lande i medaljetabellen ved vinter-OL 2026'],
-    note: ['Milano Cortina. Most gold medals first.', 'Milano Cortina. Flest guldmedaljer først.'],
-    items: [
-      { a: 'Norway', x: ['norge'], d: '18' }, { a: 'United States', x: ['usa', 'us', 'america', 'amerika'], d: '12' },
-      { a: 'Netherlands', x: ['holland', 'nederlandene', 'the netherlands'], d: '10' }, { a: 'Italy', x: ['italien'], d: '10' },
-      { a: 'Germany', x: ['tyskland'], d: '8' }, { a: 'France', x: ['frankrig'], d: '8' }, { a: 'Sweden', x: ['sverige'], d: '8' },
-      { a: 'Switzerland', x: ['schweiz'], d: '6' }, { a: 'Austria', x: ['østrig'], d: '5' }, { a: 'Japan', d: '5' },
-    ], src: [['Sports Tak', 'https://thesportstak.com/olympics/story/final-2026-winter-olympics-medal-standings-a-complete-look-at-the-closing-table-3235961-2026-02-23'], ['NBC Olympics', 'https://www.nbcolympics.com/news/final-medal-count-2026-milan-cortina-winter-olympics-and-paralympics']],
-    host: 'The number is gold medals. Ties are split by silver. Canada was number 11, also with 5 gold.' },
 ];
 
 const F = {
