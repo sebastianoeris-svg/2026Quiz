@@ -62,7 +62,7 @@ function tenV() {
   return `<main class="tenv"><h1>${L(b.q)}</h1><ol class="board">${b.items.slice(0, 10).map((_, i) => cell(i)).join('')}</ol>
   <div class="answer ${X.over ? 'over' : ''}">${X.over ? `<p class="turn">${X.bonus?.length ? `${X.bonus.map(chip).join(' ')} ${L('Bonus +200')}` : L('Round over!')}</p><div class="row">${left ? B('Reveal one', 'tenShow', [], 'go') + B('Reveal all', 'tenShow', [true]) : ''}${B('Lists', 'tenBack', [], left ? 'quiet' : 'go')}${B(T.end, 'endRound')}</div>`
     : `${turnLine()}<form data-s="tenSay"><input id="tenIn" autocomplete="off" placeholder="Answer" aria-label="Answer"><button class="go">${L('Check')}</button></form><p class="msg ${m?.k || ''}" aria-live="polite">${!m ? '' : m.k === 'ok' ? `${L('Correct! +100')}` : m.k === 'dup' ? L('Already found') : `${m.text ? `“${esc(m.text)}” ` : ''}${L('Not on the list!')}`}</p><div class="row">${B(T.wrong, 'tenMiss', [], 'bad')}${B('End list', 'tenEnd', [], 'quiet')}</div>`}
-  <p class="lives">${teams().map((_, i) => `<span style="${tc(i)}">${tn(i)} ${[0, 1, 2].map(k => `<i class="${k < X.lives[i] ? 'on' : ''}"></i>`).join('')}</span>`).join('')}</p></div></main>`;
+  <p class="lives">${teams().map((_, i) => `<span style="${tc(i)}" data-a="ui:team" data-v="[${i}]">${tn(i)} ${[0, 1, 2].map(k => `<i class="${k < X.lives[i] ? 'on' : ''}"></i>`).join('')}</span>`).join('')}</p></div></main>`;
 }
 
 const LET = 'ABCDE';
@@ -74,13 +74,21 @@ const ansIn = (d, i, show) => { const q = S.quiz.q, v = q.ans[i];
 const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.o || d.ev || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +300' : 'Wrong'}</button>`; };
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
-  if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span></div>`).join('')}</div>`;
+  if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span>${q.done ? `<em>${teams().map((_, t) => q.ans[t] === i ? `<i style="${tc(t)}"></i>` : '').join('')}</em>` : ''}</div>`).join('')}</div>`;
   if (d.ev) { const s = shuffled(d); body = `<div class="order">${(q.done ? d.ev : s).map((e, n) => `<div><b>${LET[q.done ? s.findIndex(x => x.k === n) : n]}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</div>`).join('')}</div>`; }
   if (d.art) body = pic(d.id);
-  const cell = i => q.done ? `<span>${ansTxt(d, q.ans[i])}</span>${markBtn(d, i)}` : q.ans[i] !== null ? `<span class="ok">Answered</span>${phoneOn(i) ? '' : B('Change', 'qAns', [i, null], 'quiet')}` : phoneOn(i) ? '<span class="soft">Thinking...</span>' : ansIn(d, i);
+  const last = S.quiz.i + 1 >= QUIZ.length;
+  if (q.board) return `<main class="boardv"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p>${standings(S.given['q:' + d.id] || [0, 0, 0])}<div class="row">${B(last ? T.end : T.next, 'qNext', [], 'go')}</div></main>`;
+  /* Teams are only dots here, so the question gets the whole screen. Names and points come on the standings screen. */
+  const n = teams().filter((_, i) => q.ans[i] !== null).length, typing = teams().map((_, i) => i).filter(i => !phoneOn(i));
+  const cell = i => q.ans[i] !== null ? `<span>Answered</span>${B('Change', 'qAns', [i, null], 'quiet')}` : ansIn(d, i);
+  const said = q.done && !d.o ? `<div class="said">${teams().map((_, i) => `<div><span class="chip" style="${tc(i)}">${ansTxt(d, q.ans[i])}</span>${markBtn(d, i)}</div>`).join('')}</div>` : '';
+  const type = !q.done && ui.type && typing.length ? `<div class="tans">${typing.map(i => `<div style="${tc(i)}"><span class="n">${tn(i)}</span><div>${cell(i)}</div></div>`).join('')}</div>` : '';
   return `<main class="quizv ${d.art ? 'f-pic' : ''} ${q.done ? 'done' : ''}"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>${L(d.q)}</h1><div class="body">${body}${q.done && d.ans ? `<p class="fact">${L(d.ans)}</p>` : ''}</div>
-  <div class="tans">${teams().map((_, i) => `<div style="${tc(i)}"><span class="n">${tn(i)}</span><div>${cell(i)}</div></div>`).join('')}</div><div class="row">${q.done ? B(S.quiz.i + 1 < QUIZ.length ? T.next : T.end, 'qNext', [], 'go') : B(T.reveal, 'qShow', [], all ? 'go' : '')}</div></main>`;
+  ${said}${type}<div class="row">${q.done ? B(T.next, 'qNext', [], 'go') : `${B(T.reveal, 'qShow', [], all ? 'go' : '')}<span class="got">${teams().map((_, i) => `<i style="${tc(i)}" class="${q.ans[i] !== null ? 'on' : ''}"></i>`).join('')} ${n}/${S.n} answered</span>${typing.length ? B(ui.type ? 'Hide' : 'Type answers', 'ui:type', [], 'quiet') : ''}`}</div></main>`;
 }
+/* The ranking, best first. Click a team to correct its points. */
+const standings = gain => `<div class="stand">${teams().map((_, i) => i).sort((a, b) => S.teams[b].score - S.teams[a].score).map((i, k) => `<button style="${tc(i)};--i:${k}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span class="n">${tn(i)}</span>${gain ? `<small>${gain[i] ? '+' + gain[i] : ''}</small>` : ''}<b>${S.teams[i].score}</b></button>`).join('')}</div>`;
 
 function priceV() {
   const X = S.price, l = lot();
@@ -105,12 +113,13 @@ function musicV() {
 }
 
 const topBar = () => S.phase === 'setup' || S.phase === 'media' ? '' : `<header class="top"><div>${S.cat ? `${esc(CATS[S.cat].name)}` : ''}</div>
-  <div class="tools">${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
-const scoreBar = () => S.phase === 'setup' || S.phase === 'media' || (S.phase === 'final' && S.finalStep < S.n) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${S.turn === i && S.phase === 'play' && S.cat !== 'quiz' ? 'turn' : ''} ${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
+  <div class="tools">${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'play' ? B('Scores', 'ui:scores') : ''}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
+const scoreBar = () => !(S.phase === 'menu' || S.phase === 'results' || (S.phase === 'final' && S.finalStep >= S.n)) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
 
 function overlay() {
   if (ui.phones) return phonesDlg();
-  if (ui.team != null) { const i = ui.team; return `<div class="dlg" style="${tc(i)}"><h2>${tn(i)}: ${S.teams[i].score}</h2><div class="row">${[-100, -50, 50, 100].map(n => B(`<b>${n > 0 ? '+' : ''}${n}</b>`, 'adjust', [i, n])).join('')}</div><form data-s="adjustBy" data-k="${i}"><input id="adj" inputmode="numeric" placeholder="+/- points" aria-label="Points"><button>${L('Add')}</button></form><div class="row">${B('Give the turn to this team', 'ui:setTurn', [i], 'go')}${B('Close', 'ui:close')}</div></div>`; }
+  if (ui.scores) return `<div class="dlg"><h2>Scores</h2>${standings()}<div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
+  if (ui.team != null) { const i = ui.team; return `<div class="dlg" style="${tc(i)}"><h2>${tn(i)}: ${S.teams[i].score}</h2><div class="row">${[-100, -50, 50, 100].map(n => B(`<b>${n > 0 ? '+' : ''}${n}</b>`, 'adjust', [i, n])).join('')}</div><form data-s="adjustBy" data-k="${i}"><input id="adj" inputmode="numeric" placeholder="+/- points" aria-label="Points"><button>${L('Add')}</button></form><div class="row">${S.cat === 'quiz' ? '' : B('Give the turn to this team', 'ui:setTurn', [i], 'go')}${B('Close', 'ui:close')}</div></div>`; }
   if (ui.ask) return `<div class="dlg"><h2>${L(ui.ask.t)}</h2><div class="row">${B('Yes', 'ui:yes', [], 'bad')}${B('No', 'ui:close', [], 'go')}</div></div>`;
   if (ui.link) return `<div class="dlg"><h2>${L('Host screen')}</h2><p>${L('Your browser did not open a new window. Open this link in a new window and keep it on the laptop screen.')}</p><p><a href="#host" target="_blank" rel="opener">${esc(location.href.split('#')[0].slice(0, 80))}#host</a></p><div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
   if (ui.more) return `<div class="dlg"><h2>${L('More')}</h2><div class="stack">${B('Undo', 'ui:go', ['undo'], '', !history_.length)}${B('Pause', 'ui:go', ['pause'])}${B('Team phones', 'ui:phones')}${B('Host screen', 'ui:host')}${B('Full screen', 'ui:full')}${B(S.mute ? 'Sounds on' : 'Sounds off', 'mute')}${B('Teams', 'ui:go', ['setup'])}${B('Photos and music', 'ui:go', ['media'])}${S.phase === 'play' ? B(T.end, 'ui:go', ['endRound']) : ''}${B('New game', 'ui:ask', ['reset', [true], 'Start again? All points will be lost.'])}${B('Reset everything', 'ui:ask', ['reset', [false], 'Reset everything? Teams and points will be lost.'])}${B('Close', 'ui:close')}</div></div>`;

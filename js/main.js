@@ -1,7 +1,7 @@
 /* Drawing, clicks, typing, keys, timer, confetti. */
 let lastScreen = '';
 const app = document.getElementById('app'), over = document.getElementById('over');
-const screenId = () => [S.phase, S.cat, S.finalStep, S.ten.board, S.quiz.i, S.price.lot, S.music.cur].join();
+const screenId = () => [S.phase, S.cat, S.finalStep, S.ten.board, S.quiz.i, S.quiz.q?.board, S.price.lot, S.music.cur].join();
 function render() {
   const a = document.activeElement, keep = a?.id && 'value' in a ? { id: a.id, v: a.value, s: a.type === 'text' ? a.selectionStart : null } : null, det = !!document.querySelector('.all[open]'), y = [app.scrollTop, document.querySelector('main')?.scrollTop, scrollY];
   const id = screenId(), same = id === lastScreen; lastScreen = id;
@@ -17,7 +17,7 @@ function render() {
 }
 const UI = {
   host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
-  team(i) { ui.team = i; }, setTurn(i) { ui.team = null; act('turn', i); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, close() { ui.phones = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
+  team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, setTurn(i) { ui.team = null; act('turn', i); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, close() { ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
   ask(a, v, t) { ui.more = false; ui.ask = { a, v, t }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
   full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },
   copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },

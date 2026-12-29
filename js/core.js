@@ -94,7 +94,8 @@ const A = {
   qDraft(i, v) { S.quiz.q.draft[i] = v; },
   qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
   qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 300 : 0); if (on) sfx('right'); },
-  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.q = newQ(); },
+  /* after a reveal, Next first shows the standings */
+  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.q = newQ(); },
 
   /* Price */
   lot(id) { Object.assign(S.price, { lot: id, guess: ['', '', ''], locked: [false, false, false], shown: false }); sfx('open'); }, lotBack() { S.price.lot = null; },

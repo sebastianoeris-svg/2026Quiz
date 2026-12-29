@@ -18,7 +18,7 @@ In THE 2026 QUIZ every team answers every question. In PRICE IS RIGHT every team
 - The phone page (`team.html`) must be on the web, and the laptop and phones need internet. The game itself can run from the downloaded folder.
 - The free public PeerJS server introduces the devices to each other; answers then go directly to the laptop, or through a PeerJS relay if the network blocks that.
 - A phone that loses contact reconnects by itself.
-- No phone? Teams write on paper, and the host enters the answer on the host screen or the TV. For "Put it in order", type the letters, for example `BDACE`.
+- No phone? Teams write on paper, and the host enters the answer on the host screen, or on the TV with **Type answers**. For "Put it in order", type the letters, for example `BDACE`.
 - Spelling mistakes are accepted. Click **Correct** or **Wrong** after the reveal to change a decision.
 
 ## Before the party: Music Lab
@@ -49,7 +49,7 @@ In PRICE IS RIGHT, play an expensive object just before the Taylor Swift trash.
 ## Host controls
 
 - The TV shows only questions and answers. The full rules and the story behind each answer are on the host screen, for you to read aloud.
-- Click a team in the scoreboard to change points or give it the turn.
+- In the quiz the standings show after every question. Everywhere else, click **Scores** at the top. Click a team there to change points or give it the turn.
 - `F` full screen, `P` pause, `T` 30-second timer, `U` undo. Undo takes back scores and reveals.
 - Scores are saved automatically. Reloading the page continues the game.
 - Reset is under **More** and asks first.
