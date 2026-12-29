@@ -1,6 +1,6 @@
 /* THE 2026 GAMES: all questions, answers and sources.
    Player-facing text is always a pair: [English, Danish]. Proper nouns are plain strings.
-   Facts were checked against the listed sources on 28 December 2026. */
+   Facts were checked against the listed sources on 28 and 29 December 2026. */
 /* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
 const CATS = {
   ten:   { name: "2026's TOP 10's",   da: "Årets top 10'er",                  how: ['Give one answer at a time. Three mistakes and you are out.', 'Giv ét svar ad gangen. Tre fejl, og I er ude.'],
@@ -78,43 +78,45 @@ const TENABLE = [
 ];
 
 const F = {
-  mc: ['Multiple choice', 'Flervalg'], tf: ['True or false', 'Sandt eller falsk'], won: ['Who won?', 'Hvem vandt?'],
+  mc: ['Multiple choice', 'Flervalg'], won: ['Who won?', 'Hvem vandt?'],
   order: ['Put it in order', 'Sæt i rækkefølge'], who: ['Who am I?', 'Hvem er jeg?'], pic: ['Picture round', 'Billedrunde'],
 };
-const TF = [['True', 'Sandt'], ['False', 'Falsk']];
 
 const QUIZ = [
-  { id: 'q-uk', f: 'tf', q: ['The United Kingdom came last in Eurovision 2026 with only 1 point', 'Storbritannien blev sidst i Eurovision 2026 med kun 1 point'], o: TF, c: 0,
-    more: ['True! Look Mum No Computer got 1 jury point and 0 from the public. Denmark came 7th.', 'Sandt! Look Mum No Computer fik 1 jurypoint og 0 fra seerne. Danmark blev nr. 7.'],
-    src: [['Dexerto', 'https://www.dexerto.com/youtube/youtuber-look-mum-no-computer-scores-just-one-point-at-eurovision-and-finishes-last-3365527/'], ['Wikipedia: Før vi går hjem', 'https://en.wikipedia.org/wiki/F%C3%B8r_vi_g%C3%A5r_hjem']] },
+  { id: 'q-word', f: 'mc', q: ['Which word was chosen as the Danish Word of the Year 2026?', 'Hvilket ord blev kåret til Årets Ord 2026 i Danmark?'], o: [['stable-blind', 'staldblind'], ['election aid', 'valghjælp'], ['wolf zone', 'ulvezone'], ['man-made', 'menneskeskabt']], c: 3,
+    more: ['Man-made: something made by people, not by AI. The jury voted 5-0.', 'Menneskeskabt: noget, der er lavet af mennesker og ikke af AI. Juryen stemte 5-0.'],
+    host: '"Staldblind" was the real runner-up. The two other options are made up for this quiz.',
+    src: [['sproget.dk', 'https://sproget.dk/aarets-ord-2026-er-fundet-menneskeskabt/'], ['DR', 'https://www.dr.dk/om-dr/nyheder/saa-er-aarets-ord-2026-fundet']] },
   { id: 'q-final', f: 'mc', q: ['Spain won the World Cup final 1-0 against Argentina. Who scored the goal?', 'Spanien vandt VM-finalen 1-0 over Argentina. Hvem scorede målet?'], o: ['Lamine Yamal', 'Ferran Torres', 'Rodri', 'Pedri'], c: 1,
     more: ['Ferran Torres scored in extra time, in the 106th minute, on 19 July.', 'Ferran Torres scorede i forlænget spilletid, i det 106. minut, den 19. juli.'],
     src: [['Match Highlights', 'https://matchhighlights.live/blog/who-won-2026-world-cup-results-golden-boot/'], ['Sky Sports', 'https://www.skysports.com/football/news/13481245/world-cup-2026-fixture-schedule-and-uk-kick-off-times-day-by-day-breakdown-of-all-104-matches-including-england']] },
   { id: 'q-artemis', f: 'pic', q: ['In April 2026, four astronauts flew around the Moon. What was the mission called?', 'I april 2026 fløj fire astronauter rundt om Månen. Hvad hed missionen?'], art: 'moon', ans: 'Artemis II',
     more: ['The crew flew 406,771 km from Earth, farther than any humans before them.', 'Besætningen kom 406.771 km væk fra Jorden, længere end nogen mennesker før dem.'],
     src: [['FAI', 'https://www.fai.org/news/artemis-ii-benchmark-space-record'], ['CBS News', 'https://www.cbsnews.com/live-updates/artemis-ii-splashdown-return/']] },
-  { id: 'q-esc', f: 'won', q: ['Who won the Eurovision Song Contest 2026?', 'Hvem vandt Eurovision Song Contest 2026?'], o: [['Israel', 'Israel'], ['Romania', 'Rumænien'], ['Bulgaria', 'Bulgarien'], ['Australia', 'Australien']], c: 2,
-    more: ['DARA won with "Bangaranga" and 516 points, 173 more than number two.', 'DARA vandt med "Bangaranga" og 516 point, 173 flere end nummer to.'],
-    src: [['Eurovision.com', 'https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/'], ['Euronews', 'https://www.euronews.com/2026/05/17/eurovision-2026-follow-our-coverage-of-the-worlds-greatest-song-contest']] },
+  { id: 'q-kane', f: 'mc', q: ['England beat Mexico at the World Cup. Why could Harry Kane hardly speak on TV afterwards?', 'England slog Mexico ved VM. Hvorfor kunne Harry Kane næsten ikke tale på tv bagefter?'],
+    o: [['He had sung too much with the fans', 'Han havde sunget for meget med fansene'], ['He was crying with joy', 'Han græd af glæde'], ['The ball had hit him in the throat', 'Bolden havde ramt ham i halsen'], ['He had lost a bet', 'Han havde tabt et væddemål']], c: 0,
+    more: ['They sang "Wonderwall". People compared his voice to Kermit the Frog.', 'De sang "Wonderwall". Folk sammenlignede hans stemme med Kermit fra Muppet Show.'],
+    host: 'England won 3-2 in the round of 16. Fun to act out: the video is on the Goal page.',
+    src: [['TNT Sports', 'https://www.tntsports.co.uk/football/world-cup/2026/harry-kane-loses-voice-england-celebrations-narrow-win-over-mexico-i-cant-even-talk_sto23316675/story.shtml'], ['Goal (video)', 'https://www.goal.com/en/lists/video-harry-kane-loses-his-voice-england-interview-world-cup-mexico/blteca2a8b17e5a13dc']] },
   { id: 'q-order', f: 'order', q: ['Put these 2026 events in order, first to last', 'Sæt disse begivenheder fra 2026 i rækkefølge, fra først til sidst'],
     ev: [ // in the correct order; "s" is the shuffled position on screen
       { t: ["Denmark wins the men's European handball title", 'Danmark vinder EM i håndbold for herrer'], d: ['1 February', '1. februar'], s: 3 },
-      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: ['24 March', '24. marts'], s: 0 },
-      { t: ['The Eurovision final in Vienna', 'Eurovision-finalen i Wien'], d: ['16 May', '16. maj'], s: 4 },
-      { t: ['Taylor Swift and Travis Kelce get married', 'Taylor Swift og Travis Kelce bliver gift'], d: ['3 July', '3. juli'], s: 1 },
-      { t: ['The World Cup final', 'VM-finalen i fodbold'], d: ['19 July', '19. juli'], s: 2 } ],
+      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: ['24 March', '24. marts'], s: 4 },
+      { t: ['Taylor Swift and Travis Kelce get married', 'Taylor Swift og Travis Kelce bliver gift'], d: ['3 July', '3. juli'], s: 0 },
+      { t: ['The World Cup final', 'VM-finalen i fodbold'], d: ['19 July', '19. juli'], s: 2 },
+      { t: ['GTA 6 comes out', 'GTA 6 udkommer'], d: ['19 November', '19. november'], s: 1 } ],
     more: ['60 points for each event in the right place.', '60 point for hver begivenhed på den rigtige plads.'],
-    src: [['DR: EM-guld', 'https://www.dr.dk/nyheder/indland/danmarks-em-forbandelse-er-brudt'], ['House of Commons Library: Danish election', 'https://commonslibrary.parliament.uk/research-briefings/cbp-10847/'], ['CBS News: wedding', 'https://www.cbsnews.com/news/taylor-swift-travis-kelce-wedding-day-madison-square-garden-nyc/'], ['Euronews: Eurovision', 'https://www.euronews.com/2026/05/17/eurovision-2026-follow-our-coverage-of-the-worlds-greatest-song-contest']] },
+    src: [['DR: EM-guld', 'https://www.dr.dk/nyheder/indland/danmarks-em-forbandelse-er-brudt'], ['House of Commons Library: Danish election', 'https://commonslibrary.parliament.uk/research-briefings/cbp-10847/'], ['CBS News: wedding', 'https://www.cbsnews.com/news/taylor-swift-travis-kelce-wedding-day-madison-square-garden-nyc/'], ['Take-Two: GTA 6', 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records']] },
   { id: 'q-jonas', f: 'who', q: ['Who am I?', 'Hvem er jeg?'], ans: 'Jonas Vingegaard',
     clues: [['On 31 May 2026 I celebrated in Rome.', 'Den 31. maj 2026 fejrede jeg det i Rom.'], ['In 2026 I became only the eighth man ever to win all three.', 'I 2026 blev jeg kun den ottende mand nogensinde, der har vundet alle tre.'], ['I won five stages in May, four of them in the mountains.', 'Jeg vandt fem etaper i maj, fire af dem i bjergene.'], ['I am the first Dane to win the Tour, the Vuelta and the Giro.', 'Jeg er den første dansker, der har vundet Touren, Vueltaen og Giroen.']],
     more: ["He won the Giro d'Italia on his first try.", "Han vandt Giro d'Italia i første forsøg."],
     src: [['Irish Times', 'https://www.irishtimes.com/sport/cycling/2026/05/31/jonas-vingegaard-wins-giro-ditalia-to-capture-fourth-grand-tour-title/'], ['Washington Times / AP', 'https://www.washingtontimes.com/news/2026/may/31/dane-jonas-vingegaard-wins-giro-ditalia-become-eighth-male-rider-win/']] },
-  { id: 'q-word', f: 'mc', q: ['Which word was chosen as the Danish Word of the Year 2026?', 'Hvilket ord blev kåret til Årets Ord 2026 i Danmark?'], o: [['stable-blind', 'staldblind'], ['election aid', 'valghjælp'], ['wolf zone', 'ulvezone'], ['man-made', 'menneskeskabt']], c: 3,
-    more: ['Man-made: something made by people, not by AI. The jury voted 5-0.', 'Menneskeskabt: noget, der er lavet af mennesker og ikke af AI. Juryen stemte 5-0.'],
-    host: '"Staldblind" was the real runner-up. The two other options are made up for this quiz.',
-    src: [['sproget.dk', 'https://sproget.dk/aarets-ord-2026-er-fundet-menneskeskabt/'], ['DR', 'https://www.dr.dk/om-dr/nyheder/saa-er-aarets-ord-2026-fundet']] },
-  { id: 'q-gta', f: 'tf', q: ['GTA 6 was delayed again and did not come out in 2026', 'GTA 6 blev udskudt igen og udkom ikke i 2026'], o: TF, c: 1,
-    more: ['False! It came out on 19 November and sold for 3.79 billion dollars on day one.', 'Falsk! Det udkom den 19. november og solgte for 3,79 milliarder dollars på den første dag.'],
+  { id: 'q-heat', f: 'mc', q: ['27 June was the hottest day ever measured in Denmark. How hot was it?', 'Den 27. juni var den varmeste dag, der nogensinde er målt i Danmark. Hvor varmt blev det?'], o: ['35.1 °C', '36.0 °C', '37.0 °C', '39.2 °C'], c: 2,
+    more: ['It was measured in Ødum and near Odense. The old record was 36.4 °C from 1975.', 'Det blev målt i Ødum og ved Odense. Den gamle rekord var 36,4 °C fra 1975.'],
+    src: [['DMI', 'https://www.dmi.dk/nyheder/2026/varme-og-uvejr-ny-dansk-varmerekord-sat-i-baade-oedum-og-odense'], ['DR', 'https://www.dr.dk/nyheder/vejret/37-0-grader-gav-ny-dansk-varmerekord']] },
+  { id: 'q-gta', f: 'mc', q: ['How much did GTA 6 sell for on its first day?', 'Hvor meget solgte GTA 6 for på den første dag?'],
+    o: [['379 million dollars', '379 millioner dollars'], ['790 million dollars', '790 millioner dollars'], ['1.79 billion dollars', '1,79 milliarder dollars'], ['3.79 billion dollars', '3,79 milliarder dollars']], c: 3,
+    more: ['It is the biggest entertainment launch ever.', 'Det er den største udgivelse nogensinde i underholdningsbranchen.'],
     src: [['Take-Two', 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records'], ['Variety', 'https://variety.com/2026/gaming/news/gta-6-sales-billions-first-day-1236954198/']] },
   { id: 'q-oscar', f: 'won', q: ['Which film won the Oscar for Best Picture in March 2026?', 'Hvilken film vandt en Oscar for bedste film i marts 2026?'], o: ['Sinners', 'Hamnet', 'One Battle After Another', 'Weapons'], c: 2,
     more: ['Paul Thomas Anderson also won Best Director. Sinners had a record 16 nominations.', 'Paul Thomas Anderson vandt også for bedste instruktør. Sinners havde rekordmange nomineringer: 16.'],
@@ -126,10 +128,10 @@ const QUIZ = [
     more: ['A total solar eclipse. In Denmark the Sun was only partly covered.', 'En total solformørkelse. I Danmark var Solen kun delvist dækket.'],
     host: 'Also accept Greenland (Kingdom of Denmark). The path only touched the far north-east corner of Portugal: accept it if someone says it.',
     src: [['CBS News', 'https://www.cbsnews.com/news/total-solar-eclipse-august-12-2026/'], ['timeanddate', 'https://www.timeanddate.com/eclipse/solar/2026-august-12']] },
-  { id: 'q-bunny', f: 'who', q: ['Who am I?', 'Hvem er jeg?'], ans: 'Bad Bunny',
-    clues: [['In 2026 I beat Drake and Taylor Swift.', 'I 2026 slog jeg Drake og Taylor Swift.'], ['I am the first to be number one in the world on Spotify five times.', 'Jeg er den første, der er blevet nummer et i verden på Spotify fem gange.'], ['I played the halftime show at the Super Bowl in February.', 'Jeg spillede i pausen til Super Bowl i februar.'], ['I sing in Spanish and I come from Puerto Rico.', 'Jeg synger på spansk og kommer fra Puerto Rico.']],
-    more: ['His songs were streamed more than 19.5 billion times in 2026.', 'Hans sange blev streamet mere end 19,5 milliarder gange i 2026.'],
-    src: [SRC.spotify, ['PBS: Super Bowl', 'https://www.pbs.org/newshour/nation/that-wedding-during-bad-bunnys-super-bowl-halftime-show-it-was-real']] },
+  { id: 'q-harry', f: 'who', q: ['Who am I?', 'Hvem er jeg?'], ans: 'Harry Styles',
+    clues: [['My tour started in May 2026 and only visits seven cities.', 'Min turné startede i maj 2026 og besøger kun syv byer.'], ['I played 12 nights at Wembley Stadium this summer. That is a record.', 'Jeg spillede 12 aftener på Wembley Stadium i sommer. Det er rekord.'], ['My new album is called "Kiss All the Time. Disco, Occasionally."', 'Mit nye album hedder "Kiss All the Time. Disco, Occasionally."'], ['I became famous in the band One Direction.', 'Jeg blev kendt i bandet One Direction.']],
+    more: ['The tour is called "Together, Together". It ends at Wembley in August 2027.', 'Turnéen hedder "Together, Together". Den slutter på Wembley i august 2027.'],
+    src: [['Wikipedia', 'https://en.wikipedia.org/wiki/Harry_Styles'], ['Time Out', 'https://www.timeout.com/london/news/harry-styles-together-together-tour-summer-2027-dates-presale-prices-091026'], ['Hello Rayo', 'https://www.hellorayo.co.uk/mfr/entertainment/music/harry-styles-together-together-tour']] },
 ];
 
 const LOTS = [
@@ -207,7 +209,7 @@ const NET = [
     src: [['Rolling Stone', 'https://www.rollingstone.com/culture/culture-lists/biggest-internet-moments-2026-1235672452/'], ['National Geographic: Chonkers', 'https://www.nationalgeographic.com/animals/article/chonkers-steller-sea-lion']] },
   { id: 'n-rare2', f: 'rare', q: ['Name three people who went viral in 2026', 'Nævn tre personer, der gik viralt i 2026'],
     more: ['An answer only you have: 150 points. An answer others have too: 50 points.', 'Et svar, kun I har: 150 point. Et svar, andre også har: 50 point.'],
-    host: 'Good answers: Sophie Cunningham (pointing), Rasmus Søndergaard (Sønderthon 2.0), Coco Marshall ("Mariah Poppins"), Chris Kempczinski (the McDonald\'s boss and his tiny bite), Look Mum No Computer, Logan Paul. The host decides: the person must have had a viral moment in 2026.',
+    host: 'Good answers: Sophie Cunningham (pointing), Rasmus Søndergaard (Sønderthon 2.0), Coco Marshall ("Mariah Poppins"), Chris Kempczinski (the McDonald\'s boss and his tiny bite), Logan Paul. The host decides: the person must have had a viral moment in 2026.',
     src: [['CNN list on WTOP', 'https://wtop.com/national/2026/12/23-memes-and-viral-moments-that-set-the-internet-on-fire-this-year/'], ['TV 2: Sønderthon', 'https://nyheder.tv2.dk/samfund/2026-10-19-han-har-markant-mere-trafik-end-traditionelle-medier-kendte-staar-i-koe-siger-ekspert'], ['Dexerto: Big Arch', 'https://www.dexerto.com/food/mcdonalds-responds-after-ceos-big-arch-taste-test-goes-viral-3328482/']] },
 ];
 
