@@ -35,7 +35,7 @@ MUSIC LAB is hidden. To bring it back, take out `hide: true` in `CATS` in `js/da
 |---|---|---|
 | 2026's TOP 10's | 3 lists, each team starts one | 10 min |
 | THE 2026 QUIZ | 11 questions | 12 min |
-| PRICE IS RIGHT | 5 of 9 objects | 10 min |
+| PRICE IS RIGHT | 6 objects | 10 min |
 
 In PRICE IS RIGHT, play an expensive object just before the Taylor Swift trash.
 
