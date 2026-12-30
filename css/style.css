@@ -59,7 +59,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;min-height:0;p
 .wheel{position:relative;width:min(40vw,66vh)}.wheel::before{content:'';position:absolute;z-index:1;top:-.6rem;left:50%;margin-left:-1rem;border:1rem solid transparent;border-top:1.9rem solid var(--ink);border-bottom:0}.wheel svg{display:block;width:100%}.wheel path{stroke:var(--bg);stroke-width:3}.wheel circle{fill:var(--bg)}.wheel text{font-weight:650}
 .lists.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
 .lists button{display:flex;gap:1.2rem;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:.95rem 0;font-size:1.5rem}.lists button>span{flex:1}.lists .da{display:block;font-size:.8em;margin-top:.15em}.lists i .da{display:inline}.lists i{font-size:1.1rem;color:var(--soft)}
-.lists.two button{min-height:5.4rem;font-size:1.35rem;padding:.6rem 0}.lists .pic{width:5.6rem;height:4rem;border-radius:.3rem;flex:none}.lists .pic small{display:none}.lists .whole{object-fit:cover!important;object-position:50% 80%}
+.lists.two button{min-height:5.4rem;font-size:1.35rem;padding:.6rem 0}.lists .pic{width:5.6rem;height:4rem;border-radius:.3rem;flex:none}.lists .pic small{display:none}.lists .whole{object-fit:cover!important;object-position:50% 52%}
 .lists button:hover span.en{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 
 #app>.tenv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4vw;align-items:center;align-content:center}.side{display:grid;gap:1.6rem}.side form{display:flex;gap:1rem}.side form button{flex:none}.side .msg{min-height:1.5em}.sum{display:grid;gap:.5rem}
@@ -150,3 +150,6 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;min-height:0;p
 /* Back button, top left on every page except the start page */
 .top{position:relative;z-index:2;grid-row:1;grid-column:1}#app>main{grid-column:1}.top>div:first-child{display:flex;align-items:center;gap:1rem}.back{background:none;color:var(--soft);font-weight:550;padding:.3rem .8rem;margin-left:-.8rem;white-space:nowrap}.back:hover{color:var(--ink)}
 @media(max-width:900px){.top{gap:.4rem;padding-left:4vw;padding-right:4vw}.top>div:first-child span{display:none}.tools button{padding:.3rem .5rem}}
+
+/* The ? button in Price is Right */
+.ttl{display:flex;align-items:flex-start;gap:1rem;justify-content:space-between}.ask{flex:none;width:3rem;height:3rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:none;color:var(--gold);font-size:1.6rem;font-weight:700;line-height:1}.dlg.info{max-width:56rem}.info p{font-size:1.45rem;line-height:1.45}.info .da{display:block;margin-top:.5em}

@@ -3,5 +3,6 @@
 const PHOTOS = {
   guitar: { file: 'assets/img/guitar.jpg', fit: 'contain', credit: 'Photo (Foto): Teno, CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Black_Strat.jpg' },
   jacket: { file: 'assets/img/jacket.jpg', credit: "Photo (Foto): Julien's Auctions, CC BY-SA 3.0", page: 'https://commons.wikimedia.org/wiki/File:Michael_Jackson_Thriller_Jacket.jpg' },
+  card: { file: 'assets/img/card.jpg', fit: 'contain' },   // auction photo sent by the host
   'q-lokke': { file: 'assets/img/lokke.jpg' },   // press photo sent by the host, photographer unknown
 };
