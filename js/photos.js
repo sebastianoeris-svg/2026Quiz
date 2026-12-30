@@ -5,5 +5,6 @@ const PHOTOS = {
   jacket: { file: 'assets/img/jacket.jpg', credit: "Photo (Foto): Julien's Auctions, CC BY-SA 3.0", page: 'https://commons.wikimedia.org/wiki/File:Michael_Jackson_Thriller_Jacket.jpg' },
   card: { file: 'assets/img/card.jpg', fit: 'contain' },   // auction photo sent by the host
   trash: { file: 'assets/img/trash.jpg' },   // news photo sent by the host
+  trex: { file: 'assets/img/trex.jpg', fit: 'contain' },   // press photo sent by the host; the bids on the screen are painted over
   'q-lokke': { file: 'assets/img/lokke.jpg' },   // press photo sent by the host, photographer unknown
 };
