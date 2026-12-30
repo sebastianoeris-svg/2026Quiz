@@ -37,7 +37,7 @@ document.addEventListener('change', e => { const t = e.target, d = t.dataset; if
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !IS_HOST) { UI.close(); render(); return; }
   if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
-  if (k === 'f' && !IS_HOST) UI.full(); if (k === 'p' && !['title', 'draw', 'setup'].includes(S.phase)) act('pause'); if (k === 'u') act('undo'); if (k === 't' && S.phase === 'play') act('timer', 30);
+  if (k === 'f' && !IS_HOST) UI.full(); if (k === 'u') act('undo'); if (k === 't' && S.phase === 'play') act('timer', 30);
 });
 setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
 

@@ -25,7 +25,7 @@ In THE 2026 QUIZ every team answers every question. In HVA KOSTERD every team gu
 
 ## Photos
 
-Click **Photos** on the team names page or under **More**, or click an empty **Add photo** frame in the game. Files are stored in that browser on that computer, so add them on the laptop you will use, in the same browser.
+All photos are in the game. If one is missing, click its empty **Add photo** frame. Files are stored in that browser on that computer, so add them on the laptop you will use, in the same browser.
 
 MUSIC LAB is hidden. To bring it back, take out `hide: true` in `CATS` in `js/data.js`.
 
@@ -50,9 +50,9 @@ One right answer is one point, in every category: each answer found in a top 10 
 - The TV shows only questions and answers. The full rules and the story behind each answer are on the host screen, for you to read aloud.
 - To change points, click **Scores** at the top and use − and +. It works on every screen. Before the winner is shown in the final, it is under **More > Change points**, because it shows the scores. Click a team name to type a bigger number or give it the turn.
 - **Back** (top left) goes one page back. It never changes points or answers: a question or a top 10 comes back just as you left it.
-- `F` full screen, `P` pause, `T` 30-second timer, `U` undo. Undo takes back scores and reveals.
+- `F` full screen, `T` 30-second timer, `U` undo. Undo takes back scores and reveals.
 - Scores are saved automatically. Reloading the page continues the game.
-- Reset is under **More** and asks first.
+- **More > New game** clears the points and the teams. It asks first. Click outside a pop-up to close it.
 
 ## Facts
 
