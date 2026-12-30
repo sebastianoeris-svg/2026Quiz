@@ -99,6 +99,22 @@ const A = {
   showPhones() { ui.more = false; ui.scores = false; ui.phones = true; startPhones(); },
   begin() { ui.phones = false; S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat !== 'quiz' && S.cat !== 'ten') S.last = S.turn; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); sfx('open'); },
   endRound() { ui.climb = null; stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
+  /* Back: one page at a time. Never changes points or answers. */
+  back() {
+    const p = S.phase, q = S.quiz.q; if (p !== 'media') A.timerOff();
+    if (p === 'draw') { ui.auto = false; A.title(); }
+    else if (p === 'setup') { ui.ball = null; S.phase = 'draw'; }
+    else if (p === 'menu') A.setup();
+    else if (p === 'media') A.mediaDone();
+    else if (p === 'results') { S.played[S.cat] = 'open'; S.phase = 'play'; }
+    else if (p === 'final' && S.finalStep > 0) S.finalStep--;
+    else if (p === 'play' && S.cat === 'ten' && S.ten.board) A.tenBack();
+    else if (p === 'play' && S.cat === 'quiz' && q?.board) q.board = false;
+    else if (p === 'play' && S.cat === 'quiz' && S.quiz.i > 0) A.qGo(S.quiz.i - 1);
+    else if (p === 'play' && S.cat === 'price' && S.price.lot) A.lotBack();
+    else if (p === 'play' && S.cat === 'music' && S.music.cur) A.mBack();
+    else A.menu();
+  },
   final() { S.phase = 'final'; S.cat = null; S.finalStep = 0; S.timer.shown = false; sfx('drum'); }, finalNext() { S.finalStep++; sfx(S.finalStep >= S.n ? 'win' : 'open'); if (S.finalStep >= S.n) fx.confetti = true; },
   adjust(i, n) { S.teams[i].score += n; if (S.cat) (S.gain[S.cat] ??= [0, 0, 0])[i] += n; fx.score = i; },
   pause() { S.paused = !S.paused; if (S.paused) pauseMusic(); }, mute() { S.mute = !S.mute; },
@@ -113,7 +129,12 @@ const A = {
     if (drawPool().length === 1 && nextDraw()) { ids.push(nextDraw()); D[ids[1]] = drawPool()[0]; }   // only one team left: no need to spin
     ui.spin = { ids, team, pool, done: false }; spinWheel();
   },
-  tenPick(id) { if (nextDraw() || ui.spin && !ui.spin.done) return; ui.spin = ui.climb = null; S.turn = S.last = S.ten.draw[id]; S.ten = { board: id, draw: S.ten.draw, done: S.ten.done, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null }; sfx('open'); },
+  /* A list that was left with Back or Lists comes back as it was, so its points can never be given twice */
+  tenPick(id) {
+    if (nextDraw() || ui.spin && !ui.spin.done) return; ui.spin = ui.climb = null; const T = S.ten, old = T.saved?.[id];
+    if (old) S.turn = old.turn; else S.turn = S.last = T.draw[id];
+    S.ten = { board: id, draw: T.draw, done: T.done, saved: T.saved || {}, found: old?.found || [], lives: old?.lives || [3, 3, 3], shown: old?.shown || [], over: !!old?.over, msg: null }; sfx('open');
+  },
   tenSay(text) {
     const T = S.ten, b = board(); if (T.over || !text.trim()) return; const i = findAnswer(b.items, text);
     if (i >= 0 && T.found.some(f => f.i === i)) { T.msg = { k: 'dup', text }; sfx('tick'); return; }
@@ -123,7 +144,7 @@ const A = {
   tenMiss(text = '') { const T = S.ten; if (T.over) return; ui.climb = null; T.lives[S.turn]--; T.msg = { k: 'no', text }; sfx('wrong'); const n = nextTeam(S.turn, j => T.lives[j] > 0); if (n === null) A.tenEnd(); else S.turn = n; },
   tenEnd() { const T = S.ten; T.over = true; T.done[T.board] = true; if (T.found.length >= 10) fx.confetti = true; },
   tenShow(all) { const T = S.ten, left = board().items.map((_, i) => i).filter(i => !T.shown.includes(i) && !T.found.some(f => f.i === i)); if (all) T.shown.push(...left); else if (left.length) { T.shown.push(left.at(-1)); fx.slot = left.at(-1); } sfx('open'); },
-  tenBack() { ui.climb = null; S.ten.board = null; },
+  tenBack() { const T = S.ten; ui.climb = null; if (T.board) (T.saved ??= {})[T.board] = { found: T.found, lives: T.lives, shown: T.shown, over: T.over, turn: S.turn }; T.board = null; },
 
   /* Quiz: every team answers, then the host reveals. ans: option number, text, or for "order" the event numbers as shown on screen */
   qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
@@ -131,7 +152,9 @@ const A = {
   qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
   qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 1 : 0); if (on) sfx('right'); },
   /* after a reveal, Next first shows the standings */
-  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); z.i = Math.max(0, z.i + d); z.q = newQ(); },
+  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); A.qGo(z.i + d); },
+  /* every question keeps its answers, so going back and forth changes nothing */
+  qGo(i) { const z = S.quiz, log = z.log ??= {}; log[z.i] = z.q; z.i = Math.max(0, i); z.q = log[z.i] || newQ(); z.q.board = false; },
 
   /* Price */
   lot(id) { Object.assign(S.price, { lot: id, guess: ['', '', ''], locked: [false, false, false], shown: false }); sfx('open'); }, lotBack() { S.price.lot = null; },
@@ -142,7 +165,7 @@ const A = {
     const g = teams().map((_, i) => amount(P.guess[i])), ok = g.map((v, i) => ({ v, i, d: l.price - v })).filter(o => o.d >= 0).sort((a, b) => a.d - b.d);
     const p = [0, 0, 0], best = ok.length ? ok[0].d : Math.min(...g.map(v => v - l.price));   // if all are too high, the closest still wins
     g.forEach((v, i) => { if ((ok.length ? l.price - v : v - l.price) === best) p[i] = 1; });
-    P.res = p; p.forEach((n, i) => i < S.n && pts(i, n)); fx.price = true; sfx('drum'); setTimeout(() => sfx('right'), 2600);
+    P.res = p; p.forEach((n, i) => i < S.n && give('p:' + l.id, i, n)); fx.price = true; sfx('drum'); setTimeout(() => sfx('right'), 2600);
   },
 
   /* Music */

@@ -56,6 +56,7 @@ One right answer is one point, in every category: each answer found in a top 10 
 
 - The TV shows only questions and answers. The full rules and the story behind each answer are on the host screen, for you to read aloud.
 - In the quiz the standings show after every question. Everywhere else, click **Scores** at the top. Click a team there to change points or give it the turn.
+- **Back** (top left) goes one page back. It never changes points or answers: a question or a top 10 comes back just as you left it.
 - `F` full screen, `P` pause, `T` 30-second timer, `U` undo. Undo takes back scores and reveals.
 - Scores are saved automatically. Reloading the page continues the game.
 - Reset is under **More** and asks first.

@@ -37,7 +37,7 @@ const V = {
 
   setup: () => `<main class="setup"><h1>Name your teams</h1>
     <div class="teams">${teams().map((t, i) => { const next = COLORS[(COLORS.indexOf(t.color) + 1) % COLORS.length], m = S.picked.filter(p => p.t === i).map(p => S.people[p.i]); return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><div><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="${teamName(i)}" aria-label="Team name">${m.length ? `<p>${esc(m.join(', '))}</p>` : ''}</div></div>`; }).join('')}</div>
-    <div class="row">${B('Start the game', 'startShow', [], 'go big')}${B('Back', 'draw', [], 'quiet')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
+    <div class="row">${B('Start the game', 'startShow', [], 'go big')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
 
   menu: () => { const all = Object.keys(CATS).every(c => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">2026 - The Game</h1>
     <nav class="doors">${Object.entries(CATS).map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
@@ -83,7 +83,7 @@ function drawV() {
 }
 function tenV() {
   const X = S.ten, b = board(); if (!b && (nextDraw() || ui.spin)) return drawV();
-  if (!b) return `<main class="pickv"><h1>${L('Choose a list')}</h1><div class="lists">${TENABLE.map((b, i) => `<button data-a="tenPick" data-v='["${b.id}"]' class="${X.done[b.id] ? 'done' : ''}"><span>${L(b.q)}</span>${X.done[b.id] ? `<i>${L('Played')}</i>` : `<em>${chip(X.draw[b.id])} starts</em>`}</button>`).join('')}</div><div class="row">${B(T.end, 'endRound', [], 'quiet')}</div></main>`;
+  if (!b) return `<main class="pickv"><h1>${L('Choose a list')}</h1><div class="lists">${TENABLE.map((b, i) => `<button data-a="tenPick" data-v='["${b.id}"]' class="${X.done[b.id] ? 'done' : ''}"><span>${L(b.q)}</span>${X.done[b.id] ? `<i>${L('Played')}</i>` : X.saved?.[b.id] ? `<i>${L('In progress')}</i>` : `<em>${chip(X.draw[b.id])} starts</em>`}</button>`).join('')}</div><div class="row">${B(T.end, 'endRound', [], 'quiet')}</div></main>`;
   /* While the bar climbs, the new answer and the message stay hidden */
   const up = ui.climb, m = up ? null : X.msg, over = X.over && !up, left = over && X.found.length + X.shown.length < 10;
   const cell = i => { const it = b.items[i], f = i !== up?.i && X.found.find(f => f.i === i), miss = !f && X.shown.includes(i); return `<li class="${f ? 'hit' : miss ? 'miss' : ''} ${(f || miss) && fx.slot === i ? 'new' : ''}" ${f ? `style="${tc(f.team)}"` : ''}><b>${i + 1}</b><span>${f || miss ? esc(it.a) : ''}</span>${(f || miss) && it.d ? `<i>${esc(it.d)}</i>` : ''}</li>`; };
@@ -125,7 +125,7 @@ function priceV() {
   return `<main class="pricev ${X.shown ? 'done' : ''}">${pic(l.id)}<div class="side"><h1>${L(l.name)}</h1>${X.shown ? '' : `<p class="desc">${L(l.desc)}</p>`}
   ${X.shown ? `<p class="tag"><small>${L(l.approx ? 'Sold for about' : 'Sold for')}</small><b id="price" data-n="${l.price}" data-c="${l.cur}" ${fx.price ? 'data-go="1"' : ''}>${money(l.price, l.cur)}</b><small>${L(l.date)}</small></p>` : ''}
   <div class="guesses">${teams().map((_, i) => { const g = amount(X.guess[i]), over = X.shown && g > l.price; return `<div style="${tc(i)}" class="${X.shown ? (X.res[i] ? 'win' : 'lose') : ''}"><span class="n">${tn(i)}</span>${X.shown ? `<b>${money(g, l.cur)}</b><i>${over ? L('Too high') + ' ' : ''}+${X.res[i]}</i>` : `<form data-s="lock" data-k="${i}"><span>${l.cur}</span><input id="g${i}" class="secret" data-i="guess" data-k="${i}" autocomplete="off" value="${esc(X.guess[i])}" ${X.locked[i] ? 'disabled' : ''} aria-label="Price guess"><button class="${X.locked[i] ? 'on' : ''}">${X.locked[i] ? L('Locked') : L('Lock')}</button></form>`}</div>`; }).join('')}</div>
-  <div class="row">${X.shown ? B('Objects', 'lotBack', [], 'go') + B(T.end, 'endRound') : B('Reveal', 'priceShow', [], 'go', !all) + B(T.back, 'lotBack', [], 'quiet')}</div></div></main>`;
+  <div class="row">${X.shown ? B('Objects', 'lotBack', [], 'go') + B(T.end, 'endRound') : B('Reveal', 'priceShow', [], 'go', !all)}</div></div></main>`;
 }
 
 const award = (m) => `<div class="award">${teams().map((_, i) => `<div style="${tc(i)}"><span class="n">${tn(i)}</span>${parts(m).map(p => `<button data-a="mAward" data-v='${JSON.stringify([i, p.k])}' class="${S.music.aw[m.id]?.[i + p.k] ? 'on' : ''}">${L(p.t)} +${p.n}</button>`).join('')}</div>`).join('')}</div>`;
@@ -142,7 +142,8 @@ function musicV() {
 
 /* Always in sight in the menu and the quiz, and white until every team has a phone */
 const phoneBtn = () => { const n = teams().filter((_, i) => phoneOn(i)).length; return B(n < S.n ? `Add phones (${n}/${S.n})` : `Phones ${n}/${S.n}`, 'showPhones', [], n < S.n ? 'go' : ''); };
-const topBar = () => ['title', 'draw', 'setup', 'media'].includes(S.phase) ? '' : `<header class="top"><div>${S.cat ? `${esc(CATS[S.cat].name)}` : ''}</div>
+const backBtn = () => B('<i aria-hidden="true">←</i> Back', 'back', [], 'back');
+const topBar = () => S.phase === 'title' ? '' : ['draw', 'setup', 'media'].includes(S.phase) ? `<header class="top">${backBtn()}</header>` : `<header class="top"><div>${backBtn()}${S.cat ? `<span>${esc(CATS[S.cat].name)}</span>` : ''}</div>
   <div class="tools">${S.cat === 'quiz' || S.phase === 'menu' ? phoneBtn() : ''}${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'play' ? B('Scores', 'ui:scores') : ''}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
 const scoreBar = () => !(S.phase === 'menu' || S.phase === 'results' || (S.phase === 'final' && S.finalStep >= S.n)) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
 
