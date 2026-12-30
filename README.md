@@ -13,7 +13,7 @@ The host screen shows every answer and source and can control the whole game. If
 
 ## Team phones
 
-In THE 2026 QUIZ every team answers every question. In PRICE IS RIGHT every team guesses. Teams can do both on a phone: click **Team phones**, scan the QR code and choose a team. No app or account. One phone per team is enough.
+In THE 2026 QUIZ every team answers every question. In HVA KOSTERD every team guesses. Teams can do both on a phone: click **Team phones**, scan the QR code and choose a team. No app or account. One phone per team is enough.
 
 - The phone page (`team.html`) must be on the web, and the laptop and phones need internet. The game itself can run from the downloaded folder.
 - The free public PeerJS server introduces the devices to each other; answers then go directly to the laptop, or through a PeerJS relay if the network blocks that.
@@ -35,18 +35,18 @@ MUSIC LAB is hidden. To bring it back, take out `hide: true` in `CATS` in `js/da
 |---|---|---|
 | 2026's TOP 10's | 3 lists, each team starts one | 10 min |
 | THE 2026 QUIZ | 11 questions | 12 min |
-| PRICE IS RIGHT | 6 objects | 10 min |
+| HVA KOSTERD | 6 objects | 10 min |
 
-In PRICE IS RIGHT, play an expensive object just before the Taylor Swift trash.
+In HVA KOSTERD, play an expensive object just before the Taylor Swift trash.
 
 ## Points
 
-One right answer is one point, in every category: each answer found in a top 10 list, each right quiz answer and each event in the right place. In PRICE IS RIGHT and the "guess the month" question the closest team gets the point; equal teams all get it.
+One right answer is one point, in every category: each answer found in a top 10 list, each right quiz answer and each event in the right place. In HVA KOSTERD and the "guess the month" question the closest team gets the point; equal teams all get it.
 
 ## Host controls
 
-- In PRICE IS RIGHT every team chooses kroner or pounds for each guess. The price is shown in both. The exchange rates are in `js/data.js` (`RATE`).
-- In PRICE IS RIGHT the **?** button shows the story of the object. It never shows the price.
+- In HVA KOSTERD every team chooses kroner or pounds for each guess. The price is shown in both. The exchange rates are in `js/data.js` (`RATE`).
+- In HVA KOSTERD the **?** button shows the story of the object. It never shows the price.
 - The TV shows only questions and answers. The full rules and the story behind each answer are on the host screen, for you to read aloud.
 - To change points, click **Scores** at the top and use − and +. It works on every screen. Before the winner is shown in the final, it is under **More > Change points**, because it shows the scores. Click a team name to type a bigger number or give it the turn.
 - **Back** (top left) goes one page back. It never changes points or answers: a question or a top 10 comes back just as you left it.

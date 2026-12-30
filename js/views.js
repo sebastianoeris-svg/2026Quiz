@@ -40,10 +40,10 @@ const V = {
     <div class="row">${B('Start the game', 'startShow', [], 'go big')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos', 'media', [], 'quiet')}</div></main>`,
 
   menu: () => { const all = SHOWN.every(([c]) => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">Skagen Smackdown 2026</h1>
-    <nav class="doors">${SHOWN.map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
+    <nav class="doors">${SHOWN.map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${c.sub ? `<span class="da">(${esc(c.sub)})</span>` : ''}${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
     <div class="row">${B('Final score', all ? 'final' : 'ui:askFinal', [], all ? 'go' : 'quiet')}</div></main>`; },
 
-  intro: () => { const c = CATS[S.cat]; return `<main class="intro"><h1 class="logo">${esc(c.name)}</h1><p class="lead">${L(c.how)}</p>
+  intro: () => { const c = CATS[S.cat]; return `<main class="intro"><h1 class="logo">${esc(c.name)}${c.sub ? `<span class="da sub">(${esc(c.sub)})</span>` : ''}</h1><p class="lead">${L(c.how)}</p>
     <div class="row">${S.cat === 'quiz' || S.cat === 'ten' ? '' : teams().map((_, i) => `<button class="team ${S.turn === i ? 'on' : ''}" style="${tc(i)}" data-a="turn" data-v="[${i}]" ${S.last === i ? 'disabled' : ''}>${tn(i)}</button>`).join('')}</div><div class="row">${B('Start', 'begin', [], 'go big')}</div></main>`; },
 
   play: () => ({ ten: tenV, quiz: quizV, price: priceV, music: musicV })[S.cat](),

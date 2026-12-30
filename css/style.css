@@ -151,9 +151,10 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;min-height:0;p
 .top{position:relative;z-index:2;grid-row:1;grid-column:1}#app>main{grid-column:1}.top>div:first-child{display:flex;align-items:center;gap:1rem}.back{background:none;color:var(--soft);font-weight:550;padding:.3rem .8rem;margin-left:-.8rem;white-space:nowrap}.back:hover{color:var(--ink)}
 @media(max-width:900px){.top{gap:.4rem;padding-left:4vw;padding-right:4vw}.top>div:first-child span{display:none}.tools button{padding:.3rem .5rem}}
 
-/* The ? button in Price is Right */
+/* The ? button in Hva Kosterd */
 .ttl{display:flex;align-items:flex-start;gap:1rem;justify-content:space-between}.ask{flex:none;width:3rem;height:3rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:none;color:var(--gold);font-size:1.6rem;font-weight:700;line-height:1}.dlg.info{max-width:56rem}.info p{font-size:1.45rem;line-height:1.45}.info .da{display:block;margin-top:.5em}
 /* Choose kroner or pounds */
 .curs{display:inline-flex;flex:none;gap:.35rem}.curs button{min-width:3.2rem;padding-inline:.6rem;border:2px solid var(--line)}.curs button.on{background:var(--gold);color:#221c3c;border-color:var(--gold);opacity:1}.tag .two{font-size:2.4rem}
 /* Scores pop-up: change points with one click */
 .adj>div{display:grid;grid-template-columns:minmax(0,1fr) auto 5rem auto;gap:.8rem;align-items:center;border-top:1px solid var(--line);padding:.7rem 0}.adj .n{background:none;border:0;padding:.4rem 0;text-align:left;font-size:1.5rem;overflow-wrap:anywhere}.adj b{font-size:2rem;text-align:center}.adj>div>button:not(.n){min-width:3.6rem;font-size:1.7rem;font-weight:700;line-height:1}
+.logo .sub{font-size:.36em;margin-top:.35em;-webkit-text-fill-color:var(--soft)}

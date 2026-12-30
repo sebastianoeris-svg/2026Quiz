@@ -15,7 +15,7 @@ function hostPlay() {
 const allKeys = () => `<details class="all" ${linked ? '' : 'open'}><summary>${L('All answers and sources')}</summary>
   <h3>${esc(CATS.ten.name)}</h3>${TENABLE.map(b => `<h4>${L(b.q)}</h4>${keyV(b, `<p>${b.items.map((x, i) => (b.pool ? '' : i + 1 + '. ') + esc(x.a) + (x.d ? ` (${x.d})` : '')).join(', ')}</p>`)}`).join('')}
   <h3>THE 2026 QUIZ</h3>${QUIZ.map(d => `<h4>${L(d.q)}</h4>${keyV(d, ansQ(d) + more(d))}`).join('')}
-  <h3>PRICE IS RIGHT</h3>${LOTS.map(l => `<h4>${L(l.name)}</h4>${keyV(l, `<strong>${bothPrices(l)}</strong>${l.cur === '$' ? ` (${money(l.price, l.cur)})` : ''} ${L(l.date)}${more(l)}`)}`).join('')}</details>`;
+  <h3>${esc(CATS.price.name)}</h3>${LOTS.map(l => `<h4>${L(l.name)}</h4>${keyV(l, `<strong>${bothPrices(l)}</strong>${l.cur === '$' ? ` (${money(l.price, l.cur)})` : ''} ${L(l.date)}${more(l)}`)}`).join('')}</details>`;
 function hostView() {
   const p = S.phase;
   return `<div class="host"><header><h1>${L('Host screen')}</h1><p class="${linked ? 'ok' : 'warn'}">${linked ? L('Connected to the TV screen. Do not show this window.') : L('Not connected to a game. You can still read the answers.')}</p></header>
