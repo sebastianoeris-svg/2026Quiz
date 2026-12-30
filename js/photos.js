@@ -7,5 +7,6 @@ const PHOTOS = {
   trash: { file: 'assets/img/trash.jpg' },   // news photo sent by the host
   trex: { file: 'assets/img/trex.jpg', fit: 'contain' },   // press photo sent by the host; the bids on the screen are painted over
   hat: { file: 'assets/img/hat.jpg' },   // auction photo sent by the host
+  dress: { file: 'assets/img/dress.jpg' },   // auction photo sent by the host
   'q-lokke': { file: 'assets/img/lokke.jpg' },   // press photo sent by the host, photographer unknown
 };

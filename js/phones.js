@@ -36,7 +36,7 @@ function fromPhone(c, m) {
   if (m.k === 'team') { const i = m.i; PH.conns.set(c, Number.isInteger(i) && i >= 0 && i < S.n ? i : null); render(); pushState(); tellPhone(c); return; }
   const i = PH.conns.get(c); if (i === null || S.paused || S.phase !== 'play') { tellPhone(c); return; }
   if (m.k === 'ans' && S.cat === 'quiz' && m.id === Q().id) act('qAns', i, m.v);
-  if (m.k === 'price' && S.cat === 'price' && m.id === S.price.lot && !S.price.shown) act('phoneGuess', i, m.v === null ? null : String(m.v).slice(0, 24));
+  if (m.k === 'price' && S.cat === 'price' && m.id === S.price.lot && !S.price.shown) act('phoneGuess', i, m.v === null ? null : String(m.v).slice(0, 24), m.c);
   tellPhone(c);
 }
 /* What one team may see. The right answer is only included after the reveal. */
@@ -49,7 +49,7 @@ function phoneView(i) {
     o.screen = { t: d.o ? 'mc' : d.ev ? 'order' : d.f === 'month' ? 'month' : 'text', id: d.id, q: d.q, mine: q.ans[i], done: q.done, o: d.f === 'month' ? MONTHS : d.o, ev: d.ev && shuffled(d).map(e => e.t) };
     if (q.done) Object.assign(o.screen, { right: d.o ? d.o[d.c] : d.ev ? null : d.ans, got: S.given['q:' + d.id]?.[i] || 0, hits: d.ev && q.ans[i] ? hits(d, q.ans[i]) : null });
   }
-  if (S.phase === 'play' && S.cat === 'price' && lot()) { const l = lot(), P = S.price; o.screen = { t: 'price', id: l.id, q: l.name, cur: l.cur, mine: P.locked[i] ? P.guess[i] : null, done: P.shown }; if (P.shown) Object.assign(o.screen, { right: money(l.price, l.cur), got: P.res[i] }); }
+  if (S.phase === 'play' && S.cat === 'price' && lot()) { const l = lot(), P = S.price; o.screen = { t: 'price', id: l.id, q: l.name, curs: CURS, mine: P.locked[i] ? P.cur[i] + P.guess[i] : null, done: P.shown }; if (P.shown) Object.assign(o.screen, { right: bothPrices(l), got: P.res[i] }); }
   return o;
 }
 function tellPhone(c) { try { const v = phoneView(PH.conns.get(c) ?? null), j = JSON.stringify(v); if (j !== c.said) { c.said = j; c.send(v); } } catch { } }
