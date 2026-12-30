@@ -48,7 +48,7 @@ One right answer is one point, in every category: each answer found in a top 10 
 - In PRICE IS RIGHT every team chooses kroner or pounds for each guess. The price is shown in both. The exchange rates are in `js/data.js` (`RATE`).
 - In PRICE IS RIGHT the **?** button shows the story of the object. It never shows the price.
 - The TV shows only questions and answers. The full rules and the story behind each answer are on the host screen, for you to read aloud.
-- In the quiz the standings show after every question. Everywhere else, click **Scores** at the top. Click a team there to change points or give it the turn.
+- To change points, click **Scores** at the top and use − and +. It works on every screen. Before the winner is shown in the final, it is under **More > Change points**, because it shows the scores. Click a team name to type a bigger number or give it the turn.
 - **Back** (top left) goes one page back. It never changes points or answers: a question or a top 10 comes back just as you left it.
 - `F` full screen, `P` pause, `T` 30-second timer, `U` undo. Undo takes back scores and reveals.
 - Scores are saved automatically. Reloading the page continues the game.
@@ -62,6 +62,6 @@ Checked on 28 and 29 December 2026. Sources stand beside every question in `js/d
 
 `js/data.js` questions, answers, sources · `js/photos.js` photos and credits · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/phones.js` connection to the phones · `team.html` and `js/team.js` the phone page · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
 
-Photos kept in the folder but no longer shown: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`. The Pikachu card, the wedding trash, the T. rex, the bowler hat, the dress and the Lars Løkke picture are auction and press photos for private party use and not free to reuse.
+Photos kept in the folder but no longer shown: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`. The Pikachu card, the wedding trash, the T. rex, the bowler hat, the dress, the toe and the Lars Løkke picture are auction and press photos for private party use and not free to reuse.
 
 Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`). PeerJS and qrcode-generator, MIT License (`assets/lib/LICENSES.txt`).

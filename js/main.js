@@ -30,7 +30,7 @@ document.addEventListener('submit', e => {
   if (s === 'tenSay') { const v = i.value; i.value = ''; act('tenSay', v); }
   if (s === 'qAns') act('qAns', +f.dataset.k, i.value);
   if (s === 'lock') act('lock', +f.dataset.k, i.value);
-  if (s === 'adjustBy') { const n = parseInt(i.value.replace(/\s/g, ''), 10); if (n) { i.value = ''; act('adjust', +f.dataset.k, n); } }
+  if (s === 'adjustBy') { const n = parseInt(i.value.replace(/\s/g, '').replace(/[−–]/, '-'), 10); if (n) { i.value = ''; act('adjust', +f.dataset.k, n); } }
 });
 document.addEventListener('input', e => { const t = e.target, d = t.dataset; if (d.vol !== undefined) { P.gain = +t.value; if (P.g) P.g.gain.value = P.gain; } if (d.i) d.p !== undefined ? act(d.i, d.k, d.p, t.value) : act(d.i, +d.k, t.value); });
 document.addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.f && t.files[0]) putFile(d.f, { name: t.files[0].name, blob: t.files[0] }); if (d.u !== undefined) { const v = t.value.trim(); if (/^https?:/.test(v)) putFile(d.u, { name: v.split('/').pop().slice(0, 40), url: v }); } });
