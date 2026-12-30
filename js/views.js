@@ -108,7 +108,7 @@ function quizV() {
   const last = S.quiz.i + 1 >= QUIZ.length;
   if (q.board) return `<main class="boardv"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p>${standings(S.given['q:' + d.id] || [0, 0, 0])}<div class="row">${B(last ? T.end : T.next, 'qNext', [], 'go')}</div></main>`;
   /* Teams are only dots here, so the question gets the whole screen. Names and points come on the standings screen. */
-  const n = teams().filter((_, i) => q.ans[i] !== null).length, typing = teams().map((_, i) => i).filter(i => !phoneOn(i));
+  const n = teams().filter((_, i) => q.ans[i] !== null).length, typing = teams().map((_, i) => i);   // every team, also one with a phone: the phone may fail
   const cell = i => q.ans[i] !== null ? `<span>Answered</span>${B('Change', 'qAns', [i, null], 'quiet')}` : ansIn(d, i);
   const said = q.done && !d.o ? `<div class="said">${teams().map((_, i) => `<div><span class="chip" style="${tc(i)}">${ansTxt(d, q.ans[i])}</span>${markBtn(d, i)}</div>`).join('')}</div>` : '';
   const type = !q.done && ui.type && typing.length ? `<div class="tans">${typing.map(i => `<div style="${tc(i)}"><span class="n">${tn(i)}</span><div>${cell(i)}</div></div>`).join('')}</div>` : '';
