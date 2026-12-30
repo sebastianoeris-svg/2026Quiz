@@ -60,6 +60,6 @@ Checked on 28 and 29 December 2026. Sources stand beside every question in `js/d
 
 `js/data.js` questions, answers, sources · `js/photos.js` photos and credits · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/phones.js` connection to the phones · `team.html` and `js/team.js` the phone page · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
 
-Photos: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`. The Lars Løkke picture is a press photo for private party use and is not free to reuse.
+Photos kept in the folder but no longer shown: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`. The Lars Løkke picture is a press photo for private party use and is not free to reuse.
 
 Font: Archivo, SIL Open Font License (`assets/fonts/OFL.txt`). PeerJS and qrcode-generator, MIT License (`assets/lib/LICENSES.txt`).
