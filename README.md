@@ -1,4 +1,4 @@
-# 2026 - The Game
+# Skagen Smackdown 2026
 
 A New Year's Eve gameshow in English, with Danish translations of the questions and answers, for 2 or 3 teams, run by one host from a laptop. No installation, no accounts, works offline.
 

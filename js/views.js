@@ -25,7 +25,7 @@ function pile(n) { const o = []; for (let y = BR - br - 6; o.length < n; y -= br
 const bowl = n => `<svg viewBox="-190 -190 380 380" aria-hidden="true"><circle class="glass" r="${BR}"/><g id="balls">${pile(n).map(([x, y], i) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 47 % 180})"><circle r="${br}"/><path d="M${-br} 0H${br}"/></g>`).join('')}</g></svg>`;
 
 const V = {
-  title: () => { const f = files.get('theme'); return `<main class="title"><h1 class="logo">2026 - The Game</h1><div class="row mid">${B('Next', 'draw', [], 'go big')}</div>
+  title: () => { const f = files.get('theme'); return `<main class="title"><h1 class="logo">Skagen Smackdown 2026</h1><div class="row mid">${B('Next', 'draw', [], 'go big')}</div>
     <div class="row mid song">${f ? `${B(themeOn() ? 'Pause music' : 'Play music', 'ui:theme', [], '')}<label class="btn quiet">Change song<input type="file" accept="audio/*" data-f="theme"></label>${B('Remove', 'ui:delFile', ['theme'], 'quiet')}` : `<label class="btn quiet">Add a song<input type="file" accept="audio/*" data-f="theme"></label>`}</div>${ui.themeErr ? '<p class="note">This song cannot be played. Try an MP3 or M4A file.</p>' : ''}</main>`; },
 
   draw: () => {
@@ -39,7 +39,7 @@ const V = {
     <div class="teams">${teams().map((t, i) => { const next = COLORS[(COLORS.indexOf(t.color) + 1) % COLORS.length], m = S.picked.filter(p => p.t === i).map(p => S.people[p.i]); return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><div><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="${teamName(i)}" aria-label="Team name">${m.length ? `<p>${esc(m.join(', '))}</p>` : ''}</div></div>`; }).join('')}</div>
     <div class="row">${B('Start the game', 'startShow', [], 'go big')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos', 'media', [], 'quiet')}</div></main>`,
 
-  menu: () => { const all = SHOWN.every(([c]) => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">2026 - The Game</h1>
+  menu: () => { const all = SHOWN.every(([c]) => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">Skagen Smackdown 2026</h1>
     <nav class="doors">${SHOWN.map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
     <div class="row">${B('Final score', all ? 'final' : 'ui:askFinal', [], all ? 'go' : 'quiet')}</div></main>`; },
 
