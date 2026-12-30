@@ -13,7 +13,7 @@ const CATS = {
     rules: ['All teams answer every question, on their phone or on paper. Keep it secret.',
             'Every team with the right answer gets 1 point.',
             'Put it in order: 1 point for each event in the right place.'] },
-  price: { name: 'HVA KOSTERD', sub: 'What does it cost?', how: 'Guess in kroner or pounds. Get closest without going over.',
+  price: { name: '2026 AUCTIONS', how: 'Guess in kroner or pounds. Get closest without going over.',
     rules: ['All teams guess the price in secret.',
             'Closest without going over: 1 point.',
             'If everyone is too high, the closest gets the point.'] },
