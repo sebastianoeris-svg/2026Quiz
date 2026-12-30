@@ -17,11 +17,13 @@ const CATS = {
     rules: ['All teams guess the price in secret.',
             'Closest without going over: 1 point.',
             'If everyone is too high, the closest gets the point.'] },
-  music: { name: 'MUSIC LAB', how: 'Listen and write down the song and the artist.',
+  music: { hide: true, name: 'MUSIC LAB', how: 'Listen and write down the song and the artist.',
     rules: ['Pick a sound. Listen. All teams write down their answer.',
             '1 point for each song and 1 point for each artist.',
             'All teams can score on every sound.'] },
 };
+/* The categories in the game. Take out `hide: true` above to bring one back. */
+const SHOWN = Object.entries(CATS).filter(([, c]) => !c.hide);
 
 const SRC = {
   numbers: ['The Numbers', 'https://www.the-numbers.com/box-office-records/worldwide/all-movies/cumulative/released-in-2026'],

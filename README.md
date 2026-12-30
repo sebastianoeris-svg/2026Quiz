@@ -23,34 +23,25 @@ In THE 2026 QUIZ every team answers every question. In PRICE IS RIGHT every team
 - No phone? Teams write on paper, and the host enters the answer on the host screen, or on the TV with **Type answers**. For "Put it in order", type the letters, for example `BDACE`.
 - Spelling mistakes are accepted. Click **Correct** or **Wrong** after the reveal to change a decision.
 
-## Before the party: Music Lab
+## Photos
 
-Two warm-up sounds are built in. All other sounds are yours to add, because songs are copyrighted and the AI songs are about your own guests.
+Click **Photos** on the team names page or under **More**, or click an empty **Add photo** frame in the game. Files are stored in that browser on that computer, so add them on the laptop you will use, in the same browser.
 
-Click **Photos and music**:
+MUSIC LAB is hidden. To bring it back, take out `hide: true` in `CATS` in `js/data.js`.
 
-- **Backwards music:** add the normal song file. The game reverses it and can play it forwards after the reveal. Set the start second and length.
-- **Mashup:** add one finished mashup, or two songs that the game plays together.
-- **AI songs:** make them in a music tool of your choice (a text to paste is included) with facts you know about each guest, then add the files and the person's name.
-
-Files are stored in that browser on that computer. Add them on the laptop you will use, in the same browser, and open the game from the same place. Direct links to sound files only work if the other site allows it; a file is safer.
-
-Photos: add your own photo or short video on the same page, or click an empty **Add photo** frame in the game.
-
-## Suggested running order (about 45 minutes)
+## Suggested running order (about 35 minutes)
 
 | Category | Play | Time |
 |---|---|---|
 | 2026's TOP 10's | 3 lists, each team starts one | 10 min |
 | THE 2026 QUIZ | 11 questions | 12 min |
 | PRICE IS RIGHT | 5 of 9 objects | 10 min |
-| MUSIC LAB | 5 or 6 sounds | 10 min |
 
 In PRICE IS RIGHT, play an expensive object just before the Taylor Swift trash.
 
 ## Points
 
-One right answer is one point, in every category: each answer found in a top 10 list, each right quiz answer, each event in the right place, each song and each artist. In PRICE IS RIGHT and the "guess the month" question the closest team gets the point; equal teams all get it.
+One right answer is one point, in every category: each answer found in a top 10 list, each right quiz answer and each event in the right place. In PRICE IS RIGHT and the "guess the month" question the closest team gets the point; equal teams all get it.
 
 ## Host controls
 

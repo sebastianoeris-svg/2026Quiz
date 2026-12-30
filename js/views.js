@@ -37,10 +37,10 @@ const V = {
 
   setup: () => `<main class="setup"><h1>Name your teams</h1>
     <div class="teams">${teams().map((t, i) => { const next = COLORS[(COLORS.indexOf(t.color) + 1) % COLORS.length], m = S.picked.filter(p => p.t === i).map(p => S.people[p.i]); return `<div class="tset" style="${tc(i)}"><button class="dot" data-a="color" data-v='${JSON.stringify([i, next])}' aria-label="Change colour"></button><div><input id="name${i}" data-i="name" data-k="${i}" value="${esc(t.name)}" maxlength="22" placeholder="${teamName(i)}" aria-label="Team name">${m.length ? `<p>${esc(m.join(', '))}</p>` : ''}</div></div>`; }).join('')}</div>
-    <div class="row">${B('Start the game', 'startShow', [], 'go big')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos and music', 'media', [], 'quiet')}</div></main>`,
+    <div class="row">${B('Start the game', 'startShow', [], 'go big')}${B('Team phones', 'ui:phones', [], 'quiet')}${B('Host screen', 'ui:host', [], 'quiet')}${B('Photos', 'media', [], 'quiet')}</div></main>`,
 
-  menu: () => { const all = Object.keys(CATS).every(c => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">2026 - The Game</h1>
-    <nav class="doors">${Object.entries(CATS).map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
+  menu: () => { const all = SHOWN.every(([c]) => S.played[c] === 'done'); return `<main class="menu"><h1 class="logo">2026 - The Game</h1>
+    <nav class="doors">${SHOWN.map(([k, c]) => `<button class="door ${S.played[k] || ''}" data-a="open" data-v='["${k}"]'><strong>${esc(c.name)}</strong>${S.played[k] ? `<small>${L(S.played[k] === 'done' ? 'Played' : 'In progress')}</small>` : ''}</button>`).join('')}</nav>
     <div class="row">${B('Final score', all ? 'final' : 'ui:askFinal', [], all ? 'go' : 'quiet')}</div></main>`; },
 
   intro: () => { const c = CATS[S.cat]; return `<main class="intro"><h1 class="logo">${esc(c.name)}</h1><p class="lead">${L(c.how)}</p>
@@ -55,14 +55,14 @@ const V = {
     <div class="podium">${o.slice().reverse().map(i => { const seen = o.indexOf(i) < st, r = rank(i); return `<div class="p${r} ${seen ? 'seen' : ''} ${o.indexOf(i) === st - 1 ? 'new' : ''}" style="${tc(i)}">${seen ? `<span class="n">${tn(i)}</span><span class="block"><b>${r}</b><span>${S.teams[i].score} ${S.teams[i].score === 1 ? 'point' : T.pts}</span></span>` : '<span class="n">?</span><span class="block"><b>?</b></span>'}</div>`; }).join('')}</div>
     <div class="row mid">${done ? `<p class="lead">${L('Happy New Year!')}</p>${B(T.menu, 'menu', [], 'quiet')}` : B(st === S.n - 1 ? 'The winner' : 'Next', 'finalNext', [], 'go big')}</div></main>`; },
 
-  media: () => `<main class="media"><h1>${L('Photos and music')}</h1><p class="warn">${L('Host only: shows the answers')}</p>
+  media: () => `<main class="media"><h1>${L('Photos')}</h1><p class="warn">${L('Host only: shows the answers')}</p>
     <p class="note">${L('Files are saved in this browser only.')}</p>
     <div class="row">${B('Done', 'mediaDone', [], 'go')}</div>
     <h2>${L('Photos')}</h2>
     <div class="thumbs">${[...LOTS.map(l => [l.id, l.name]), ...QUIZ.filter(q => q.art).map(q => [q.id, q.ans])].map(([id, n]) => `<div>${pic(id)}<p>${L(n)}</p>${files.has('img:' + id) ? B('Remove', 'ui:delFile', ['img:' + id], 'quiet') : hasPic(id) ? `<label class="btn quiet">${L('Replace')}<input type="file" accept="image/*,video/mp4,video/webm" data-f="img:${id}"></label>` : ''}</div>`).join('')}</div>
-    <h2>${L('Music')}</h2><p class="note">${L('Backwards music: add the normal song.')}</p><div class="slots">${S.slots.filter(m => !m.demo).map(m => slotV(m)).join('')}</div>
+    ${CATS.music.hide ? '' : `<h2>${L('Music')}</h2><p class="note">${L('Backwards music: add the normal song.')}</p><div class="slots">${S.slots.filter(m => !m.demo).map(m => slotV(m)).join('')}</div>
     <div class="row">${Object.entries(MF).map(([f, n]) => B(`Add: ${n}`, 'slotAdd', [f])).join('')}</div>
-    <details><summary>${L('Text to paste into an AI music tool')}</summary><textarea id="prompt" readonly rows="6">Write a funny, friendly 30-second party song about one person. Do NOT say the name. Use only these facts: 1) [fact] 2) [fact] 3) [fact]. Keep it kind. Style: [pop / Danish schlager / rap]. Simple English words, with a chorus everyone can sing.</textarea>${B('Copy the text', 'ui:copy')}</details></main>`,
+    <details><summary>${L('Text to paste into an AI music tool')}</summary><textarea id="prompt" readonly rows="6">Write a funny, friendly 30-second party song about one person. Do NOT say the name. Use only these facts: 1) [fact] 2) [fact] 3) [fact]. Keep it kind. Style: [pop / Danish schlager / rap]. Simple English words, with a chorus everyone can sing.</textarea>${B('Copy the text', 'ui:copy')}</details>`}</main>`,
 };
 
 const slotV = m => { const f = (k, l, ph = '') => `<label>${L(l)}<input id="${m.id}${k}" data-i="slotSet" data-k="${m.id}" data-p="${k}" value="${esc(m[k] ?? '')}" placeholder="${esc(ph)}"></label>`; const up = (n, l) => `<label class="btn ${files.has(m.id + ':' + n) ? 'ok' : ''}">${files.has(m.id + ':' + n) ? esc(files.get(m.id + ':' + n).name) : L(l)}<input type="file" accept="audio/*" data-f="${m.id}:${n}"></label>`;
@@ -154,7 +154,7 @@ function overlay() {
   if (ui.names) return `<div class="dlg"><h2>Names in the draw</h2><p>One name on each line.</p><textarea id="people" rows="10">${esc(S.people.join('\n'))}</textarea><div class="row">${B('Save', 'ui:saveNames', [], 'go')}${B('Cancel', 'ui:close')}</div></div>`;
   if (ui.ask) return `<div class="dlg"><h2>${L(ui.ask.t)}</h2><div class="row">${B('Yes', 'ui:yes', [], 'bad')}${B('No', 'ui:close', [], 'go')}</div></div>`;
   if (ui.link) return `<div class="dlg"><h2>${L('Host screen')}</h2><p>${L('Your browser did not open a new window. Open this link in a new window and keep it on the laptop screen.')}</p><p><a href="#host" target="_blank" rel="opener">${esc(location.href.split('#')[0].slice(0, 80))}#host</a></p><div class="row">${B('Close', 'ui:close', [], 'go')}</div></div>`;
-  if (ui.more) return `<div class="dlg"><h2>${L('More')}</h2><div class="stack">${B('Undo', 'ui:go', ['undo'], '', !history_.length)}${B('Pause', 'ui:go', ['pause'])}${B('Team phones', 'ui:phones')}${B('Host screen', 'ui:host')}${B('Full screen', 'ui:full')}${B(S.mute ? 'Sounds on' : 'Sounds off', 'mute')}${B('Start page', 'ui:go', ['title'])}${B('Teams', 'ui:go', ['setup'])}${B('Photos and music', 'ui:go', ['media'])}${S.phase === 'play' ? B(T.end, 'ui:go', ['endRound']) : ''}${B('New game', 'ui:ask', ['reset', [true], 'Start again from the start page? Points and teams will be lost.'])}${B('Reset everything', 'ui:ask', ['reset', [false], 'Reset everything? Teams and points will be lost.'])}${B('Close', 'ui:close')}</div></div>`;
+  if (ui.more) return `<div class="dlg"><h2>${L('More')}</h2><div class="stack">${B('Undo', 'ui:go', ['undo'], '', !history_.length)}${B('Pause', 'ui:go', ['pause'])}${B('Team phones', 'ui:phones')}${B('Host screen', 'ui:host')}${B('Full screen', 'ui:full')}${B(S.mute ? 'Sounds on' : 'Sounds off', 'mute')}${B('Start page', 'ui:go', ['title'])}${B('Teams', 'ui:go', ['setup'])}${B('Photos', 'ui:go', ['media'])}${S.phase === 'play' ? B(T.end, 'ui:go', ['endRound']) : ''}${B('New game', 'ui:ask', ['reset', [true], 'Start again from the start page? Points and teams will be lost.'])}${B('Reset everything', 'ui:ask', ['reset', [false], 'Reset everything? Teams and points will be lost.'])}${B('Close', 'ui:close')}</div></div>`;
   if (S.paused) return `<div class="dlg pause"><h2>${L('Break')}</h2><div class="row mid">${B('Continue', 'pause', [], 'go big')}</div></div>`;
   return '';
 }
