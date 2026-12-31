@@ -9,6 +9,8 @@ const showMap = me => { const box = document.getElementById('mapbox'); if (!box)
 /* The map takes the space that is left, so the Send button is always on the screen */
 const fitMap = () => { const box = document.getElementById('mapbox'); if (box) box.style.height = Math.max(230, innerHeight - box.getBoundingClientRect().top - scrollY - 122) + 'px'; };
 addEventListener('resize', fitMap); document.fonts?.ready.then(fitMap);
+/* The last minute: when it is over, the country that is tapped is sent by itself */
+function tick(left) { const s = view?.screen; if (s?.t !== 'map' || s.done) return; s.left = left; const e = document.getElementById('left'); if (e) { e.textContent = left; e.classList.toggle('hot', left <= 10); } if (left <= 0 && s.mine === null && draft) sendAns(draft); }
 let peer = null, conn = null, view = null, draft = null, cur = null, draftId = null, heard = 0, tries = 0;
 const send = m => { if (conn?.open) conn.send(m); };
 
@@ -18,7 +20,7 @@ function connect() {
   heard = Date.now(); const p = peer = new Peer({ ...(window.PEER_OPTS || {}) });
   p.on('open', () => { if (p !== peer) return; const c = conn = p.connect('games2026-' + code, { reliable: true });
     c.on('open', () => { heard = Date.now(); tries = 0; net.hidden = true; const t = get(); if (t !== null) send({ k: 'team', i: t }); });
-    c.on('data', m => { if (c !== conn) return; heard = Date.now(); if (m?.k === 'view') { view = m; draw(); } }); });
+    c.on('data', m => { if (c !== conn) return; heard = Date.now(); if (m?.k === 'view') { view = m; draw(); } if (m?.k === 'time') tick(m.left); }); });
 }
 setInterval(() => { send({ k: 'ping' }); if (Date.now() - heard > (conn?.open ? 8000 : 12000)) connect(); }, 2500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { send({ k: 'ping' }); if (!conn?.open) connect(); } });
@@ -31,14 +33,15 @@ function draw() {
   const typing = document.activeElement?.id === 'in';
   const top = `<header><span>${esc(me.n)}: ${+me.s}</span><button data-team="x">Change team</button></header>`, head = `<h1>${L(s.q)}</h1>`; let body = '';
   const mineText = () => s.t === 'map' ? L(WORLD[s.mine.c]) : s.o ? L(s.o[s.mine]) : s.t === 'order' ? `<span class="list">${s.mine.map((k, i) => `<span class="${s.hits && !s.hits[i] ? 'soft' : ''}">${s.hits ? (s.hits[i] ? '✓' : '✗') : i + 1 + '.'} ${L(s.ev[k])}</span>`).join('')}</span>` : esc(s.mine);
-  if (s.t === 'wait') body = '<p class="big">Look at the TV</p>';
+  if (s.t === 'wait') body = `<p class="big">${s.ready ? 'Get ready! Next: the map' : 'Look at the TV'}</p>`;
   else if (s.done) body = `${head}<p class="big">+${+s.got}</p>${s.hits ? `<p>${s.hits.filter(Boolean).length} of ${s.hits.length} in the right place</p>` : ''}${s.right ? `<div><p class="soft">Right answer</p><p class="big">${L(s.right)}</p></div>` : ''}${s.mine !== null ? `<div><p class="soft">Your answer</p><p>${mineText()}</p></div>` : ''}`;
   else if (s.mine !== null) body = `${head}<div><p class="soft">Your answer is sent</p><div class="${s.t === 'order' ? '' : 'big'}">${mineText()}</div></div>${s.t === 'map' ? '' : '<button class="quiet" data-change>Change it</button>'}`;
   else if (s.o) body = `${head}<div class="list ${s.t}">${s.o.map((o, i) => `<button data-pick="${i}" class="${draft === i ? 'on' : ''}">${s.t === 'mc' ? `<b>${'ABCD'[i]}</b>` : ''}<span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft === null ? 'disabled' : ''}>Send</button>`;
+  else if (s.t === 'map' && s.late) body = `${head}<p class="big">Time is up!</p>`;
   else if (s.t === 'map') {   // only the text and the button change: a redraw must not disturb a finger on the map
     const name = draft ? `<p class="big">${L(WORLD[draft.c])}</p>` : '<p class="soft">Zoom in and tap a country. You can only send once.</p>', old = document.getElementById('mapbox');
-    if (old && map && old.dataset.id === key + v.me) { document.getElementById('picked').innerHTML = name; app.querySelector('[data-send]').disabled = !draft; showMap(me); return; }
-    body = `${head.replace('<h1', '<h1 class="small"')}<div id="mapbox" data-id="${esc(key + v.me)}"></div><div class="lock"><div id="picked">${name}</div><button class="go" data-send ${draft ? '' : 'disabled'}>Send</button></div>`;
+    if (old && map && old.dataset.id === key + v.me) { document.getElementById('picked').innerHTML = name; app.querySelector('[data-send]').disabled = !draft; document.getElementById('left').textContent = s.left ?? ''; showMap(me); return; }
+    body = `<div class="withtime">${head.replace('<h1', '<h1 class="small"')}<b id="left" class="${s.left !== null && s.left <= 10 ? 'hot' : ''}">${s.left ?? ''}</b></div><div id="mapbox" data-id="${esc(key + v.me)}"></div><div class="lock"><div id="picked">${name}</div><button class="go" data-send ${draft ? '' : 'disabled'}>Send</button></div>`;
   }
   else if (s.t === 'order') body = `${head}<p class="soft">Tap them in the right order</p><div class="list">${s.ev.map((o, i) => `<button data-ord="${i}" class="${draft.includes(i) ? 'on' : ''}"><b>${draft.includes(i) ? draft.indexOf(i) + 1 : ''}</b><span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft.length < s.ev.length ? 'disabled' : ''}>Send</button>`;
   else body = `${head}<form class="list">${s.curs ? `<p class="soft">Choose a currency</p><div class="curs">${s.curs.map((c, i) => `<button type="button" data-cur="${i}" class="${cur === i ? 'on' : ''}">${['Kroner (kr.)', 'Pounds (£)'][i]}</button>`).join('')}</div>` : ''}<input id="in" autocomplete="off" maxlength="60" aria-label="Your answer" ${s.t === 'price' ? 'placeholder="For example 25000 or 2.5 million"' : 'placeholder="Your answer"'} value="${esc(draft)}"><button class="go" ${s.curs && cur === null ? 'disabled' : ''}>Send</button></form>`;

@@ -1,7 +1,7 @@
 /* Drawing, clicks, typing, keys, timer, confetti. */
 let lastScreen = '';
 const app = document.getElementById('app'), over = document.getElementById('over');
-const screenId = () => [S.phase, S.cat, S.finalStep, S.ten.board, S.quiz.i, S.quiz.q?.board, S.price.lot, S.music.cur].join();
+const screenId = () => [S.phase, S.cat, S.finalStep, S.ten.board, S.quiz.i, S.quiz.q?.board, S.quiz.q?.ready, S.price.lot, S.music.cur].join();
 function render() {
   const a = document.activeElement, keep = a?.id && 'value' in a ? { id: a.id, v: a.value, s: a.type === 'text' ? a.selectionStart : null } : null, det = !!document.querySelector('.all[open]'), y = [app.scrollTop, document.querySelector('main')?.scrollTop, scrollY];
   const id = screenId(), same = id === lastScreen; lastScreen = id;
@@ -40,7 +40,7 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
   if (k === 'f' && !IS_HOST) UI.full(); if (k === 'u') act('undo'); if (k === 't' && S.phase === 'play') act('timer', 30);
 });
-setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
+setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); if (S.phase === 'play' && S.cat === 'quiz' && Q().f === 'map') { const id = Q().id; setTimeout(() => act('qLate', id), 2500); } } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); phoneTime(t.left); }, 1000);
 
 /* The map in the quiz. Reveal: the map is scanned, the first team's pin drops, its country turns green or red, then the next team. Right after the last team, all the other right countries turn gold at once. */
 let map = null, mapFor = null;

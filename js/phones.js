@@ -36,7 +36,7 @@ function fromPhone(c, m) {
   if (m.k === 'team') { const i = m.i; PH.conns.set(c, Number.isInteger(i) && i >= 0 && i < S.n ? i : null); render(); pushState(); tellPhone(c); return; }
   /* On the map a team has one pin per question, also with two phones. Only the host can clear it. */
   const i = PH.conns.get(c); if (i === null || S.paused || S.phase !== 'play') { tellPhone(c); return; }
-  if (m.k === 'ans' && S.cat === 'quiz' && m.id === Q().id && !(Q().f === 'map' && S.quiz.q.ans[i])) act('qAns', i, m.v);
+  if (m.k === 'ans' && S.cat === 'quiz' && m.id === Q().id && !(Q().f === 'map' && (S.quiz.q.ans[i] || S.quiz.q.late || needsStart()))) act('qAns', i, m.v);
   if (m.k === 'price' && S.cat === 'price' && m.id === S.price.lot && !S.price.shown) act('phoneGuess', i, m.v === null ? null : String(m.v).slice(0, 24), m.c);
   tellPhone(c);
 }
@@ -48,14 +48,17 @@ function phoneView(i) {
   if (wait) o.teams.forEach((t, k) => { t.s -= S.given['q:' + Q().id]?.[k] || 0; });
   if (S.paused) return o;
   if (S.phase === 'play' && S.cat === 'quiz') {
-    const d = Q(), q = S.quiz.q; if (!q) return o;
+    const d = Q(), q = S.quiz.q; if (!q) return o; if (needsStart()) { o.screen.ready = true; return o; }
     o.screen = { t: d.o ? 'mc' : d.ev ? 'order' : d.f === 'month' ? 'month' : d.f === 'map' ? 'map' : 'text', id: d.id, q: d.q, mine: q.ans[i], done: q.done && !wait, o: d.f === 'month' ? MONTHS : d.o, ev: d.ev && shuffled(d).map(e => e.t) };
+    if (d.f === 'map') Object.assign(o.screen, { late: !!q.late, left: S.timer.shown ? S.timer.left : null });
     if (q.done && !wait) Object.assign(o.screen, { right: d.o ? d.o[d.c] : d.ev ? null : d.ans, got: S.given['q:' + d.id]?.[i] || 0, hits: d.ev && q.ans[i] ? hits(d, q.ans[i]) : null });
   }
   if (S.phase === 'play' && S.cat === 'price' && lot()) { const l = lot(), P = S.price; o.screen = { t: 'price', id: l.id, q: l.name, curs: CURS, mine: P.locked[i] ? P.cur[i] + P.guess[i] : null, done: P.shown }; if (P.shown) Object.assign(o.screen, { right: bothPrices(l), got: P.res[i] }); }
   return o;
 }
 function tellPhone(c) { try { const v = phoneView(PH.conns.get(c) ?? null), j = JSON.stringify(v); if (j !== c.said) { c.said = j; c.send(v); } } catch { } }
+/* The clock on the phones, for the map question. At 0 a phone sends the country it has tapped. */
+function phoneTime(left) { if (S.phase === 'play' && S.cat === 'quiz' && Q().f === 'map') for (const c of PH.conns.keys()) try { c.send({ k: 'time', left }); } catch { } }
 function tellPhones() { for (const c of PH.conns.keys()) tellPhone(c); }
 
 function phonesDlg() {

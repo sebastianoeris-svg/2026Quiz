@@ -29,6 +29,7 @@ const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
 const nextDraw = () => TENABLE.find(b => S.ten.draw[b.id] === undefined)?.id;
 const drawPool = () => { const v = Object.values(S.ten.draw), c = teams().map((_, i) => v.filter(t => t === i).length), m = Math.min(...c); return c.map((_, i) => i).filter(i => c[i] === m); };
 const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], done: false });
+const MAP_TIME = 60, needsStart = () => { const q = S.quiz.q; return Q().f === 'map' && !!q && !q.ready && !q.done; };
 const shuffled = d => d.ev.map((e, k) => ({ ...e, k })).sort((a, b) => a.s - b.s);      // the order on screen; k is the right place
 const MONTHS = [['January', 'Januar'], ['February', 'Februar'], ['March', 'Marts'], ['April', 'April'], ['May', 'Maj'], ['June', 'Juni'], ['July', 'Juli'], ['August', 'August'], ['September', 'September'], ['October', 'Oktober'], ['November', 'November'], ['December', 'December']];
 /* "Marts", "march", "mar", "3", "03", "3." and "14. marts 2026" all give 2 */
@@ -126,7 +127,7 @@ const A = {
   adjust(i, n) { S.teams[i].score += n; if (S.cat) (S.gain[S.cat] ??= [0, 0, 0])[i] += n; fx.score = i; },
   pause() { S.paused = !S.paused; if (S.paused) pauseMusic(); }, mute() { S.mute = !S.mute; },
   reset(keep) { stopMusic(); const o = S; S = fresh(); S.slots = o.slots; S.people = o.people; ui.ball = null; if (keep) { S.n = o.n; S.teams = o.teams.map(t => ({ ...t, name: '', score: 0 })); } },
-  timer(s) { S.timer = { left: s, on: true, shown: true }; }, timerToggle() { S.timer.on = !S.timer.on; }, timerOff() { S.timer.on = false; S.timer.shown = false; },
+  timer(s) { S.timer = { left: s, on: true, shown: true }; if (S.quiz.q) S.quiz.q.late = false; }, timerToggle() { S.timer.on = !S.timer.on; }, timerOff() { S.timer.on = false; S.timer.shown = false; },
 
   /* Tenable */
   /* The live draw: the wheel gives each list a team to start it. The result is decided here; spinWheel only shows it. */
@@ -154,7 +155,11 @@ const A = {
   tenBack() { const T = S.ten; ui.climb = null; if (T.board) (T.saved ??= {})[T.board] = { found: T.found, lives: T.lives, shown: T.shown, over: T.over, turn: S.turn }; T.board = null; },
 
   /* Quiz: every team answers, then the host reveals. ans: option number, text, or for "order" the event numbers as shown on screen */
-  qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
+  qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } if (Q().f === 'map' && teams().every((_, k) => q.ans[k])) A.timerOff(); },
+  /* The map question first explains itself. The minute starts when the host clicks Start. */
+  qStart() { const q = S.quiz.q; if (!needsStart()) return; q.ready = true; A.timer(MAP_TIME); sfx('open'); },
+  /* Time is up: the phones have sent their last tap, so no more pins from them. The host can still type an answer or start the clock again. */
+  qLate(id) { const q = S.quiz.q; if (S.cat === 'quiz' && Q().id === id && q && !q.done && !S.timer.on) q.late = true; },
   qDraft(i, v) { S.quiz.q.draft[i] = v; },
   qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); if (d.f === 'map') revealMap(n); else sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
   qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 1 : 0); if (on) sfx('right'); },
@@ -186,7 +191,7 @@ const A = {
 const parts = m => m.f === 'ai' ? [{ k: 'p', t: 'Person', n: 1 }] : [{ k: 'a', t: 'Song', n: 1 }, ...(m.b ? [{ k: 'b', t: 'Artist', n: 1 }] : []), ...(m.f === 'mash' ? [{ k: 'c', t: 'Song 2', n: 1 }, ...(m.b2 ? [{ k: 'd', t: 'Artist 2', n: 1 }] : [])] : [])];
 
 const SILENT = new Set(['name', 'guess', 'slotSet', 'qDraft']);            // typing: no redraw
-const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'cur', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'showPhones', 'undo']);
+const NOUNDO = new Set([...SILENT, 'qAns', 'phoneGuess', 'qLate', 'cur', 'pause', 'mute', 'timer', 'timerToggle', 'timerOff', 'mPlay', 'mRestart', 'media', 'mediaDone', 'showPhones', 'undo']);
 A.undo = () => { const h = history_.pop(); if (h) { ui.spin = ui.climb = ui.ball = null; stopMusic(); S = JSON.parse(h); } };
 
 /* ---- link between the TV window and the host window ---- */

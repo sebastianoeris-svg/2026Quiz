@@ -108,6 +108,7 @@ function quizV() {
   if (d.f === 'map') body = '<div id="mapbox"></div>';
   const last = S.quiz.i + 1 >= QUIZ.length;
   if (q.board) return `<main class="boardv"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p>${standings(S.given['q:' + d.id] || [0, 0, 0])}<div class="row">${B(last ? T.end : T.next, 'qNext', [], 'go')}</div></main>`;
+  if (needsStart()) return `<main class="quizv ready"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>Get ready for the map!</h1><ol><li>Find your country on the phone. Zoom in and tap it.</li><li>Press Send. Each team has only one pin.</li><li>You have 1 minute.</li></ol><div class="row">${B('Start', 'qStart', [], 'go big')}</div></main>`;
   /* Teams are only dots here, so the question gets the whole screen. Names and points come on the standings screen. */
   const n = teams().filter((_, i) => q.ans[i] !== null).length, typing = teams().map((_, i) => i);   // every team, also one with a phone: the phone may fail
   const cell = i => q.ans[i] !== null ? `<span>Answered</span>${B('Change', 'qAns', [i, null], 'quiet')}` : ansIn(d, i);
