@@ -1,5 +1,5 @@
 /* Skagen Smackdown 2026: all questions, answers and sources.
-   Questions and answers are pairs: [English, Danish]. Top 10 lists are English only. Names and all other text are plain English strings.
+   Questions and answers are pairs: [English, Danish]. Only the English is shown. Top 10 lists are English only. Names and all other text are plain English strings.
    Facts were checked against the listed sources on 28 and 29 December 2026. */
 /* how: the one line shown to the audience. rules: the full rules, shown on the host screen. */
 /* The players in the team draw. Can also be changed on the draw page itself (Edit names). */

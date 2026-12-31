@@ -1,7 +1,7 @@
 /* The page on a team's phone. It only knows what the laptop sends it. */
 const app = document.getElementById('app'), net = document.getElementById('net'), code = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const L = x => Array.isArray(x) ? `${esc(x[0])}${x[1] !== x[0] ? `<span class="da">(${esc(x[1])})</span>` : ''}` : esc(x);
+const L = x => esc(Array.isArray(x) ? x[0] : x);
 const get = () => { try { return JSON.parse(sessionStorage.getItem('team' + code)); } catch { return null; } }, set = v => { try { sessionStorage.setItem('team' + code, JSON.stringify(v)); } catch { } };
 /* The map stays in place while the page around it is redrawn */
 let map = null; const place = (c, x, y) => { draft = { c, x, y }; draw(); };

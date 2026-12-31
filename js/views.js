@@ -1,4 +1,4 @@
-/* What the audience sees. Questions and answers are [English, Danish] pairs and show as English (Danish). Everything else is plain English. */
+/* What the audience sees. All text is in English. */
 const T = {
   correct: 'Correct', wrong: 'Wrong', next: 'Next', back: 'Back', end: 'End round',
   menu: 'Menu', reveal: 'Reveal', pts: 'points',

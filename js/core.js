@@ -5,8 +5,8 @@ const COLORS = ['#1f6dff', '#0b7d3e', '#e3262e'], COLOR_NAMES = ['Blue', 'Green'
 const teamName = i => S.teams[i].name.trim() || `Team ${COLOR_NAMES[COLORS.indexOf(S.teams[i].color)] || i + 1}`;
 const KEY = 'games2026.v1';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/* Bilingual text: L(['English','Dansk']) gives "English (Dansk)". A plain string stays as it is: names and all interface text. */
-const L = (x, da) => { if (da !== undefined) x = [x, da]; return Array.isArray(x) && x[0] !== x[1] ? `<span class="en">${esc(x[0])}</span> <span class="da">(${esc(x[1])})</span>` : `<span class="en">${esc(Array.isArray(x) ? x[0] : x)}</span>`; };
+/* Text on the screen, in English only. Many texts in data.js also have a Danish version, [English, Danish]. It is not shown, but Danish answers still count. */
+const L = x => esc(Array.isArray(x) ? x[0] : x);
 const plain = x => Array.isArray(x) && x[0] !== x[1] ? `${x[0]} (${x[1]})` : Array.isArray(x) ? x[0] : x;
 
 const SET = QUIZ.map(d => d.id).join();
