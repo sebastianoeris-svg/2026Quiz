@@ -33,10 +33,10 @@ function draw() {
   const mineText = () => s.t === 'map' ? L(WORLD[s.mine.c]) : s.o ? L(s.o[s.mine]) : s.t === 'order' ? `<span class="list">${s.mine.map((k, i) => `<span class="${s.hits && !s.hits[i] ? 'soft' : ''}">${s.hits ? (s.hits[i] ? '✓' : '✗') : i + 1 + '.'} ${L(s.ev[k])}</span>`).join('')}</span>` : esc(s.mine);
   if (s.t === 'wait') body = '<p class="big">Look at the TV</p>';
   else if (s.done) body = `${head}<p class="big">+${+s.got}</p>${s.hits ? `<p>${s.hits.filter(Boolean).length} of ${s.hits.length} in the right place</p>` : ''}${s.right ? `<div><p class="soft">Right answer</p><p class="big">${L(s.right)}</p></div>` : ''}${s.mine !== null ? `<div><p class="soft">Your answer</p><p>${mineText()}</p></div>` : ''}`;
-  else if (s.mine !== null) body = `${head}<div><p class="soft">Your answer is sent</p><div class="${s.t === 'order' ? '' : 'big'}">${mineText()}</div></div><button class="quiet" data-change>Change it</button>`;
+  else if (s.mine !== null) body = `${head}<div><p class="soft">Your answer is sent</p><div class="${s.t === 'order' ? '' : 'big'}">${mineText()}</div></div>${s.t === 'map' ? '' : '<button class="quiet" data-change>Change it</button>'}`;
   else if (s.o) body = `${head}<div class="list ${s.t}">${s.o.map((o, i) => `<button data-pick="${i}" class="${draft === i ? 'on' : ''}">${s.t === 'mc' ? `<b>${'ABCD'[i]}</b>` : ''}<span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft === null ? 'disabled' : ''}>Send</button>`;
   else if (s.t === 'map') {   // only the text and the button change: a redraw must not disturb a finger on the map
-    const name = draft ? `<p class="big">${L(WORLD[draft.c])}</p>` : '<p class="soft">Zoom in and tap a country</p>', old = document.getElementById('mapbox');
+    const name = draft ? `<p class="big">${L(WORLD[draft.c])}</p>` : '<p class="soft">Zoom in and tap a country. You can only send once.</p>', old = document.getElementById('mapbox');
     if (old && map && old.dataset.id === key + v.me) { document.getElementById('picked').innerHTML = name; app.querySelector('[data-send]').disabled = !draft; showMap(me); return; }
     body = `${head.replace('<h1', '<h1 class="small"')}<div id="mapbox" data-id="${esc(key + v.me)}"></div><div class="lock"><div id="picked">${name}</div><button class="go" data-send ${draft ? '' : 'disabled'}>Send</button></div>`;
   }

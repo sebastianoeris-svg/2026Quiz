@@ -34,8 +34,9 @@ function fromPhone(c, m) {
   if (!m || typeof m !== 'object' || !PH.conns.has(c)) return; c.last = Date.now();
   if (m.k === 'ping') { c.send({ k: 'pong' }); return; }
   if (m.k === 'team') { const i = m.i; PH.conns.set(c, Number.isInteger(i) && i >= 0 && i < S.n ? i : null); render(); pushState(); tellPhone(c); return; }
+  /* On the map a team has one pin per question, also with two phones. Only the host can clear it. */
   const i = PH.conns.get(c); if (i === null || S.paused || S.phase !== 'play') { tellPhone(c); return; }
-  if (m.k === 'ans' && S.cat === 'quiz' && m.id === Q().id) act('qAns', i, m.v);
+  if (m.k === 'ans' && S.cat === 'quiz' && m.id === Q().id && !(Q().f === 'map' && S.quiz.q.ans[i])) act('qAns', i, m.v);
   if (m.k === 'price' && S.cat === 'price' && m.id === S.price.lot && !S.price.shown) act('phoneGuess', i, m.v === null ? null : String(m.v).slice(0, 24), m.c);
   tellPhone(c);
 }
