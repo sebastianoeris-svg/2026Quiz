@@ -16,12 +16,12 @@ const fresh = () => ({
   teams: [0, 1, 2].map(i => ({ name: '', color: COLORS[i], score: 0 })),
   played: {}, gain: {}, given: {}, timer: { left: 30, on: false, shown: false }, finalStep: 0, mute: false,
   ten: { board: null, draw: {}, done: {}, found: [], lives: [3, 3, 3], shown: [], over: false, msg: null },
-  quiz: { i: 0, q: null }, price: { lot: null, done: {}, guess: ['', '', ''], cur: [null, null, null], locked: [false, false, false], shown: false },
+  quiz: { i: 0, q: null }, price: { lot: null, done: {}, guess: ['', '', ''], cur: [null, null, null], locked: [false, false, false], shown: false, kept: {} },
   music: { cur: null, done: {}, shown: false, aw: {} },
   slots: MUSIC.map(m => ({ start: 0, len: m.f === 'back' ? 15 : m.f === 'mash' ? 25 : 0, ...m })),
 });
 let S = fresh(), history_ = [], fx = {}, ui = {};
-const Q = () => QUIZ[S.quiz.i], lot = () => LOTS.find(l => l.id === S.price.lot), board = () => TENABLE.find(b => b.id === S.ten.board), slot = () => S.slots.find(m => m.id === S.music.cur);
+const Q = () => QUIZ[S.quiz.i], lot = () => LOTS.find(l => l.id === S.price.lot), lotNo = () => LOTS.findIndex(l => l.id === S.price.lot), board = () => TENABLE.find(b => b.id === S.ten.board), slot = () => S.slots.find(m => m.id === S.music.cur);
 const teams = () => S.teams.slice(0, S.n);
 const nextTeam = (from, ok = () => true) => { for (let k = 1; k <= S.n; k++) { const j = (from + k) % S.n; if (ok(j)) return j; } return null; };
 const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
@@ -107,10 +107,10 @@ const A = {
   name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { if (S.phase !== 'intro' || i !== S.last) S.turn = i; },   // last: the team that started the previous category or list
   startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { ui.ball = null; S.phase = 'setup'; }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
   menu() { ui.phones = false; ui.spin = ui.climb = null; stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
-  open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open');
+  open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') { S.turn = S.turnOf[c] ?? S.turn; if (c === 'price') A.lotFirst(); } else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open');
     if (c === 'quiz' && !allPhones()) { ui.phones = 'quiz'; startPhones(); } },   // ask the missing teams to join
   showPhones() { ui.more = false; ui.scores = false; ui.phones = true; startPhones(); },
-  begin() { ui.phones = false; S.finalStep = 0; S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat !== 'quiz' && S.cat !== 'ten') S.last = S.turn; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); sfx('open'); },
+  begin() { ui.phones = false; S.finalStep = 0; S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat === 'music') S.last = S.turn; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); if (S.cat === 'price') A.lotFirst(); sfx('open'); },
   endRound() { ui.climb = null; stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
   /* Back: one page at a time. Never changes points or answers. */
   back() {
@@ -124,7 +124,7 @@ const A = {
     else if (p === 'play' && S.cat === 'ten' && S.ten.board) A.tenBack();
     else if (p === 'play' && S.cat === 'quiz' && q?.board) q.board = false;
     else if (p === 'play' && S.cat === 'quiz' && S.quiz.i > 0) A.qGo(S.quiz.i - 1);
-    else if (p === 'play' && S.cat === 'price' && S.price.lot) A.lotBack();
+    else if (p === 'play' && S.cat === 'price' && lotNo() > 0) A.lotNext(-1);
     else if (p === 'play' && S.cat === 'music' && S.music.cur) A.mBack();
     else A.menu();
   },
@@ -174,13 +174,16 @@ const A = {
   qGo(i) { const z = S.quiz, log = z.log ??= {}; log[z.i] = z.q; z.i = Math.max(0, i); z.q = log[z.i] || newQ(); z.q.board = false; },
 
   /* Price */
-  lot(id) { Object.assign(S.price, { lot: id, guess: ['', '', ''], cur: [null, null, null], locked: [false, false, false], shown: false }); sfx('open'); }, lotBack() { S.price.lot = null; },
+  /* The objects come in the order of data.js. An object keeps its guesses, so going back and forth changes nothing. */
+  lot(id) { const P = S.price, { lot: old, guess, cur, locked, shown, res } = P; if (old) P.kept[old] = { guess, cur, locked, shown, res }; Object.assign(P, { lot: id, guess: ['', '', ''], cur: [null, null, null], locked: [false, false, false], shown: false, res: null }, P.kept[id]); ui.info = false; sfx('open'); },
+  lotFirst() { if (!lot()) A.lot((LOTS.find(l => !S.price.done[l.id]) || LOTS[0]).id); },
+  lotNext(d = 1) { const l = LOTS[lotNo() + d]; A.timerOff(); if (l) A.lot(l.id); else if (d > 0) A.endRound(); },
   guess(i, v) { S.price.guess[i] = v; }, cur(i, c) { const P = S.price; if (!P.locked[i] && CURS.includes(c)) P.cur[i] = c; },
   lock(i, v, c) { const P = S.price; if (v !== undefined) P.guess[i] = v; if (c) A.cur(i, c); if (P.locked[i]) P.locked[i] = false; else if (P.cur[i] && amount(P.guess[i]) !== null) { P.locked[i] = true; sfx('tick'); } },
   phoneGuess(i, v, c) { const P = S.price; if (P.shown) return; P.guess[i] = v ?? ''; P.cur[i] = CURS.includes(c) ? c : null; P.locked[i] = v !== null && !!P.cur[i] && amount(v) !== null; if (P.locked[i]) sfx('tick'); },
   priceShow() {
-    const P = S.price, l = lot(); if (P.shown || !teams().every((_, i) => P.locked[i])) return; P.shown = true; P.done[l.id] = true;
-    const g = teams().map((_, i) => amount(P.guess[i]) / priceIn(l, P.cur[i])), ok = g.filter(v => v <= 1);   // 1 is exactly right, above 1 is too high; the same scale for kroner and pounds
+    const P = S.price, l = lot(); if (P.shown || !teams().some((_, i) => P.locked[i])) return; P.shown = true; P.done[l.id] = true;
+    const g = teams().map((_, i) => P.locked[i] ? amount(P.guess[i]) / priceIn(l, P.cur[i]) : Infinity), ok = g.filter(v => v <= 1);   // 1 is exactly right, above 1 is too high; the same scale for kroner and pounds. No guess: no point.
     const p = [0, 0, 0], best = ok.length ? Math.max(...ok) : Math.min(...g);   // if all are too high, the closest still wins
     g.forEach((v, i) => { if (Math.abs(v - best) < 1e-9 && (v <= 1 || !ok.length)) p[i] = 1; });
     P.res = p; p.forEach((n, i) => i < S.n && give('p:' + l.id, i, n)); fx.price = true; sfx('drum'); setTimeout(() => sfx('right'), 2600);
@@ -223,7 +226,7 @@ if (bc) bc.onmessage = e => { if (!(IS_HOST && window.opener)) onMsg(e.data, nul
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 80); };
 addEventListener('pagehide', () => { if (!IS_HOST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } });
 /* If the questions have changed since the last visit, the quiz starts from question 1 */
-function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams && o.unit !== 1) { S = { ...fresh(), n: o.n || 3, slots: o.slots || S.slots, teams: o.teams.map(t => ({ ...t, score: 0 })) }; } else if (o?.teams) { S = { ...fresh(), ...o, paused: false, mute: false }; if (!o.people) S.phase = 'title'; if (S.set !== SET) { S.set = SET; S.quiz = fresh().quiz; if (S.cat === 'quiz') { S.cat = null; S.phase = 'menu'; } } S.ten.draw ??= {}; if (!S.price.cur) S.price = { ...fresh().price, done: S.price.done || {} }; if (S.ten.board && !board()) { S.ten = fresh().ten; if (S.cat === 'ten') { S.cat = null; S.phase = 'menu'; } } if (S.cat && (!CATS[S.cat] || CATS[S.cat].hide)) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } if (S.teams.some(t => !COLORS.includes(t.color))) S.teams.forEach((t, i) => { t.color = COLORS[i]; }); } catch { } }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.teams && o.unit !== 1) { S = { ...fresh(), n: o.n || 3, slots: o.slots || S.slots, teams: o.teams.map(t => ({ ...t, score: 0 })) }; } else if (o?.teams) { S = { ...fresh(), ...o, paused: false, mute: false }; if (!o.people) S.phase = 'title'; if (S.set !== SET) { S.set = SET; S.quiz = fresh().quiz; if (S.cat === 'quiz') { S.cat = null; S.phase = 'menu'; } } S.ten.draw ??= {}; if (!S.price.cur) S.price = { ...fresh().price, done: S.price.done || {} }; S.price.kept ??= {}; if (S.ten.board && !board()) { S.ten = fresh().ten; if (S.cat === 'ten') { S.cat = null; S.phase = 'menu'; } } if (S.cat && (!CATS[S.cat] || CATS[S.cat].hide)) { S.cat = null; S.phase = 'menu'; } if (S.quiz.i >= QUIZ.length || (S.quiz.q && !S.quiz.q.ans)) S.quiz = fresh().quiz; S.timer.on = false; } if (S.teams.some(t => !COLORS.includes(t.color))) S.teams.forEach((t, i) => { t.color = COLORS[i]; }); } catch { } }
 
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;

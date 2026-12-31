@@ -37,7 +37,7 @@ MUSIC LAB is hidden. To bring it back, take out `hide: true` in `CATS` in `js/da
 | THE 2026 QUIZ | 14 questions | 17 min |
 | 2026 AUCTIONS | 6 objects | 10 min |
 
-In 2026 AUCTIONS, play an expensive object just before the Taylor Swift trash.
+In 2026 AUCTIONS the objects come in the order of `LOTS` in `js/data.js`. All teams guess at the same time.
 
 ## Points
 
