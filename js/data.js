@@ -116,9 +116,10 @@ const QUIZ = [
   { id: 'q-order', f: 'order', q: ['Put these 2026 events in order, first to last', 'Sæt disse begivenheder fra 2026 i rækkefølge, fra først til sidst'],
     ev: [ // in the correct order; "s" is the shuffled position on screen
       { t: ["Denmark wins the men's European handball title", 'Danmark vinder EM i håndbold for herrer'], d: '1 February', s: 3 },
-      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: '24 March', s: 4 },
+      { t: ['Denmark votes in the general election', 'Danmark stemmer til folketingsvalget'], d: '24 March', s: 5 },
       { t: ['Taylor Swift and Travis Kelce get married', 'Taylor Swift og Travis Kelce bliver gift'], d: '3 July', s: 0 },
       { t: ['The World Cup final', 'VM-finalen i fodbold'], d: '19 July', s: 2 },
+      { t: ['Felix is born', 'Felix bliver født'], d: 'October', s: 4 },
       { t: ['GTA 6 comes out', 'GTA 6 udkommer'], d: '19 November', s: 1 } ],
     more: ['1 point for each event in the right place.', '1 point for hver begivenhed på den rigtige plads.'],
     src: [['DR: EM-guld', 'https://www.dr.dk/nyheder/indland/danmarks-em-forbandelse-er-brudt'], ['House of Commons Library: Danish election', 'https://commonslibrary.parliament.uk/research-briefings/cbp-10847/'], ['CBS News: wedding', 'https://www.cbsnews.com/news/taylor-swift-travis-kelce-wedding-day-madison-square-garden-nyc/'], ['Take-Two: GTA 6', 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records']] },

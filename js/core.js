@@ -39,7 +39,7 @@ function monthOf(v) {
   for (const w of t.filter(w => /^\D{3,}$/.test(w))) { let i = find(n => n.startsWith(w)); if (i < 0 && w.length > 4) i = find(n => lev(n, w) < 2); if (i >= 0) return i; }
   const n = t.find(w => /^\d+$/.test(w)); return n && +n >= 1 && +n <= 12 ? n - 1 : null;
 }
-/* Returns a clean answer, or null. "Order" may be typed as letters: BDACE */
+/* Returns a clean answer, or null. "Order" may be typed as letters: BDACEF */
 function checkAns(d, v) {
   if (d.f === 'month') return monthOf(v);
   if (d.f === 'map') {   // a tap on a phone: {c: country code, x, y}; typed on the laptop: a name in English or Danish

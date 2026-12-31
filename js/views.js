@@ -93,12 +93,12 @@ function tenV() {
   <p class="lives">${teams().map((_, i) => `<span style="${tc(i)}" data-a="ui:team" data-v="[${i}]">${tn(i)} ${[0, 1, 2].map(k => `<i class="${k < X.lives[i] ? 'on' : ''}"></i>`).join('')}</span>`).join('')}</p>`}</div></main>`;
 }
 
-const LET = 'ABCDE';
+const LET = 'ABCDEF';
 /* The controls the host uses for a team without a phone. Also on the host screen. */
 const ansTxt = (d, v) => v === null ? 'No answer' : d.f === 'month' ? L(MONTHS[v]) : d.f === 'map' ? L(WORLD[v.c]) : d.o ? LET[v] : d.ev ? `<span class="seq">${v.map((n, k) => `<i class="${S.quiz.q?.done && !hits(d, v)[k] ? 'off' : ''}">${LET[n]}</i>`).join('')}</span>` : esc(v);
 const ansIn = (d, i, show) => { const q = S.quiz.q, v = q.ans[i];
   if (d.o) return `<div class="abc">${d.o.map((_, k) => B(`<b>${LET[k]}</b>`, 'qAns', [i, k], show && v === k ? 'on' : '')).join('')}</div>`;
-  return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACE' : d.f === 'month' ? 'Month' : d.f === 'map' ? 'Country' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
+  return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACEF' : d.f === 'month' ? 'Month' : d.f === 'map' ? 'Country' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
 const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.ev ? `<b>${n}/${d.ev.length} right +${n}</b>` : d.o || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''} ${n === 3 ? 'star' : ''}">${n ? 'Correct +' + n : 'Wrong'}</button>`; };
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
