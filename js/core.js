@@ -53,14 +53,14 @@ function checkAns(d, v) {
 /* "Order": which places the team got right */
 const hits = (d, v) => { const s = shuffled(d); return v.map((n, place) => s[n].k === place); };
 function scoreAns(d, v, all) {
-  if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 1 : 0; if (d.f === 'map') return d.right.includes(v.c) ? 1 : 0; if (d.o) return v === d.c ? 1 : 0;
+  if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 1 : 0; if (d.f === 'map') return v.c === d.star ? 3 : d.right.includes(v.c) ? 1 : 0; if (d.o) return v === d.c ? 1 : 0;
   if (d.ev) return hits(d, v).filter(Boolean).length;
   const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 1 : 0;
 }
 const plainEn = x => Array.isArray(x) ? x[0] : x;
 
 function pts(i, n) { S.teams[i].score += n; if (S.cat && n) { const g = S.gain[S.cat] ??= [0, 0, 0]; g[i] += n; } if (n) fx.score = i; }
-/* One right answer is one point, in every category. Points tied to one question: calling again corrects them instead of adding twice. */
+/* One right answer is one point, in every category. Only the most unusual country on the map gives 3. Points tied to one question: calling again corrects them instead of adding twice. */
 function give(key, i, n) { const g = S.given[key] ??= [0, 0, 0]; pts(i, n - g[i]); g[i] = n; }
 
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9æøß]+/g, ' ').trim().replace(/^the /, '');
@@ -162,7 +162,7 @@ const A = {
   qLate(id) { const q = S.quiz.q; if (S.cat === 'quiz' && Q().id === id && q && !q.done && !S.timer.on) q.late = true; },
   qDraft(i, v) { S.quiz.q.draft[i] = v; },
   qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); if (d.f === 'map') revealMap(n); else sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
-  qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 1 : 0); if (on) sfx('right'); },
+  qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? scoreAns(Q(), S.quiz.q.ans[i], []) || 1 : 0); if (on) sfx('right'); },
   /* after a reveal, Next first shows the standings */
   qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); A.qGo(z.i + d); },
   /* every question keeps its answers, so going back and forth changes nothing */

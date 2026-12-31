@@ -99,7 +99,7 @@ const ansTxt = (d, v) => v === null ? 'No answer' : d.f === 'month' ? L(MONTHS[v
 const ansIn = (d, i, show) => { const q = S.quiz.q, v = q.ans[i];
   if (d.o) return `<div class="abc">${d.o.map((_, k) => B(`<b>${LET[k]}</b>`, 'qAns', [i, k], show && v === k ? 'on' : '')).join('')}</div>`;
   return `<form data-s="qAns" data-k="${i}"><input id="a${i}" class="${show ? '' : 'secret'}" data-i="qDraft" data-k="${i}" value="${esc(q.draft[i])}" autocomplete="off" maxlength="60" placeholder="${d.ev ? 'BDACE' : d.f === 'month' ? 'Month' : d.f === 'map' ? 'Country' : 'Answer'}" aria-label="Answer"><button>Lock</button></form>`; };
-const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.ev ? `<b>${n}/${d.ev.length} right +${n}</b>` : d.o || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''}">${n ? 'Correct +1' : 'Wrong'}</button>`; };
+const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.ev ? `<b>${n}/${d.ev.length} right +${n}</b>` : d.o || d.f === 'month' ? `<b>+${n}</b>` : `<button data-a="qMark" data-v="[${i}]" class="${n ? 'on' : ''} ${n === 3 ? 'star' : ''}">${n ? 'Correct +' + n : 'Wrong'}</button>`; };
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
   if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span>${q.done ? `<em>${teams().map((_, t) => q.ans[t] === i ? `<i style="${tc(t)}"></i>` : '').join('')}</em>` : ''}</div>`).join('')}</div>`;
@@ -108,7 +108,7 @@ function quizV() {
   if (d.f === 'map') body = '<div id="mapbox"></div>';
   const last = S.quiz.i + 1 >= QUIZ.length;
   if (q.board) return `<main class="boardv"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p>${standings(S.given['q:' + d.id] || [0, 0, 0])}<div class="row">${B(last ? T.end : T.next, 'qNext', [], 'go')}</div></main>`;
-  if (needsStart()) return `<main class="quizv ready"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>Get ready for the map!</h1><ol><li>Find your country on the phone. Zoom in and tap it.</li><li>Press Send. Each team has only one pin.</li><li>You have 1 minute.</li></ol><div class="row">${B('Start', 'qStart', [], 'go big')}</div></main>`;
+  if (needsStart()) return `<main class="quizv ready"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>Get ready for the map!</h1><ol><li>Find your country on the phone. Zoom in and tap it.</li><li>Press Send. Each team has only one pin.</li><li>You have 1 minute.</li></ol><p class="star3"><b>★</b><span>A right country gives 1 point.<br>The most unusual right country gives <strong>3 points</strong>, so don't just take the easy one!</span></p><div class="row">${B('Start', 'qStart', [], 'go big')}</div></main>`;
   /* Teams are only dots here, so the question gets the whole screen. Names and points come on the standings screen. */
   const n = teams().filter((_, i) => q.ans[i] !== null).length, typing = teams().map((_, i) => i);   // every team, also one with a phone: the phone may fail
   const cell = i => q.ans[i] !== null ? `<span>Answered</span>${B('Change', 'qAns', [i, null], 'quiet')}` : ansIn(d, i);

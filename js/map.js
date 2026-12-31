@@ -33,7 +33,7 @@ function middleOf(id) {
   for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = a + (c - a) * i / 12, y = b + (d - b) * j / 12, r = Math.hypot(i - 6, j - 6); if (r < far && hitX.isPointInPath(s.path, x, y, 'evenodd')) { far = r; best = [x, y]; } }
   return best;
 }
-/* o: what to show. fill: {code: colour}, pins: [{x, y, c, at}], names: codes with a label, scan: [from, to] a beam sweeps the map, label: {t, c} a sign at the top. onPick(code, x, y) is called on a tap. */
+/* o: what to show. fill: {code: colour}, pins: [{x, y, c, at}], names: codes with a label, scan: [from, to] a beam sweeps the map, label: {t, c} a sign at the top, star: {id, t, c} a sign on one country. onPick(code, x, y) is called on a tap. */
 function makeMap(onPick) {
   const el = document.createElement('div'); el.className = 'map'; el.innerHTML = '<canvas aria-label="World map"></canvas><div class="zoom"><button type="button" data-z="1.8" aria-label="Zoom in">+</button><button type="button" data-z=".5556" aria-label="Zoom out">−</button></div>';
   const cv = el.firstChild, g = cv.getContext('2d'), m = { el, o: {}, x: MAP_W / 2, y: MAP_H / 2, k: 1 }; let W = 0, H = 0, D = 1, due = false, move = 0;
@@ -61,6 +61,8 @@ function makeMap(onPick) {
       const t = (now - m.o.scan[0]) / 1150, back = Math.floor(t) % 2, p = t % 1, q = p * p * (3 - 2 * p), x = (back ? 1 - q : q) * W, tail = W * .3 * (back ? 1 : -1), l = g.createLinearGradient(x, 0, x + tail, 0);
       l.addColorStop(0, 'rgba(247,207,109,.55)'); l.addColorStop(1, 'rgba(247,207,109,0)'); g.fillStyle = l; g.fillRect(Math.min(x, x + tail), 0, Math.abs(tail), H); g.fillStyle = '#fff3cf'; g.fillRect(x - 2 * u, 0, 4 * u, H);
     }
+    /* A sign on the most unusual country */
+    if (m.o.star) { const [a, b] = at(...(shape(m.o.star.id).mid ??= middleOf(m.o.star.id))); g.font = `700 ${17 * u}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(m.o.star.t).width + 24 * u, h = 30 * u, x = Math.max(6, Math.min(W - w - 6, a - w / 2)), y = b + 8 * u; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, h / 2) : g.rect(x, y, w, h); g.fillStyle = '#151a45'; g.fill(); g.lineWidth = 2.5 * u; g.strokeStyle = m.o.star.c; g.stroke(); g.fillStyle = m.o.star.c; g.fillText(m.o.star.t, x + w / 2, y + h / 2 + u); }
     if (m.o.label) { g.font = `700 ${24 * u}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(m.o.label.t).width + 40 * u, h = 44 * u, x = W / 2 - w / 2, y = 14 * u; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, h / 2) : g.rect(x, y, w, h); g.fillStyle = m.o.label.c; g.fill(); g.lineWidth = 2.5 * u; g.strokeStyle = '#fffdf6'; g.stroke(); g.fillStyle = '#fffdf6'; g.fillText(m.o.label.t, W / 2, y + h / 2 + u); }
     if (again) draw();
   }

@@ -41,7 +41,7 @@ In 2026 AUCTIONS, play an expensive object just before the Taylor Swift trash.
 
 ## Points
 
-One right answer is one point, in every category: each answer found in a top 10 list, each right quiz answer and each event in the right place. In 2026 AUCTIONS and the "guess the month" question the closest team gets the point; equal teams all get it.
+One right answer is one point, in every category: each answer found in a top 10 list, each right quiz answer and each event in the right place. In 2026 AUCTIONS and the "guess the month" question the closest team gets the point; equal teams all get it. The map question is the exception: the most unusual right country gives 3 points.
 
 ## Host controls
 
