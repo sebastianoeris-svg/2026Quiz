@@ -42,14 +42,14 @@ document.addEventListener('keydown', e => {
 });
 setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
 
-/* The map in the quiz. Reveal: the map is scanned, the first team's pin drops, its country turns green or red, then the next team. Last, the other right countries turn gold. */
+/* The map in the quiz. Reveal: the map is scanned, the first team's pin drops, its country turns green or red, then the next team. Right after the last team, all the other right countries turn gold at once. */
 let map = null, mapFor = null;
 const SCAN = { scan: 2300, pin: 2500, verdict: 3900, step: 5400 };   // milliseconds from the start of each team's turn
 const revealing = () => { const r = ui.rv; return r && S.phase === 'play' && S.cat === 'quiz' && Q().id === r.id && S.quiz.q?.done && performance.now() < r.end ? r : null; };
 /* Is this team's result on the TV yet? */
 const mapShown = i => { const r = revealing(); return !r || r.order.includes(i) && performance.now() >= r.t0 + r.order.indexOf(i) * SCAN.step + SCAN.verdict - 20; };
 function revealMap() {
-  if (calm) { ui.rv = null; return; } const q = S.quiz.q, order = teams().map((_, i) => i).filter(i => q.ans[i]), t0 = performance.now() + 100, last = order.length ? order.length * SCAN.step : SCAN.scan;
+  if (calm) { ui.rv = null; return; } const q = S.quiz.q, order = teams().map((_, i) => i).filter(i => q.ans[i]), t0 = performance.now() + 100, last = order.length ? (order.length - 1) * SCAN.step + SCAN.verdict + 900 : SCAN.scan;   // just after the last team's result
   const r = ui.rv = { id: Q().id, t0, order, end: t0 + last + 1000 }, at = (ms, f) => setTimeout(() => { if (ui.rv === r && revealing()) f(); }, ms + 100);
   const ping = () => { if (!S.mute) try { beep(660, 0, .3, 'sine', .14); beep(990, .09, .35, 'sine', .08); } catch { } };
   (order.length ? order : [null]).forEach((i, n) => {
@@ -58,22 +58,22 @@ function revealMap() {
     at(t + SCAN.scan - 300, () => map.show([Math.min(b[0], a.x - 45), Math.min(b[1], a.y - 35), Math.max(b[2], a.x + 45), Math.max(b[3], a.y + 25)], 800));
     at(t + SCAN.pin, showMap); at(t + SCAN.pin + 450, () => sfx('drum1')); at(t + SCAN.verdict, () => { sfx(S.given['q:' + r.id]?.[i] ? 'right' : 'wrong'); render(); });
   });
-  at(last, () => { mapFor = null; r.gold = true; showMap(); sfx('open'); }); at(last + 990, skipMap);
+  at(last, () => { r.glide = true; sfx('open'); skipMap(); });
 }
-function skipMap() { if (!ui.rv) return; ui.rv.end = 0; if (!ui.rv.gold) mapFor = null; render(); pushState(); }
+function skipMap() { if (!ui.rv) return; ui.rv.end = 0; mapFor = null; render(); pushState(); }
 function showMap() {
   const box = document.getElementById('mapbox'); if (!box) return; const d = Q(), q = S.quiz.q, key = d.id + q.done, r = revealing(); map ??= makeMap(); if (map.el.parentNode !== box) box.append(map.el);
   if (!q.done) { map.set({}); if (mapFor !== key) map.home(); mapFor = key; return; }
   const now = performance.now(), team = i => ({ x: q.ans[i].x, y: q.ans[i].y, id: q.ans[i].c, c: S.teams[i].color }), fill = {};
   const paint = i => { if (q.ans[i]) fill[q.ans[i].c] = S.given['q:' + d.id]?.[i] ? '#3ecf74' : '#ff5c5c'; };   // also after the host changes Wrong to Correct
-  if (r && !r.gold) {
+  if (r) {
     const n = Math.max(0, Math.min(r.order.length - 1, Math.floor((now - r.t0 + 20) / SCAN.step))), i = r.order[n], t = r.t0 + n * SCAN.step, down = now >= t + SCAN.pin - 20, done = i !== undefined && mapShown(i);
     r.order.filter(mapShown).forEach(paint);
     map.set({ fill, scan: [t, t + SCAN.scan], pins: r.order.slice(0, n + (down ? 1 : 0)).map((k, m) => ({ ...team(k), at: r.t0 + m * SCAN.step + SCAN.pin })), label: i === undefined ? null : { c: S.teams[i].color, t: teamName(i) + (down ? ': ' + shape(q.ans[i].c).en : '') + (done ? (S.given['q:' + d.id]?.[i] ? '  ✓' : '  ✗') : '') } });
     return;
   }
   const pins = teams().map((_, i) => i).filter(i => q.ans[i]).map(team);
-  if (mapFor !== key) { const [a, b] = mapXY(d.focus[0], d.focus[3]), [x, y] = mapXY(d.focus[2], d.focus[1]); map.show(pins.reduce((r, p) => [Math.min(r[0], p.x - 12), Math.min(r[1], p.y - 25), Math.max(r[2], p.x + 12), Math.max(r[3], p.y + 8)], [a, b, x, y]), r ? 800 : 0); mapFor = key; }
+  if (mapFor !== key) { const [a, b] = mapXY(d.focus[0], d.focus[3]), [x, y] = mapXY(d.focus[2], d.focus[1]); map.show(pins.reduce((r, p) => [Math.min(r[0], p.x - 12), Math.min(r[1], p.y - 25), Math.max(r[2], p.x + 12), Math.max(r[3], p.y + 8)], [a, b, x, y]), ui.rv?.glide ? 700 : 0); if (ui.rv) ui.rv.glide = false; mapFor = key; }
   d.right.forEach(c => { fill[c] = '#f7cf6d'; }); teams().forEach((_, i) => paint(i)); map.set({ fill, names: d.right, pins });
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
