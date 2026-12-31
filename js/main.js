@@ -44,7 +44,7 @@ setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } cons
 
 /* The map in the quiz. Reveal: the map is scanned, the first team's pin drops, its country turns green or red, then the next team. Right after the last team, all the other right countries turn gold at once. */
 let map = null, mapFor = null;
-const STAR = '#43e5ff';   // the most unusual country, 3 points
+const STAR = '#b98aff';   // the most unusual country, 3 points
 const SCAN = { scan: 2300, pin: 2500, verdict: 3900, step: 5400 };   // milliseconds from the start of each team's turn
 const revealing = () => { const r = ui.rv; return r && S.phase === 'play' && S.cat === 'quiz' && Q().id === r.id && S.quiz.q?.done && performance.now() < r.end ? r : null; };
 /* Is this team's result on the TV yet? */
@@ -66,7 +66,7 @@ function showMap() {
   const box = document.getElementById('mapbox'); if (!box) return; const d = Q(), q = S.quiz.q, key = d.id + q.done, r = revealing(); map ??= makeMap(); if (map.el.parentNode !== box) box.append(map.el);
   if (!q.done) { map.set({}); if (mapFor !== key) map.home(); mapFor = key; return; }
   const now = performance.now(), team = i => ({ x: q.ans[i].x, y: q.ans[i].y, id: q.ans[i].c, c: S.teams[i].color }), fill = {};
-  const paint = i => { if (q.ans[i]) fill[q.ans[i].c] = S.given['q:' + d.id]?.[i] ? q.ans[i].c === d.star ? STAR : '#3ecf74' : '#ff5c5c'; };   // also after the host changes Wrong to Correct
+  const paint = i => { if (q.ans[i]) fill[q.ans[i].c] = S.given['q:' + d.id]?.[i] ? q.ans[i].c === d.star ? STAR : '#79dc97' : '#ff968f'; };   // also after the host changes Wrong to Correct
   if (r) {
     const n = Math.max(0, Math.min(r.order.length - 1, Math.floor((now - r.t0 + 20) / SCAN.step))), i = r.order[n], t = r.t0 + n * SCAN.step, down = now >= t + SCAN.pin - 20, done = i !== undefined && mapShown(i);
     r.order.filter(mapShown).forEach(paint);
@@ -74,8 +74,8 @@ function showMap() {
     return;
   }
   const pins = teams().map((_, i) => i).filter(i => q.ans[i]).map(team);
-  if (mapFor !== key) { const [a, b] = mapXY(d.focus[0], d.focus[3]), [x, y] = mapXY(d.focus[2], d.focus[1]); map.show(pins.reduce((r, p) => [Math.min(r[0], p.x - 12), Math.min(r[1], p.y - 25), Math.max(r[2], p.x + 12), Math.max(r[3], p.y + 8)], [a, b, x, y]), ui.rv?.glide ? 700 : 0); if (ui.rv) ui.rv.glide = false; mapFor = key; }
-  d.right.forEach(c => { fill[c] = '#f7cf6d'; }); teams().forEach((_, i) => paint(i)); if (d.star) fill[d.star] = STAR; map.set({ fill, names: d.right.filter(c => c !== d.star), pins, star: d.star && { id: d.star, t: `★ ${WORLD[d.star][0]}: 3 points`, c: STAR } });
+  if (mapFor !== key) { const [a, b] = mapXY(d.focus[0], d.focus[3]), [x, y] = mapXY(d.focus[2], d.focus[1]); map.show(pins.reduce((r, p) => [Math.min(r[0], p.x - 14), Math.min(r[1], p.y - 32), Math.max(r[2], p.x + 12), Math.max(r[3], p.y + 8)], [a, b, x, y]), ui.rv?.glide ? 700 : 0, pins); if (ui.rv) ui.rv.glide = false; mapFor = key; }
+  d.right.forEach(c => { fill[c] = '#ffc331'; }); teams().forEach((_, i) => paint(i)); if (d.star) fill[d.star] = STAR; map.set({ fill, names: d.right.filter(c => c !== d.star), pins, star: d.star && { id: d.star, t: `★ ${WORLD[d.star][0]}: 3 points`, c: STAR } });
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Turns the wheel so it stops on the drawn team. It looks up the wheel in every frame, so a redraw does not disturb it. */

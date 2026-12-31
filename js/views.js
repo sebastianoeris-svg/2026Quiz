@@ -103,7 +103,7 @@ const markBtn = (d, i) => { const n = S.given['q:' + d.id]?.[i] || 0; return d.e
 function quizV() {
   const d = Q(), q = S.quiz.q ??= newQ(), all = teams().every((_, i) => q.ans[i] !== null); let body = '';
   if (d.o) body = `<div class="opts">${d.o.map((o, i) => `<div class="${q.done ? (i === d.c ? 'right' : 'out') : ''}"><b>${LET[i]}</b><span>${L(o)}</span>${q.done ? `<em>${teams().map((_, t) => q.ans[t] === i ? `<i style="${tc(t)}"></i>` : '').join('')}</em>` : ''}</div>`).join('')}</div>`;
-  if (d.ev) { const s = shuffled(d); body = `<div class="order">${(q.done ? d.ev : s).map((e, n) => `<div><b>${LET[q.done ? s.findIndex(x => x.k === n) : n]}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</div>`).join('')}</div>`; }
+  if (d.ev) { const s = shuffled(d); body = `${q.done ? '' : `<p class="how">Move the rows on your phone. <strong>1 is the earliest, ${s.length} is the latest.</strong></p>`}<div class="order">${(q.done ? d.ev : s).map((e, n) => `<div><b>${LET[q.done ? s.findIndex(x => x.k === n) : n]}</b><span>${L(e.t)}</span>${q.done ? `<i>${L(e.d)}</i>` : ''}</div>`).join('')}</div>`; }
   if (d.art) body = pic(d.id);
   if (d.f === 'map') body = '<div id="mapbox"></div>';
   const last = S.quiz.i + 1 >= QUIZ.length;

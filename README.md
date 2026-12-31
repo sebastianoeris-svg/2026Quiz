@@ -20,7 +20,7 @@ In THE 2026 QUIZ every team answers every question. In 2026 AUCTIONS every team 
 - When you open THE 2026 QUIZ and a team has no phone yet, the QR code pops up by itself.
 - **Add phones** at the top of the menu and the quiz shows the QR code at any time, also in the middle of a question.
 - A phone that loses contact reconnects by itself.
-- No phone? Teams write on paper, and the host enters the answer on the host screen, or on the TV with **Type answers**. For "Put it in order", type the letters, for example `BDACEF`.
+- No phone? Teams write on paper, and the host enters the answer on the host screen, or on the TV with **Type answers**. For "Put it in order", type the letters, for example `BDACEF`. On the phones, teams move the rows with a finger: 1 is the earliest.
 - Spelling mistakes are accepted. Click **Correct** or **Wrong** after the reveal to change a decision.
 
 ## Photos
