@@ -41,7 +41,7 @@ document.addEventListener('keydown', e => {
 });
 setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
 
-/* The map in the quiz. Before the reveal it is empty; after it the pins drop one by one, and then the right countries light up. */
+/* The map in the quiz. Before the reveal it is empty; after it the pins drop one by one, and then the countries turn green (right) or red (wrong). */
 let map = null, mapFor = null, mapAt = 0;
 function revealMap() { mapAt = calm ? 0 : performance.now() + 900; }
 function showMap() {
@@ -55,7 +55,9 @@ function showMap() {
     mapFor = key;
   }
   const end = ui.mapEnd || 0; if (performance.now() < end) document.querySelector('.f-map').classList.add('hush');
-  map.set({ fill: Object.fromEntries(d.right.map(c => [c, '#f7cf6d'])), names: d.right, from: end, pins: pins.map((p, i) => ({ ...p, at: end ? mapAt + i * 700 : 0 })) });
+  /* The teams' countries turn green or red, also after the host changes Wrong to Correct. The other right countries are gold. */
+  const fill = Object.fromEntries(d.right.map(c => [c, '#f7cf6d'])); teams().forEach((_, i) => { const a = q.ans[i]; if (a) fill[a.c] = S.given['q:' + d.id]?.[i] ? '#3ecf74' : '#ff5c5c'; });
+  map.set({ fill, names: d.right, from: end, pins: pins.map((p, i) => ({ ...p, at: end ? mapAt + i * 700 : 0 })) });
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Turns the wheel so it stops on the drawn team. It looks up the wheel in every frame, so a redraw does not disturb it. */
