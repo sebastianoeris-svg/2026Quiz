@@ -19,6 +19,7 @@ const UI = {
   host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
   team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, drawn() { ui.spin = null; }, setTurn(i) { ui.team = null; act('turn', i); }, quizGo() { ui.phones = false; if (S.phase === 'intro') act('begin'); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, names() { ui.names = true; }, info() { ui.info = true; }, saveNames() { const v = document.getElementById('people').value.split(/[\n,;]/); ui.names = false; act('people', v); }, theme() { toggleTheme(); }, close() { ui.names = ui.info = false; ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
   ask(a, v, t) { ui.more = false; ui.ask = { a, v, t }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
+  skipMap() { skipMap(); },
   full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },
   copy() { const p = document.getElementById('prompt'); p.select(); navigator.clipboard?.writeText(p.value).catch(() => { }); }, delFile(k) { delFile(k); },
 };
@@ -41,23 +42,39 @@ document.addEventListener('keydown', e => {
 });
 setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
 
-/* The map in the quiz. Before the reveal it is empty; after it the pins drop one by one, and then the countries turn green (right) or red (wrong). */
-let map = null, mapFor = null, mapAt = 0;
-function revealMap() { mapAt = calm ? 0 : performance.now() + 900; }
+/* The map in the quiz. Reveal: the map is scanned, the first team's pin drops, its country turns green or red, then the next team. Last, the other right countries turn gold. */
+let map = null, mapFor = null;
+const SCAN = { scan: 2300, pin: 2500, verdict: 3900, step: 5400 };   // milliseconds from the start of each team's turn
+const revealing = () => { const r = ui.rv; return r && S.phase === 'play' && S.cat === 'quiz' && Q().id === r.id && S.quiz.q?.done && performance.now() < r.end ? r : null; };
+/* Is this team's result on the TV yet? */
+const mapShown = i => { const r = revealing(); return !r || r.order.includes(i) && performance.now() >= r.t0 + r.order.indexOf(i) * SCAN.step + SCAN.verdict - 20; };
+function revealMap() {
+  if (calm) { ui.rv = null; return; } const q = S.quiz.q, order = teams().map((_, i) => i).filter(i => q.ans[i]), t0 = performance.now() + 100, last = order.length ? order.length * SCAN.step : SCAN.scan;
+  const r = ui.rv = { id: Q().id, t0, order, end: t0 + last + 1000 }, at = (ms, f) => setTimeout(() => { if (ui.rv === r && revealing()) f(); }, ms + 100);
+  const ping = () => { if (!S.mute) try { beep(660, 0, .3, 'sine', .14); beep(990, .09, .35, 'sine', .08); } catch { } };
+  (order.length ? order : [null]).forEach((i, n) => {
+    const t = n * SCAN.step; at(t, () => { map.show([0, 0, MAP_W, MAP_H], n ? 700 : 300); showMap(); }); for (let k = 0; k < 4; k++) at(t + k * 575, ping); if (i === null) return;
+    const a = q.ans[i], b = shape(a.c).main;
+    at(t + SCAN.scan - 300, () => map.show([Math.min(b[0], a.x - 45), Math.min(b[1], a.y - 35), Math.max(b[2], a.x + 45), Math.max(b[3], a.y + 25)], 800));
+    at(t + SCAN.pin, showMap); at(t + SCAN.pin + 450, () => sfx('drum1')); at(t + SCAN.verdict, () => { sfx(S.given['q:' + r.id]?.[i] ? 'right' : 'wrong'); render(); });
+  });
+  at(last, () => { mapFor = null; r.gold = true; showMap(); sfx('open'); }); at(last + 990, skipMap);
+}
+function skipMap() { if (!ui.rv) return; ui.rv.end = 0; if (!ui.rv.gold) mapFor = null; render(); pushState(); }
 function showMap() {
-  const box = document.getElementById('mapbox'); if (!box) return; const d = Q(), q = S.quiz.q, key = d.id + q.done; map ??= makeMap(); box.append(map.el);
+  const box = document.getElementById('mapbox'); if (!box) return; const d = Q(), q = S.quiz.q, key = d.id + q.done, r = revealing(); map ??= makeMap(); if (map.el.parentNode !== box) box.append(map.el);
   if (!q.done) { map.set({}); if (mapFor !== key) map.home(); mapFor = key; return; }
-  const live = mapAt > performance.now(), pins = teams().map((t, i) => q.ans[i] && { x: q.ans[i].x, y: q.ans[i].y, id: q.ans[i].c, c: t.color }).filter(Boolean);
-  if (mapFor !== key) {
-    const end = mapAt + pins.length * 700 + 200; ui.mapEnd = live ? end : 0;
-    const [a, b] = mapXY(d.focus[0], d.focus[3]), [x, y] = mapXY(d.focus[2], d.focus[1]); map.show(pins.reduce((r, p) => [Math.min(r[0], p.x - 12), Math.min(r[1], p.y - 25), Math.max(r[2], p.x + 12), Math.max(r[3], p.y + 8)], [a, b, x, y]), live ? 900 : 0);
-    if (live) { const n = d.id, good = teams().some((_, i) => S.given['q:' + d.id]?.[i]), still = () => S.phase === 'play' && S.cat === 'quiz' && Q().id === n && S.quiz.q.done; pins.forEach((_, i) => setTimeout(() => still() && sfx('drum1'), mapAt - performance.now() + i * 700 + 400)); setTimeout(() => { if (still()) { sfx(good ? 'right' : 'wrong'); document.querySelector('.f-map')?.classList.remove('hush'); } tellPhones(); }, end - performance.now()); }
-    mapFor = key;
+  const now = performance.now(), team = i => ({ x: q.ans[i].x, y: q.ans[i].y, id: q.ans[i].c, c: S.teams[i].color }), fill = {};
+  const paint = i => { if (q.ans[i]) fill[q.ans[i].c] = S.given['q:' + d.id]?.[i] ? '#3ecf74' : '#ff5c5c'; };   // also after the host changes Wrong to Correct
+  if (r && !r.gold) {
+    const n = Math.max(0, Math.min(r.order.length - 1, Math.floor((now - r.t0 + 20) / SCAN.step))), i = r.order[n], t = r.t0 + n * SCAN.step, down = now >= t + SCAN.pin - 20, done = i !== undefined && mapShown(i);
+    r.order.filter(mapShown).forEach(paint);
+    map.set({ fill, scan: [t, t + SCAN.scan], pins: r.order.slice(0, n + (down ? 1 : 0)).map((k, m) => ({ ...team(k), at: r.t0 + m * SCAN.step + SCAN.pin })), label: i === undefined ? null : { c: S.teams[i].color, t: teamName(i) + (down ? ': ' + shape(q.ans[i].c).en : '') + (done ? (S.given['q:' + d.id]?.[i] ? '  ✓' : '  ✗') : '') } });
+    return;
   }
-  const end = ui.mapEnd || 0; if (performance.now() < end) document.querySelector('.f-map').classList.add('hush');
-  /* The teams' countries turn green or red, also after the host changes Wrong to Correct. The other right countries are gold. */
-  const fill = Object.fromEntries(d.right.map(c => [c, '#f7cf6d'])); teams().forEach((_, i) => { const a = q.ans[i]; if (a) fill[a.c] = S.given['q:' + d.id]?.[i] ? '#3ecf74' : '#ff5c5c'; });
-  map.set({ fill, names: d.right, from: end, pins: pins.map((p, i) => ({ ...p, at: end ? mapAt + i * 700 : 0 })) });
+  const pins = teams().map((_, i) => i).filter(i => q.ans[i]).map(team);
+  if (mapFor !== key) { const [a, b] = mapXY(d.focus[0], d.focus[3]), [x, y] = mapXY(d.focus[2], d.focus[1]); map.show(pins.reduce((r, p) => [Math.min(r[0], p.x - 12), Math.min(r[1], p.y - 25), Math.max(r[2], p.x + 12), Math.max(r[3], p.y + 8)], [a, b, x, y]), r ? 800 : 0); mapFor = key; }
+  d.right.forEach(c => { fill[c] = '#f7cf6d'; }); teams().forEach((_, i) => paint(i)); map.set({ fill, names: d.right, pins });
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Turns the wheel so it stops on the drawn team. It looks up the wheel in every frame, so a redraw does not disturb it. */

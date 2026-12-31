@@ -44,7 +44,7 @@ function fromPhone(c, m) {
 function phoneView(i) {
   const o = { k: 'view', teams: teams().map((t, k) => ({ n: teamName(k), c: t.color, s: t.score })), me: i, screen: { t: 'wait' } };
   if (i === null) return o;
-  const wait = S.cat === 'quiz' && Q().f === 'map' && performance.now() < (ui.mapEnd || 0) - 50;   // the TV shows the pins first
+  const wait = !!revealing();   // the TV shows the pins first
   if (wait) o.teams.forEach((t, k) => { t.s -= S.given['q:' + Q().id]?.[k] || 0; });
   if (S.paused) return o;
   if (S.phase === 'play' && S.cat === 'quiz') {

@@ -33,7 +33,7 @@ function middleOf(id) {
   for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = a + (c - a) * i / 12, y = b + (d - b) * j / 12, r = Math.hypot(i - 6, j - 6); if (r < far && hitX.isPointInPath(s.path, x, y, 'evenodd')) { far = r; best = [x, y]; } }
   return best;
 }
-/* o: what to show. fill: {code: colour}, pins: [{x, y, c, at}], names: codes with a label. onPick(code, x, y) is called on a tap. */
+/* o: what to show. fill: {code: colour}, pins: [{x, y, c, at}], names: codes with a label, scan: [from, to] a beam sweeps the map, label: {t, c} a sign at the top. onPick(code, x, y) is called on a tap. */
 function makeMap(onPick) {
   const el = document.createElement('div'); el.className = 'map'; el.innerHTML = '<canvas aria-label="World map"></canvas><div class="zoom"><button type="button" data-z="1.8" aria-label="Zoom in">+</button><button type="button" data-z=".5556" aria-label="Zoom out">−</button></div>';
   const cv = el.firstChild, g = cv.getContext('2d'), m = { el, o: {}, x: MAP_W / 2, y: MAP_H / 2, k: 1 }; let W = 0, H = 0, D = 1, due = false, move = 0;
@@ -44,18 +44,24 @@ function makeMap(onPick) {
   function paint() {
     due = false; if (!W) return; const z = k(), now = performance.now(); let again = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     g.setTransform(D * z, 0, 0, D * z, D * (W / 2 - m.x * z), D * (H / 2 - m.y * z)); const [x0, y0] = toMap(0, 0), [x1, y1] = toMap(W, H);
-    const seen = SHAPES.filter(s => s.box[2] > x0 && s.box[0] < x1 && s.box[3] > y0 && s.box[1] < y1), lit = !m.o.from || now >= m.o.from; if (!lit) again = true;
+    const seen = SHAPES.filter(s => s.box[2] > x0 && s.box[0] < x1 && s.box[3] > y0 && s.box[1] < y1), scan = m.o.scan && now < m.o.scan[1], beat = Math.floor(now / 110); if (scan) again = true;
     g.lineJoin = 'round'; g.lineWidth = 1 / z; g.strokeStyle = '#1e1d4a';
-    for (const s of seen) { g.fillStyle = lit && m.o.fill?.[s.id] || '#8583bd'; g.fill(s.path, 'evenodd'); g.stroke(s.path); }
+    for (const [i, s] of seen.entries()) { g.fillStyle = m.o.fill?.[s.id] || (scan && (i * 7919 + beat * 104729) % 17 === 0 ? '#c9c7f2' : '#8583bd'); g.fill(s.path, 'evenodd'); g.stroke(s.path); }
     g.setTransform(D, 0, 0, D, 0, 0); const at = (x, y) => [(x - m.x) * z + W / 2, (y - m.y) * z + H / 2], u = Math.max(1, H / 480);
     /* A tiny country gets a ring, so it can be seen */
-    if (lit) for (const s of seen) { const c = m.o.fill?.[s.id], [a, b] = at((s.main[0] + s.main[2]) / 2, (s.main[1] + s.main[3]) / 2); if (c && Math.max(s.main[2] - s.main[0], s.main[3] - s.main[1]) * z < 7 * u) { g.beginPath(); g.arc(a, b, 6 * u, 0, 7); g.lineWidth = 2.5 * u; g.strokeStyle = c; g.stroke(); } }
-    if (lit && m.o.names) { g.font = `650 ${15 * u}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#221c3c'; for (const id of m.o.names) { const s = shape(id); if (m.o.pins?.some(p => p.id === id)) continue; const [a, b] = s.mid ??= middleOf(id), w = g.measureText(s.en).width / z / 2 * 1.08, h = 8 * u / z; if ([-1, -.5, 0, .5, 1].every(q => [-h, h].every(r => hitX.isPointInPath(s.path, a + q * w, b + r, 'evenodd')))) g.fillText(s.en, ...at(a, b)); } }
+    for (const s of seen) { const c = m.o.fill?.[s.id], [a, b] = at((s.main[0] + s.main[2]) / 2, (s.main[1] + s.main[3]) / 2); if (c && Math.max(s.main[2] - s.main[0], s.main[3] - s.main[1]) * z < 7 * u) { g.beginPath(); g.arc(a, b, 6 * u, 0, 7); g.lineWidth = 2.5 * u; g.strokeStyle = c; g.stroke(); } }
+    if (m.o.names) { g.font = `650 ${15 * u}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#221c3c'; for (const id of m.o.names) { const s = shape(id); if (m.o.pins?.some(p => p.id === id)) continue; const [a, b] = s.mid ??= middleOf(id), w = g.measureText(s.en).width / z / 2 * 1.08, h = 8 * u / z; if ([-1, -.5, 0, .5, 1].every(q => [-h, h].every(r => hitX.isPointInPath(s.path, a + q * w, b + r, 'evenodd')))) g.fillText(s.en, ...at(a, b)); } }
     (m.o.pins || []).forEach((p, i, all) => {
       const t = p.at ? (now - p.at) / 450 : 1; if (t < 1) again = true; if (t < 0) return; let [x, y] = at(p.x, p.y);
       const twins = all.filter(q => Math.hypot(q.x - p.x, q.y - p.y) * z < 12 * u); if (twins.length > 1) x += (twins.indexOf(p) - (twins.length - 1) / 2) * 20 * u;   // same place: side by side
       y -= (1 - Math.min(1, t)) ** 2 * H * .6; const r = 11 * u; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - r * .3, y - r, x - r, y - r * 1.4, x - r, y - r * 2.2); g.arc(x, y - r * 2.2, r, Math.PI, 0); g.bezierCurveTo(x + r, y - r * 1.4, x + r * .3, y - r, x, y); g.fillStyle = p.c; g.fill(); g.lineWidth = 2.5 * u; g.strokeStyle = '#fffdf6'; g.stroke(); g.beginPath(); g.arc(x, y - r * 2.2, r * .35, 0, 7); g.fillStyle = '#fffdf6'; g.fill();
     });
+    /* The beam goes from side to side with a glow behind it */
+    if (scan && now >= m.o.scan[0]) {
+      const t = (now - m.o.scan[0]) / 1150, back = Math.floor(t) % 2, p = t % 1, q = p * p * (3 - 2 * p), x = (back ? 1 - q : q) * W, tail = W * .3 * (back ? 1 : -1), l = g.createLinearGradient(x, 0, x + tail, 0);
+      l.addColorStop(0, 'rgba(247,207,109,.55)'); l.addColorStop(1, 'rgba(247,207,109,0)'); g.fillStyle = l; g.fillRect(Math.min(x, x + tail), 0, Math.abs(tail), H); g.fillStyle = '#fff3cf'; g.fillRect(x - 2 * u, 0, 4 * u, H);
+    }
+    if (m.o.label) { g.font = `700 ${24 * u}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(m.o.label.t).width + 40 * u, h = 44 * u, x = W / 2 - w / 2, y = 14 * u; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, h / 2) : g.rect(x, y, w, h); g.fillStyle = m.o.label.c; g.fill(); g.lineWidth = 2.5 * u; g.strokeStyle = '#fffdf6'; g.stroke(); g.fillStyle = '#fffdf6'; g.fillText(m.o.label.t, W / 2, y + h / 2 + u); }
     if (again) draw();
   }
   m.set = o => { m.o = o; draw(); };
@@ -63,7 +69,7 @@ function makeMap(onPick) {
   /* Glides to a box on the map, for the reveal */
   m.show = ([a, b, c, d], ms = 900) => { const run = ++move, s = [m.x, m.y, Math.log(m.k)]; const go = () => { if (!W) return requestAnimationFrame(go); const e = [(a + c) / 2, (b + d) / 2, Math.log(Math.max(1, Math.min(14, Math.min(W / (c - a), H / (d - b)) / fitK())))], t0 = performance.now(); (function f(t) { if (run !== move) return; let q = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1; q = q * q * (3 - 2 * q); m.x = s[0] + (e[0] - s[0]) * q; m.y = s[1] + (e[1] - s[1]) * q; m.k = Math.exp(s[2] + (e[2] - s[2]) * q); keep(); draw(); if (q < 1) requestAnimationFrame(f); })(t0); }; go(); };
   m.home = () => { move++; m.x = MAP_W / 2; m.y = MAP_H / 2; m.k = 1; keep(); draw(); };
-  new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; W = w; H = h; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; keep(); due = false; draw(); }).observe(cv);
+  new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (w === W && h === H) return draw(); W = w; H = h; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; keep(); due = false; draw(); }).observe(cv);
   /* Fingers and mouse. A press that hardly moves is a tap. */
   const P = new Map(); let far = 0, many = false; const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener('pointerdown', e => { e.preventDefault(); move++; try { cv.setPointerCapture(e.pointerId); } catch { } if (!P.size) { far = 0; many = false; } P.set(e.pointerId, pos(e)); if (P.size > 1) many = true; });
