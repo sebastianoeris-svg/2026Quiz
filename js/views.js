@@ -107,7 +107,7 @@ function quizV() {
   if (d.art) body = pic(d.id);
   if (d.f === 'map') body = '<div id="mapbox"></div>';
   const last = S.quiz.i + 1 >= QUIZ.length;
-  if (q.board) return `<main class="boardv"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p>${standings(S.given['q:' + d.id] || [0, 0, 0])}<div class="row">${B(last ? T.end : T.next, 'qNext', [], 'go')}</div></main>`;
+  if (q.board && !secret()) return `<main class="boardv"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p>${standings(S.given['q:' + d.id] || [0, 0, 0])}<div class="row">${B(last ? T.end : T.next, 'qNext', [], 'go')}</div></main>`;
   if (needsStart()) return `<main class="quizv ready"><p class="kind">${S.quiz.i + 1}/${QUIZ.length}</p><h1>Get ready for the map!</h1><ol><li>Find your country on the phone. Zoom in and tap it.</li><li>Press Send. Each team has only one pin.</li><li>You have 1 minute.</li></ol><p class="star3"><b>★</b><span>A right country gives 1 point.<br>The most unusual right country gives <strong>3 points</strong>, so don't just take the easy one!</span></p><div class="row">${B('Start', 'qStart', [], 'go big')}</div></main>`;
   /* Teams are only dots here, so the question gets the whole screen. Names and points come on the standings screen. */
   const n = teams().filter((_, i) => q.ans[i] !== null).length, typing = teams().map((_, i) => i);   // every team, also one with a phone: the phone may fail
@@ -149,7 +149,7 @@ const phoneBtn = () => { const n = teams().filter((_, i) => phoneOn(i)).length; 
 const backBtn = () => B('<i aria-hidden="true">←</i> Back', 'back', [], 'back');
 const topBar = () => S.phase === 'title' ? '' : ['draw', 'setup', 'media'].includes(S.phase) ? `<header class="top">${backBtn()}</header>` : `<header class="top"><div>${backBtn()}${S.cat ? `<span>${esc(CATS[S.cat].name)}</span>` : ''}</div>
   <div class="tools">${S.cat === 'quiz' || S.phase === 'menu' ? phoneBtn() : ''}${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'final' ? '' : B('Scores', 'ui:scores')}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
-const scoreBar = () => !(S.phase === 'menu' || S.phase === 'results' || (S.phase === 'final' && S.finalStep >= S.n)) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
+const scoreBar = () => secret() || !(S.phase === 'menu' || S.phase === 'results' || (S.phase === 'final' && S.finalStep >= S.n)) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
 
 function overlay() {
   if (ui.phones) return phonesDlg();

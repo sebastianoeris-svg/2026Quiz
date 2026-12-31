@@ -31,7 +31,7 @@ function draw() {
   document.documentElement.style.setProperty('--t', me.c);
   const key = s.id ? s.id + (s.mine === null) + s.done : null; if (key !== draftId) { draftId = key; cur = null; draft = s.t === 'order' ? [] : s.o || s.t === 'map' ? null : ''; map = null; }
   const typing = document.activeElement?.id === 'in';
-  const top = `<header><span>${esc(me.n)}: ${+me.s}</span><button data-team="x">Change team</button></header>`, head = `<h1>${L(s.q)}</h1>`; let body = '';
+  const top = `<header><span>${esc(me.n)}${view.hide ? "" : `: ${+me.s}`}</span><button data-team="x">Change team</button></header>`, head = `<h1>${L(s.q)}</h1>`; let body = '';
   const mineText = () => s.t === 'map' ? L(WORLD[s.mine.c]) : s.o ? L(s.o[s.mine]) : s.t === 'order' ? `<span class="list">${s.mine.map((k, i) => `<span class="${s.hits && !s.hits[i] ? 'soft' : ''}">${s.hits ? (s.hits[i] ? '✓' : '✗') : i + 1 + '.'} ${L(s.ev[k])}</span>`).join('')}</span>` : esc(s.mine);
   if (s.t === 'wait') body = `<p class="big">${s.ready ? 'Get ready! Next: the map' : 'Look at the TV'}</p>`;
   else if (s.done) body = `${head}<p class="big">+${+s.got}</p>${s.hits ? `<p>${s.hits.filter(Boolean).length} of ${s.hits.length} in the right place</p>` : ''}${s.right ? `<div><p class="soft">Right answer</p><p class="big">${L(s.right)}</p></div>` : ''}${s.mine !== null ? `<div><p class="soft">Your answer</p><p>${mineText()}</p></div>` : ''}`;

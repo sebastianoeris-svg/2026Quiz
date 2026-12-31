@@ -29,6 +29,8 @@ const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
 /* A category is also done when everything in it is answered and the host left it without "End round" */
 const catDone = c => S.played[c] === 'done' || S.played[c] === 'open' && (c === 'quiz' ? S.quiz.i === QUIZ.length - 1 && !!S.quiz.q?.done : c === 'ten' ? TENABLE.every(b => S.ten.done[b.id] || S.ten.board === b.id && S.ten.over || S.ten.saved?.[b.id]?.over) : c === 'price' && LOTS.every(l => S.price.done[l.id] || S.price.lot === l.id && S.price.shown));
 const allDone = () => SHOWN.every(([c]) => catDone(c));
+/* The totals are a secret from the last answer until the winner is shown */
+const secret = () => (allDone() || S.phase === 'final') && !(S.finalStep >= S.n);
 const nextDraw = () => TENABLE.find(b => S.ten.draw[b.id] === undefined)?.id;
 const drawPool = () => { const v = Object.values(S.ten.draw), c = teams().map((_, i) => v.filter(t => t === i).length), m = Math.min(...c); return c.map((_, i) => i).filter(i => c[i] === m); };
 const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], done: false });
@@ -108,7 +110,7 @@ const A = {
   open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open');
     if (c === 'quiz' && !allPhones()) { ui.phones = 'quiz'; startPhones(); } },   // ask the missing teams to join
   showPhones() { ui.more = false; ui.scores = false; ui.phones = true; startPhones(); },
-  begin() { ui.phones = false; S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat !== 'quiz' && S.cat !== 'ten') S.last = S.turn; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); sfx('open'); },
+  begin() { ui.phones = false; S.finalStep = 0; S.phase = 'play'; if (S.played[S.cat] !== 'open') { S.played[S.cat] = 'open'; if (S.cat !== 'quiz' && S.cat !== 'ten') S.last = S.turn; } if (S.cat === 'quiz' && !S.quiz.q) S.quiz.q = newQ(); sfx('open'); },
   endRound() { ui.climb = null; stopMusic(); S.timer.on = false; S.timer.shown = false; if (S.cat === 'ten' && S.ten.board && !S.ten.over) A.tenEnd(); S.played[S.cat] = 'done'; S.phase = 'results'; sfx('fanfare'); },
   /* Back: one page at a time. Never changes points or answers. */
   back() {
@@ -167,7 +169,7 @@ const A = {
   qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); if (d.f === 'map') revealMap(n); else sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
   qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? scoreAns(Q(), S.quiz.q.ans[i], []) || 1 : 0); if (on) sfx('right'); },
   /* after a reveal, Next first shows the standings */
-  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); A.qGo(z.i + d); },
+  qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board && !secret()) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); A.qGo(z.i + d); },
   /* every question keeps its answers, so going back and forth changes nothing */
   qGo(i) { const z = S.quiz, log = z.log ??= {}; log[z.i] = z.q; z.i = Math.max(0, i); z.q = log[z.i] || newQ(); z.q.board = false; },
 
