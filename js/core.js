@@ -26,6 +26,9 @@ const teams = () => S.teams.slice(0, S.n);
 const nextTeam = (from, ok = () => true) => { for (let k = 1; k <= S.n; k++) { const j = (from + k) % S.n; if (ok(j)) return j; } return null; };
 const rank = i => 1 + teams().filter(t => t.score > S.teams[i].score).length;
 /* The draw for the top 10 lists: the next list without a team, and the teams that have started the fewest */
+/* A category is also done when everything in it is answered and the host left it without "End round" */
+const catDone = c => S.played[c] === 'done' || S.played[c] === 'open' && (c === 'quiz' ? S.quiz.i === QUIZ.length - 1 && !!S.quiz.q?.done : c === 'ten' ? TENABLE.every(b => S.ten.done[b.id] || S.ten.board === b.id && S.ten.over || S.ten.saved?.[b.id]?.over) : c === 'price' && LOTS.every(l => S.price.done[l.id] || S.price.lot === l.id && S.price.shown));
+const allDone = () => SHOWN.every(([c]) => catDone(c));
 const nextDraw = () => TENABLE.find(b => S.ten.draw[b.id] === undefined)?.id;
 const drawPool = () => { const v = Object.values(S.ten.draw), c = teams().map((_, i) => v.filter(t => t === i).length), m = Math.min(...c); return c.map((_, i) => i).filter(i => c[i] === m); };
 const newQ = () => ({ ans: [null, null, null], draft: ['', '', ''], done: false });
