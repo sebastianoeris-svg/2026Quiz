@@ -34,7 +34,7 @@ MUSIC LAB is hidden. To bring it back, take out `hide: true` in `CATS` in `js/da
 | Category | Play | Time |
 |---|---|---|
 | 2026's TOP 10's | 3 lists, each team starts one | 10 min |
-| THE 2026 QUIZ | 11 questions | 12 min |
+| THE 2026 QUIZ | 14 questions | 15 min |
 | 2026 AUCTIONS | 6 objects | 10 min |
 
 In 2026 AUCTIONS, play an expensive object just before the Taylor Swift trash.
@@ -60,7 +60,7 @@ Checked on 28 and 29 December 2026. Sources stand beside every question in `js/d
 
 ## Files
 
-`js/data.js` questions, answers, sources · `js/photos.js` photos and credits · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/views.js` audience screen · `js/phones.js` connection to the phones · `team.html` and `js/team.js` the phone page · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
+`js/data.js` questions, answers, sources · `js/photos.js` photos and credits · `js/core.js` rules, scores, storage · `js/sound.js` audio · `js/map.js` the world map · `js/views.js` audience screen · `js/phones.js` connection to the phones · `team.html` and `js/team.js` the phone page · `js/host.js` host screen · `js/main.js` input and animation · `css/style.css`
 
 Photos kept in the folder but no longer shown: The Black Strat by Teno (CC BY-SA 4.0) and the Thriller jacket by Julien's Auctions (CC BY-SA 3.0, enlarged), both from Wikimedia Commons; links in `js/photos.js`. The Pikachu card, the wedding trash, the T. rex, the bowler hat, the dress, the toe and the Lars Løkke picture are auction and press photos for private party use and not free to reuse.
 

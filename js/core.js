@@ -41,6 +41,10 @@ function monthOf(v) {
 /* Returns a clean answer, or null. "Order" may be typed as letters: BDACE */
 function checkAns(d, v) {
   if (d.f === 'month') return monthOf(v);
+  if (d.f === 'map') {   // a tap on a phone: {c: country code, x, y}; typed on the laptop: a name in English or Danish
+    if (typeof v === 'string') { const c = countryNamed(v); if (!c) return null; const [x, y] = middleOf(c); return { c, x, y }; }
+    return v && typeof v === 'object' && Object.hasOwn(WORLD, v.c) && Number.isFinite(v.x) && Number.isFinite(v.y) ? { c: v.c, x: v.x, y: v.y } : null;
+  }
   if (d.o) return Number.isInteger(v) && v >= 0 && v < d.o.length ? v : null;
   if (d.ev) { if (typeof v === 'string') v = [...v.toUpperCase().replace(/[^A-Z]/g, '')].map(c => c.charCodeAt(0) - 65); return Array.isArray(v) && v.length === d.ev.length && d.ev.every((_, k) => v.includes(k)) ? v.map(Number) : null; }
   return typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null;
@@ -48,7 +52,7 @@ function checkAns(d, v) {
 /* "Order": which places the team got right */
 const hits = (d, v) => { const s = shuffled(d); return v.map((n, place) => s[n].k === place); };
 function scoreAns(d, v, all) {
-  if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 1 : 0; if (d.o) return v === d.c ? 1 : 0;
+  if (v === null) return 0; if (d.f === 'month') return Math.abs(v - d.m) === Math.min(...all.filter(x => x !== null).map(x => Math.abs(x - d.m))) ? 1 : 0; if (d.f === 'map') return d.right.includes(v.c) ? 1 : 0; if (d.o) return v === d.c ? 1 : 0;
   if (d.ev) return hits(d, v).filter(Boolean).length;
   const it = { a: plainEn(d.ans), x: d.x }; return (d.exact ? [it.a, ...(d.x || [])].map(norm).includes(norm(v)) : findAnswer([it], v) === 0) ? 1 : 0;
 }
@@ -152,7 +156,7 @@ const A = {
   /* Quiz: every team answers, then the host reveals. ans: option number, text, or for "order" the event numbers as shown on screen */
   qAns(i, v) { const q = S.quiz.q; if (!q || q.done || !(i >= 0 && i < S.n)) return; v = checkAns(Q(), v); q.ans[i] = v; if (v !== null) { q.draft[i] = ''; sfx('tick'); } },
   qDraft(i, v) { S.quiz.q.draft[i] = v; },
-  qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
+  qShow() { const q = S.quiz.q, d = Q(); if (q.done) return; q.done = true; A.timerOff(); const n = teams().map((_, i) => scoreAns(d, q.ans[i], q.ans.slice(0, S.n))); n.forEach((p, i) => give('q:' + d.id, i, p)); if (d.f === 'map') revealMap(n); else sfx(n.some(p => p > 0) ? 'right' : 'wrong'); },
   qMark(i) { const k = 'q:' + Q().id, on = !S.given[k]?.[i]; give(k, i, on ? 1 : 0); if (on) sfx('right'); },
   /* after a reveal, Next first shows the standings */
   qNext(d = 1) { const z = S.quiz; A.timerOff(); if (d === 1 && z.q?.done && !z.q.board) { z.q.board = true; sfx('open'); return; } if (z.i + d >= QUIZ.length) return A.endRound(); A.qGo(z.i + d); },

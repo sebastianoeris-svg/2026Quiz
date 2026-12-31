@@ -3,6 +3,12 @@ const app = document.getElementById('app'), net = document.getElementById('net')
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = x => Array.isArray(x) ? `${esc(x[0])}${x[1] !== x[0] ? `<span class="da">(${esc(x[1])})</span>` : ''}` : esc(x);
 const get = () => { try { return JSON.parse(sessionStorage.getItem('team' + code)); } catch { return null; } }, set = v => { try { sessionStorage.setItem('team' + code, JSON.stringify(v)); } catch { } };
+/* The map stays in place while the page around it is redrawn */
+let map = null; const place = (c, x, y) => { draft = { c, x, y }; draw(); };
+const showMap = me => { const box = document.getElementById('mapbox'); if (!box) { map = null; return; } map ??= makeMap(place); if (map.el.parentNode !== box) box.append(map.el); fitMap(); map.set(draft ? { fill: { [draft.c]: me.c }, pins: [{ ...draft, c: me.c }] } : {}); };
+/* The map takes the space that is left, so the Send button is always on the screen */
+const fitMap = () => { const box = document.getElementById('mapbox'); if (box) box.style.height = Math.max(230, innerHeight - box.getBoundingClientRect().top - scrollY - 122) + 'px'; };
+addEventListener('resize', fitMap); document.fonts?.ready.then(fitMap);
 let peer = null, conn = null, view = null, draft = null, cur = null, draftId = null, heard = 0, tries = 0;
 const send = m => { if (conn?.open) conn.send(m); };
 
@@ -21,17 +27,22 @@ function draw() {
   const v = view, s = v.screen, me = v.me === null ? null : v.teams[v.me];
   if (!me) { app.innerHTML = `<h1>Choose your team</h1><div class="list">${v.teams.map((t, i) => `<button data-team="${i}"><span class="dot" style="background:${esc(t.c)}"></span>${esc(t.n)}</button>`).join('')}</div>`; return; }
   document.documentElement.style.setProperty('--t', me.c);
-  const key = s.id ? s.id + (s.mine === null) + s.done : null; if (key !== draftId) { draftId = key; cur = null; draft = s.t === 'order' ? [] : s.o ? null : ''; }
+  const key = s.id ? s.id + (s.mine === null) + s.done : null; if (key !== draftId) { draftId = key; cur = null; draft = s.t === 'order' ? [] : s.o || s.t === 'map' ? null : ''; map = null; }
   const typing = document.activeElement?.id === 'in';
   const top = `<header><span>${esc(me.n)}: ${+me.s}</span><button data-team="x">Change team</button></header>`, head = `<h1>${L(s.q)}</h1>`; let body = '';
-  const mineText = () => s.o ? L(s.o[s.mine]) : s.t === 'order' ? `<span class="list">${s.mine.map((k, i) => `<span class="${s.hits && !s.hits[i] ? 'soft' : ''}">${s.hits ? (s.hits[i] ? '✓' : '✗') : i + 1 + '.'} ${L(s.ev[k])}</span>`).join('')}</span>` : esc(s.mine);
+  const mineText = () => s.t === 'map' ? L(WORLD[s.mine.c]) : s.o ? L(s.o[s.mine]) : s.t === 'order' ? `<span class="list">${s.mine.map((k, i) => `<span class="${s.hits && !s.hits[i] ? 'soft' : ''}">${s.hits ? (s.hits[i] ? '✓' : '✗') : i + 1 + '.'} ${L(s.ev[k])}</span>`).join('')}</span>` : esc(s.mine);
   if (s.t === 'wait') body = '<p class="big">Look at the TV</p>';
   else if (s.done) body = `${head}<p class="big">+${+s.got}</p>${s.hits ? `<p>${s.hits.filter(Boolean).length} of ${s.hits.length} in the right place</p>` : ''}${s.right ? `<div><p class="soft">Right answer</p><p class="big">${L(s.right)}</p></div>` : ''}${s.mine !== null ? `<div><p class="soft">Your answer</p><p>${mineText()}</p></div>` : ''}`;
   else if (s.mine !== null) body = `${head}<div><p class="soft">Your answer is sent</p><div class="${s.t === 'order' ? '' : 'big'}">${mineText()}</div></div><button class="quiet" data-change>Change it</button>`;
   else if (s.o) body = `${head}<div class="list ${s.t}">${s.o.map((o, i) => `<button data-pick="${i}" class="${draft === i ? 'on' : ''}">${s.t === 'mc' ? `<b>${'ABCD'[i]}</b>` : ''}<span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft === null ? 'disabled' : ''}>Send</button>`;
+  else if (s.t === 'map') {   // only the text and the button change: a redraw must not disturb a finger on the map
+    const name = draft ? `<p class="big">${L(WORLD[draft.c])}</p>` : '<p class="soft">Zoom in and tap a country</p>', old = document.getElementById('mapbox');
+    if (old && map && old.dataset.id === key + v.me) { document.getElementById('picked').innerHTML = name; app.querySelector('[data-send]').disabled = !draft; showMap(me); return; }
+    body = `${head.replace('<h1', '<h1 class="small"')}<div id="mapbox" data-id="${esc(key + v.me)}"></div><div class="lock"><div id="picked">${name}</div><button class="go" data-send ${draft ? '' : 'disabled'}>Send</button></div>`;
+  }
   else if (s.t === 'order') body = `${head}<p class="soft">Tap them in the right order</p><div class="list">${s.ev.map((o, i) => `<button data-ord="${i}" class="${draft.includes(i) ? 'on' : ''}"><b>${draft.includes(i) ? draft.indexOf(i) + 1 : ''}</b><span>${L(o)}</span></button>`).join('')}</div><button class="go" data-send ${draft.length < s.ev.length ? 'disabled' : ''}>Send</button>`;
   else body = `${head}<form class="list">${s.curs ? `<p class="soft">Choose a currency</p><div class="curs">${s.curs.map((c, i) => `<button type="button" data-cur="${i}" class="${cur === i ? 'on' : ''}">${['Kroner (kr.)', 'Pounds (£)'][i]}</button>`).join('')}</div>` : ''}<input id="in" autocomplete="off" maxlength="60" aria-label="Your answer" ${s.t === 'price' ? 'placeholder="For example 25000 or 2.5 million"' : 'placeholder="Your answer"'} value="${esc(draft)}"><button class="go" ${s.curs && cur === null ? 'disabled' : ''}>Send</button></form>`;
-  app.innerHTML = top + body; if (typing) { const e = document.getElementById('in'); e?.focus(); e?.setSelectionRange(e.value.length, e.value.length); }
+  app.innerHTML = top + body; showMap(me); if (typing) { const e = document.getElementById('in'); e?.focus(); e?.setSelectionRange(e.value.length, e.value.length); }
 }
 const sendAns = v => send({ k: view.screen.t === 'price' ? 'price' : 'ans', id: view.screen.id, v, c: view.screen.curs?.[cur] });
 app.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !view) return; const d = b.dataset;

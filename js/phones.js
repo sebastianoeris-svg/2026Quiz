@@ -43,11 +43,13 @@ function fromPhone(c, m) {
 function phoneView(i) {
   const o = { k: 'view', teams: teams().map((t, k) => ({ n: teamName(k), c: t.color, s: t.score })), me: i, screen: { t: 'wait' } };
   if (i === null) return o;
+  const wait = S.cat === 'quiz' && Q().f === 'map' && performance.now() < (ui.mapEnd || 0) - 50;   // the TV shows the pins first
+  if (wait) o.teams.forEach((t, k) => { t.s -= S.given['q:' + Q().id]?.[k] || 0; });
   if (S.paused) return o;
   if (S.phase === 'play' && S.cat === 'quiz') {
     const d = Q(), q = S.quiz.q; if (!q) return o;
-    o.screen = { t: d.o ? 'mc' : d.ev ? 'order' : d.f === 'month' ? 'month' : 'text', id: d.id, q: d.q, mine: q.ans[i], done: q.done, o: d.f === 'month' ? MONTHS : d.o, ev: d.ev && shuffled(d).map(e => e.t) };
-    if (q.done) Object.assign(o.screen, { right: d.o ? d.o[d.c] : d.ev ? null : d.ans, got: S.given['q:' + d.id]?.[i] || 0, hits: d.ev && q.ans[i] ? hits(d, q.ans[i]) : null });
+    o.screen = { t: d.o ? 'mc' : d.ev ? 'order' : d.f === 'month' ? 'month' : d.f === 'map' ? 'map' : 'text', id: d.id, q: d.q, mine: q.ans[i], done: q.done && !wait, o: d.f === 'month' ? MONTHS : d.o, ev: d.ev && shuffled(d).map(e => e.t) };
+    if (q.done && !wait) Object.assign(o.screen, { right: d.o ? d.o[d.c] : d.ev ? null : d.ans, got: S.given['q:' + d.id]?.[i] || 0, hits: d.ev && q.ans[i] ? hits(d, q.ans[i]) : null });
   }
   if (S.phase === 'play' && S.cat === 'price' && lot()) { const l = lot(), P = S.price; o.screen = { t: 'price', id: l.id, q: l.name, curs: CURS, mine: P.locked[i] ? P.cur[i] + P.guess[i] : null, done: P.shown }; if (P.shown) Object.assign(o.screen, { right: bothPrices(l), got: P.res[i] }); }
   return o;

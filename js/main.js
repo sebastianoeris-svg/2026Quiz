@@ -8,7 +8,7 @@ function render() {
   if (IS_HOST) { document.body.className = 'hostb'; app.innerHTML = hostView(); if (linked && det) document.querySelector('.all').open = true; }
   else {
     document.body.className = `ph-${S.phase} ${S.cat ? 'c-' + S.cat : ''}`; app.className = same ? '' : 'enter'; app.innerHTML = topBar() + (V[S.phase] || V.menu)() + scoreBar(); over.innerHTML = overlay(); over.className = over.innerHTML ? 'on' : '';
-    fitRows(); if (ui.spin?.done) turnWheel(ui.spin.end); if (fx.confetti) confetti(); if (fx.price) countUp();
+    showMap(); fitRows(); if (ui.spin?.done) turnWheel(ui.spin.end); if (fx.confetti) confetti(); if (fx.price) countUp();
   }
   if (keep) { const e = document.getElementById(keep.id); if (e && !e.disabled) { if (keep.id !== 'tenIn' || !fx.clear) e.value = keep.v; e.focus({ preventScroll: true }); if (keep.s !== null) try { e.setSelectionRange(keep.s, keep.s); } catch { } } }
   else if (!IS_HOST && !over.innerHTML) document.getElementById('tenIn')?.focus({ preventScroll: true });
@@ -41,6 +41,22 @@ document.addEventListener('keydown', e => {
 });
 setInterval(() => { if (IS_HOST) { hostOut({ g: 1, k: 'hello' }); return; } const t = S.timer; if (!t.on || S.paused) return; t.left--; const e = document.getElementById('timer'); if (e) { e.textContent = t.left; e.parentNode.classList.toggle('hot', t.left <= 5); } if (t.left <= 0) { t.left = 0; t.on = false; sfx('time'); } else if (t.left <= 5) sfx('tick'); mainOut({ g: 1, k: 'time', left: t.left }); }, 1000);
 
+/* The map in the quiz. Before the reveal it is empty; after it the pins drop one by one, and then the right countries light up. */
+let map = null, mapFor = null, mapAt = 0;
+function revealMap() { mapAt = calm ? 0 : performance.now() + 900; }
+function showMap() {
+  const box = document.getElementById('mapbox'); if (!box) return; const d = Q(), q = S.quiz.q, key = d.id + q.done; map ??= makeMap(); box.append(map.el);
+  if (!q.done) { map.set({}); if (mapFor !== key) map.home(); mapFor = key; return; }
+  const live = mapAt > performance.now(), pins = teams().map((t, i) => q.ans[i] && { x: q.ans[i].x, y: q.ans[i].y, id: q.ans[i].c, c: t.color }).filter(Boolean);
+  if (mapFor !== key) {
+    const end = mapAt + pins.length * 700 + 200; ui.mapEnd = live ? end : 0;
+    const [a, b] = mapXY(d.focus[0], d.focus[3]), [x, y] = mapXY(d.focus[2], d.focus[1]); map.show(pins.reduce((r, p) => [Math.min(r[0], p.x - 12), Math.min(r[1], p.y - 25), Math.max(r[2], p.x + 12), Math.max(r[3], p.y + 8)], [a, b, x, y]), live ? 900 : 0);
+    if (live) { const n = d.id, good = teams().some((_, i) => S.given['q:' + d.id]?.[i]), still = () => S.phase === 'play' && S.cat === 'quiz' && Q().id === n && S.quiz.q.done; pins.forEach((_, i) => setTimeout(() => still() && sfx('drum1'), mapAt - performance.now() + i * 700 + 400)); setTimeout(() => { if (still()) { sfx(good ? 'right' : 'wrong'); document.querySelector('.f-map')?.classList.remove('hush'); } tellPhones(); }, end - performance.now()); }
+    mapFor = key;
+  }
+  const end = ui.mapEnd || 0; if (performance.now() < end) document.querySelector('.f-map').classList.add('hush');
+  map.set({ fill: Object.fromEntries(d.right.map(c => [c, '#f7cf6d'])), names: d.right, from: end, pins: pins.map((p, i) => ({ ...p, at: end ? mapAt + i * 700 : 0 })) });
+}
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Turns the wheel so it stops on the drawn team. It looks up the wheel in every frame, so a redraw does not disturb it. */
 function spinWheel() {

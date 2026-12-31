@@ -23,3 +23,6 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 qrcode-generator 2.0.4, Copyright (c) 2009 Kazuhiko Arase, MIT License (https://opensource.org/licenses/mit-license.php). Used unchanged; the licence text above applies in the same way.
+
+
+world.js: country shapes from Natural Earth (naturalearthdata.com, public domain), packaged by world-atlas 2.0.2, Copyright 2013-2019 Michael Bostock, ISC License. Simplified and converted for this game.
