@@ -47,15 +47,19 @@ const pos = () => P.on ? Math.min(P.buf.duration, P.from + ac().currentTime - P.
 function startNode() { const n = ac().createBufferSource(), g = AC.createGain(); g.gain.value = P.gain; n.buffer = P.buf; n.connect(g).connect(analyser); P.g = g; P.node = n; P.at = AC.currentTime; P.on = true; n.start(0, P.from); n.onended = () => { if (P.node === n) { P.on = false; P.from = 0; P.node = null; render(); pushState(); } }; loop(); }
 function kill() { const n = P.node; P.node = null; try { n?.stop(); } catch { } }
 function pauseMusic() { if (P.on) { P.from = pos(); P.on = false; kill(); } }
-/* The song on the start page. It plays until you click Next, then fades out. */
-let theme = null, themeFade = 0;
-const themeOn = () => !!theme && !theme.paused;
-function toggleTheme() {
-  const f = files.get('theme'); if (!f) return; clearInterval(themeFade); if (themeOn()) { theme.pause(); return; }
-  if (!theme || theme.src !== f.src) { theme = new Audio(f.src); theme.loop = true; }
-  theme.volume = 1; ui.themeErr = false; const t = theme; t.play().then(render, () => { if (t === theme) { ui.themeErr = true; render(); } });
+/* The soundtrack loops on the pages between the games and fades out when a game opens. Quieter where people talk. */
+const SONG = { title: .9, draw: .45, setup: .45, menu: .45 };
+let song = null, songFade = 0, songOff = false; try { songOff = localStorage.getItem('games2026.song') === 'off'; } catch { }
+const songOn = () => !!song && !song.paused;
+const songBtn = () => SONG[S.phase] ? B(songOn() && !songOff ? 'Stop music' : 'Play music', 'ui:song', [], 'songb') : '';
+function songLabel() { const b = document.querySelector('.songb'); if (b) b.textContent = songOn() && !songOff ? 'Stop music' : 'Play music'; }
+function syncSong() {
+  if (IS_HOST) return; const goal = songOff ? 0 : SONG[S.phase] || 0;
+  if (goal && !song) { song = new Audio('assets/music/soundtrack.mp3'); song.loop = true; song.volume = goal; song.onplay = song.onpause = songLabel; }
+  if (!song) return; if (goal && song.paused) song.play().catch(() => { });   // the browser says no until the first click on the page
+  clearInterval(songFade); songFade = setInterval(() => { const d = goal - song.volume; song.volume = Math.max(0, Math.min(1, Math.abs(d) < .05 ? goal : song.volume + Math.sign(d) * .05)); if (song.volume === goal) { clearInterval(songFade); if (!goal) song.pause(); } }, 60);
 }
-function fadeTheme() { if (!themeOn()) return; clearInterval(themeFade); const t = theme; themeFade = setInterval(() => { t.volume = Math.max(0, t.volume - .05); if (!t.volume) { t.pause(); t.currentTime = 0; clearInterval(themeFade); } }, 90); }
+function toggleSong() { songOff = songOn() && !songOff; try { localStorage.setItem('games2026.song', songOff ? 'off' : 'on'); } catch { } if (songOff) song.pause(); syncSong(); }
 function stopMusic() { if (IS_HOST) return; pauseMusic(); P.from = 0; P.id = null; P.buf = null; }
 function restartMusic() { if (!P.buf) return; pauseMusic(); P.from = 0; startNode(); }
 async function toggleMusic(m, orig = false) {

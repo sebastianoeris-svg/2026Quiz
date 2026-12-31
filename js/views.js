@@ -25,8 +25,7 @@ function pile(n) { const o = []; for (let y = BR - br - 6; o.length < n; y -= br
 const bowl = n => `<svg viewBox="-190 -190 380 380" aria-hidden="true"><circle class="glass" r="${BR}"/><g id="balls">${pile(n).map(([x, y], i) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 47 % 180})"><circle r="${br}"/><path d="M${-br} 0H${br}"/></g>`).join('')}</g></svg>`;
 
 const V = {
-  title: () => { const f = files.get('theme'); return `<main class="title"><h1 class="logo">Skagen Smackdown 2026</h1><div class="row mid">${B('Next', 'draw', [], 'go big')}</div>
-    <div class="row mid song">${f ? `${B(themeOn() ? 'Pause music' : 'Play music', 'ui:theme', [], '')}<label class="btn quiet">Change song<input type="file" accept="audio/*" data-f="theme"></label>${B('Remove', 'ui:delFile', ['theme'], 'quiet')}` : `<label class="btn quiet">Add a song<input type="file" accept="audio/*" data-f="theme"></label>`}</div>${ui.themeErr ? '<p class="note">This song cannot be played. Try an MP3 or M4A file.</p>' : ''}</main>`; },
+  title: () => `<main class="title"><h1 class="logo">Skagen Smackdown 2026</h1><div class="row mid">${B('Next', 'draw', [], 'go big')}</div></main>`,
 
   draw: () => {
     const b = ui.ball, run = b && !b.done, seen = S.picked.slice(0, run ? -1 : undefined), all = seen.length === S.people.length, slots = Math.ceil(S.people.length / S.n);
@@ -147,8 +146,8 @@ function musicV() {
 /* Always in sight in the menu and the quiz, and white until every team has a phone */
 const phoneBtn = () => { const n = teams().filter((_, i) => phoneOn(i)).length; return B(n < S.n ? `Add phones (${n}/${S.n})` : `Phones ${n}/${S.n}`, 'showPhones', [], n < S.n ? 'go' : ''); };
 const backBtn = () => B('<i aria-hidden="true">←</i> Back', 'back', [], 'back');
-const topBar = () => S.phase === 'title' ? '' : ['draw', 'setup', 'media'].includes(S.phase) ? `<header class="top">${backBtn()}</header>` : `<header class="top"><div>${backBtn()}${S.cat ? `<span>${esc(CATS[S.cat].name)}</span>` : ''}</div>
-  <div class="tools">${S.cat === 'quiz' || S.phase === 'menu' ? phoneBtn() : ''}${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'final' ? '' : B('Scores', 'ui:scores')}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}</div></header>`;
+const topBar = () => S.phase === 'title' ? `<header class="top"><div></div><div class="tools">${songBtn()}</div></header>` : ['draw', 'setup', 'media'].includes(S.phase) ? `<header class="top"><div>${backBtn()}</div><div class="tools">${songBtn()}</div></header>` : `<header class="top"><div>${backBtn()}${S.cat ? `<span>${esc(CATS[S.cat].name)}</span>` : ''}</div>
+  <div class="tools">${S.cat === 'quiz' || S.phase === 'menu' ? phoneBtn() : ''}${S.timer.shown ? `<button class="clock ${S.timer.on ? '' : 'off'} ${S.timer.left <= 5 ? 'hot' : ''}" data-a="timerToggle" aria-label="Timer"><span id="timer">${S.timer.left}</span></button>` : ''}${S.phase === 'play' ? B('30 s', 'timer', [30]) : ''}${S.phase === 'final' ? '' : B('Scores', 'ui:scores')}${S.cat ? B(T.menu, 'menu') : ''}${B('More', 'ui:more')}${songBtn()}</div></header>`;
 const scoreBar = () => secret() || !(S.phase === 'menu' || S.phase === 'results' || (S.phase === 'final' && S.finalStep >= S.n)) ? '' : `<footer class="scores n${S.n}">${teams().map((t, i) => `<button style="${tc(i)}" class="${fx.score === i ? 'bump' : ''}" data-a="ui:team" data-v="[${i}]"><i>${rank(i)}</i><span>${tn(i)}</span><b>${t.score}</b></button>`).join('')}</footer>`;
 
 function overlay() {

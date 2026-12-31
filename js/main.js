@@ -13,11 +13,13 @@ function render() {
   if (keep) { const e = document.getElementById(keep.id); if (e && !e.disabled) { if (keep.id !== 'tenIn' || !fx.clear) e.value = keep.v; e.focus({ preventScroll: true }); if (keep.s !== null) try { e.setSelectionRange(keep.s, keep.s); } catch { } } }
   else if (!IS_HOST && !over.innerHTML) document.getElementById('tenIn')?.focus({ preventScroll: true });
   if (same) { const m = document.querySelector('main'); if (m) m.scrollTop = y[1] || 0; scrollTo(0, y[2]); }
-  fx = {};
+  fx = {}; syncSong();
 }
+/* Browsers only allow sound after a click, so the first click or key on the page starts the song */
+for (const t of ['click', 'keydown']) addEventListener(t, e => { if (!songOn() && !e.target.closest?.('.songb')) syncSong(); });
 const UI = {
   host() { ui.more = false; hostWin = window.open(location.href.split('#')[0] + '#host', 'games2026host', 'width=980,height=900'); if (!hostWin) ui.link = true; },
-  team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, drawn() { ui.spin = null; }, setTurn(i) { ui.team = null; act('turn', i); }, quizGo() { ui.phones = false; if (S.phase === 'intro') act('begin'); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, names() { ui.names = true; }, info() { ui.info = true; }, saveNames() { const v = document.getElementById('people').value.split(/[\n,;]/); ui.names = false; act('people', v); }, theme() { toggleTheme(); }, close() { ui.names = ui.info = false; ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
+  team(i) { ui.scores = false; ui.team = i; }, scores() { ui.more = false; ui.scores = true; }, type() { ui.type = !ui.type; }, drawn() { ui.spin = null; }, setTurn(i) { ui.team = null; act('turn', i); }, quizGo() { ui.phones = false; if (S.phase === 'intro') act('begin'); }, phones() { ui.more = false; ui.phones = true; startPhones(); }, names() { ui.names = true; }, info() { ui.info = true; }, saveNames() { const v = document.getElementById('people').value.split(/[\n,;]/); ui.names = false; act('people', v); }, song() { toggleSong(); }, close() { ui.names = ui.info = false; ui.phones = false; ui.scores = false; ui.team = null; ui.ask = null; ui.more = false; ui.link = false; }, more() { ui.more = true; }, go(a) { ui.more = false; act(a); },
   ask(a, v, t) { ui.more = false; ui.ask = { a, v, t }; }, askFinal() { UI.ask('final', [], 'Not all categories are played. Show the final result now?'); }, yes() { const q = ui.ask; ui.ask = null; act(q.a, ...q.v); },
   skipMap() { skipMap(); },
   full() { ui.more = false; document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { }); },

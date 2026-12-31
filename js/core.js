@@ -90,7 +90,7 @@ const bothPrices = l => CURS.map(c => money(priceIn(l, c), c)).join(' / ');
 
 const A = {
   /* show */
-  title() { ui.ball = null; S.phase = 'title'; stopMusic(); }, draw() { S.phase = 'draw'; fadeTheme(); sfx('open'); },
+  title() { ui.ball = null; S.phase = 'title'; stopMusic(); }, draw() { S.phase = 'draw'; sfx('open'); },
   people(list) { ui.ball = null; S.picked = []; S.people = list.map(n => String(n).trim().slice(0, 18)).filter(Boolean).slice(0, 24); }, redraw() { ui.ball = null; ui.auto = false; S.picked = []; },
   /* The team draw: a random name goes to the next team, so the teams are always equally big. The result is decided here; runBall only shows it. */
   drawName(all) {
@@ -105,7 +105,7 @@ const A = {
   },
   setN(n) { S.n = n; S.picked = []; ui.ball = null; S.ten.draw = {}; S.turn = Math.min(S.turn, n - 1); }, color(i, c) { const o = S.teams.findIndex((t, k) => k !== i && t.color === c); if (o >= 0) S.teams[o].color = S.teams[i].color; S.teams[i].color = c; },
   name(i, v) { S.teams[i].name = v.slice(0, 22); }, turn(i) { if (S.phase !== 'intro' || i !== S.last) S.turn = i; },   // last: the team that started the previous category or list
-  startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { ui.ball = null; S.phase = 'setup'; fadeTheme(); }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
+  startShow() { S.phase = 'menu'; sfx('fanfare'); }, setup() { ui.ball = null; S.phase = 'setup'; }, media() { S.back = S.phase === 'media' ? S.back : S.phase; S.phase = 'media'; stopMusic(); }, mediaDone() { S.phase = S.back || 'setup'; },
   menu() { ui.phones = false; ui.spin = ui.climb = null; stopMusic(); if (S.cat) S.turnOf[S.cat] = S.turn; S.timer.on = false; S.timer.shown = false; S.phase = 'menu'; S.cat = null; },
   open(c) { S.cat = c; S.phase = S.played[c] === 'open' ? 'play' : 'intro'; if (S.phase === 'play') S.turn = S.turnOf[c] ?? S.turn; else if (S.last !== null && c !== 'quiz') S.turn = nextTeam(S.last); sfx('open');
     if (c === 'quiz' && !allPhones()) { ui.phones = 'quiz'; startPhones(); } },   // ask the missing teams to join
@@ -228,6 +228,6 @@ function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.
 /* ---- files the host adds: kept in this browser only (IndexedDB) ---- */
 const files = new Map(); let db = null;
 const openDb = () => new Promise(r => { try { const q = indexedDB.open('games2026', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => { db = q.result; const c = db.transaction('f').objectStore('f').openCursor(); c.onsuccess = () => { const k = c.result; if (k) { putMem(k.key, k.value); k.continue(); } else r(); }; c.onerror = () => r(); }; q.onerror = () => r(); } catch { r(); } });
-function putMem(key, v) { if (key === 'theme') { theme?.pause(); theme = null; ui.themeErr = false; } const o = files.get(key); if (o?.src?.startsWith('blob:')) URL.revokeObjectURL(o.src); files.set(key, { ...v, src: v.blob ? URL.createObjectURL(v.blob) : v.url }); buffers.clear(); }
+function putMem(key, v) { const o = files.get(key); if (o?.src?.startsWith('blob:')) URL.revokeObjectURL(o.src); files.set(key, { ...v, src: v.blob ? URL.createObjectURL(v.blob) : v.url }); buffers.clear(); }
 function putFile(key, v) { putMem(key, v); try { db?.transaction('f', 'readwrite').objectStore('f').put(v, key); } catch { } render(); pushState(); }
-function delFile(key) { if (key === 'theme') { theme?.pause(); theme = null; } files.delete(key); buffers.clear(); try { db?.transaction('f', 'readwrite').objectStore('f').delete(key); } catch { } }
+function delFile(key) { files.delete(key); buffers.clear(); try { db?.transaction('f', 'readwrite').objectStore('f').delete(key); } catch { } }
