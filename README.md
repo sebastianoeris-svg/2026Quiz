@@ -34,7 +34,7 @@ MUSIC LAB is hidden. To bring it back, take out `hide: true` in `CATS` in `js/da
 | Category | Play | Time |
 |---|---|---|
 | 2026's TOP 10's | 3 lists, each team starts one | 10 min |
-| THE 2026 QUIZ | 12 questions | 13 min |
+| THE 2026 QUIZ | 13 questions | 15 min |
 | 2026 AUCTIONS | 6 objects | 10 min |
 
 In 2026 AUCTIONS, play an expensive object just before the Taylor Swift trash.
